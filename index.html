@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xeronest: One nest for the whole shop</title>
+<meta name="description" content="Xeronest runs a sheet metal shop in one place: quoting, nesting, stock, purchasing and production. From first RFQ to final dispatch.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+html{scroll-behavior:smooth}
+a{color:#0060D9}a:hover{color:#004AAD}
+.c{max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.eb{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#0060D9;margin:0}
+.h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.02em;color:#011E5D;margin:0}
+.lead{font-size:18px;line-height:1.6;color:#52607A;margin:0}
+.card{background:#FFFFFF;border:1px solid #DCE3EE;border-radius:14px;padding:28px;box-sizing:border-box}
+.card h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;color:#011E5D;margin:0 0 8px}
+.card p{font-size:15px;line-height:1.6;color:#52607A;margin:0}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn.p{background:#0066E6;color:#FFFFFF}.btn.p:hover{background:#0057C8;color:#FFFFFF}
+.btn.s{border:1px solid #B9C4D6;color:#011E5D}.btn.s:hover{border-color:#0060D9;color:#011E5D}
+.nav a{color:#3A4963;text-decoration:none;font-size:15px;padding:12px 4px}.nav a:hover{color:#0060D9}
+.mono{font-family:'JetBrains Mono',monospace}
+.pt{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F;stroke-width:1.5}.ct{fill:none;stroke:#FFFFFF;stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}.sp{fill:#FFD66B;opacity:0}
+.pt,.ct,.sp{animation-duration:14s;animation-timing-function:linear;animation-iteration-count:infinite}
+.p0{animation-name:d0}.c0{animation-name:c0}.s0{animation-name:s0}
+@keyframes d0{0%,14%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}16%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c0{0%,0%{stroke-dashoffset:100;opacity:0}0.1%{stroke-dashoffset:100;opacity:1}14%{stroke-dashoffset:0;opacity:1}16%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s0{0%,0%{offset-distance:0%;opacity:0}0.1%{offset-distance:0%;opacity:1}14%{offset-distance:100%;opacity:1}14.1%,100%{offset-distance:100%;opacity:0}}
+.p1{animation-name:d1}.c1{animation-name:c1}.s1{animation-name:s1}
+@keyframes d1{0%,28%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}30%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c1{0%,14%{stroke-dashoffset:100;opacity:0}14.1%{stroke-dashoffset:100;opacity:1}28%{stroke-dashoffset:0;opacity:1}30%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s1{0%,14%{offset-distance:0%;opacity:0}14.1%{offset-distance:0%;opacity:1}28%{offset-distance:100%;opacity:1}28.1%,100%{offset-distance:100%;opacity:0}}
+.p2{animation-name:d2}.c2{animation-name:c2}.s2{animation-name:s2}
+@keyframes d2{0%,42%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}44%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c2{0%,28%{stroke-dashoffset:100;opacity:0}28.1%{stroke-dashoffset:100;opacity:1}42%{stroke-dashoffset:0;opacity:1}44%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s2{0%,28%{offset-distance:0%;opacity:0}28.1%{offset-distance:0%;opacity:1}42%{offset-distance:100%;opacity:1}42.1%,100%{offset-distance:100%;opacity:0}}
+.p3{animation-name:d3}.c3{animation-name:c3}.s3{animation-name:s3}
+@keyframes d3{0%,56%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}58%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c3{0%,42%{stroke-dashoffset:100;opacity:0}42.1%{stroke-dashoffset:100;opacity:1}56%{stroke-dashoffset:0;opacity:1}58%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s3{0%,42%{offset-distance:0%;opacity:0}42.1%{offset-distance:0%;opacity:1}56%{offset-distance:100%;opacity:1}56.1%,100%{offset-distance:100%;opacity:0}}
+.p4{animation-name:d4}.c4{animation-name:c4}.s4{animation-name:s4}
+@keyframes d4{0%,70%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}72%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c4{0%,56%{stroke-dashoffset:100;opacity:0}56.1%{stroke-dashoffset:100;opacity:1}70%{stroke-dashoffset:0;opacity:1}72%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s4{0%,56%{offset-distance:0%;opacity:0}56.1%{offset-distance:0%;opacity:1}70%{offset-distance:100%;opacity:1}70.1%,100%{offset-distance:100%;opacity:0}}
+.p5{animation-name:d5}.c5{animation-name:c5}.s5{animation-name:s5}
+@keyframes d5{0%,84%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}86%,96%{fill:#01091C;fill-opacity:1;stroke:#27447A}100%{fill:#1F4FD8;fill-opacity:.45;stroke:#35D07F}}@keyframes c5{0%,70%{stroke-dashoffset:100;opacity:0}70.1%{stroke-dashoffset:100;opacity:1}84%{stroke-dashoffset:0;opacity:1}86%,100%{stroke-dashoffset:0;opacity:0}}@keyframes s5{0%,70%{offset-distance:0%;opacity:0}70.1%{offset-distance:0%;opacity:1}84%{offset-distance:100%;opacity:1}84.1%,100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pt,.ct,.sp{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- motion + depth layer (added 2026-11-26) ---------- */
+section[id],div[id="contact"]{scroll-margin-top:96px}
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,#0071FC,#35D07F);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+.hdr.on{border-color:#E1E8F2;box-shadow:0 10px 30px -22px rgba(1,30,93,.45)}
+.hdr header{flex-wrap:nowrap!important}.hdr .nav{gap:4px 20px!important;flex-wrap:nowrap!important}.hdr .nav a{white-space:nowrap}.hdr .btn{min-height:42px;padding:0 16px;white-space:nowrap}
+.only-m{display:none!important}
+.menu-btn{display:none;width:44px;height:44px;border-radius:10px;border:1px solid #B9C4D6;background:#FFFFFF;color:#011E5D;cursor:pointer;place-items:center;padding:0;flex:none}
+.menu-btn .x{display:none}
+@media (max-width:1180px){
+.hdr header{flex-wrap:wrap!important;row-gap:0!important}
+.hdr .hbtns{margin-left:auto;flex-wrap:nowrap!important;align-items:center}
+.menu-btn{display:grid}
+.hdr .nav{display:none!important;order:5;flex:1 1 100%;flex-direction:column;align-items:stretch!important;gap:0!important;padding:6px 0 10px;margin-top:12px;border-top:1px solid #E1E8F2;max-height:calc(100vh - 90px);overflow-y:auto}
+.hdr.open .nav{display:flex!important}
+.hdr .nav a{padding:14px 4px;font-size:16px;border-bottom:1px solid #EEF2F8;white-space:normal}
+.hdr .nav a:last-of-type,.hdr .nav a:nth-last-of-type(3){border-bottom:0}
+.hdr.open{background:#FFFFFF;border-color:#E1E8F2;box-shadow:0 18px 40px -24px rgba(1,30,93,.5)}
+.hdr.open .menu-btn .bars{display:none}.hdr.open .menu-btn .x{display:block}
+}
+@media (max-width:400px){.hdr header>a img:first-child{width:60px;height:auto}.hdr header>a img:last-child{width:112px;height:auto}}
+@media (max-width:560px){
+.hdr .hbtns .btn{display:none}
+.hdr .nav .only-m{display:flex!important}
+.hdr .nav a:nth-last-of-type(3){border-bottom:1px solid #EEF2F8}
+.hdr .nav a.btn{justify-content:center;margin-top:12px;border-bottom:0;color:#FFFFFF;min-height:48px;padding:0 16px}
+}
+
+/* hero */
+.hero-wrap{position:relative;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hero-bg .glow{position:absolute;right:-12%;top:-18%;width:70%;height:90%;background:radial-gradient(closest-side,rgba(0,113,252,.16),rgba(0,113,252,0) 70%)}
+.hero-bg .floor{position:absolute;left:-25%;right:-25%;bottom:-38%;height:95%;transform:perspective(900px) rotateX(64deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(1,30,93,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(1,30,93,.10) 1px,transparent 1px);background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 30%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse 60% 70% at 50% 30%,#000 10%,transparent 72%);
+  animation:floor 9s linear infinite}
+@keyframes floor{to{background-position:0 64px,0 0}}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.w>span{display:inline-block;animation:rise .9s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i)*80ms + 120ms)}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+.fadeup{animation:fadeup .9s cubic-bezier(.2,.75,.2,1) both;animation-delay:var(--fd,0ms)}
+@keyframes fadeup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.stage{perspective:1400px;animation:fadeup 1.1s cubic-bezier(.2,.75,.2,1) .25s both}
+.tilt{position:relative;transform-style:preserve-3d;transform:rotateY(var(--ry,-9deg)) rotateX(var(--rx,5deg));transition:transform .5s cubic-bezier(.2,.75,.2,1);will-change:transform}
+.tilt.live{transition:transform .08s linear}
+.float{transform-style:preserve-3d;animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ply{position:absolute;inset:0;border-radius:16px;border:1px solid #C9D8F2;background:linear-gradient(135deg,#EAF2FF,#DCE9FF)}
+.ply1{transform:translateZ(-36px) translate(16px,18px)}
+.ply2{transform:translateZ(-72px) translate(32px,36px);background:linear-gradient(135deg,#D5E4FF,#C3D8FF);border-color:#B4CBF2}
+.qcard{position:relative;transform:translateZ(0)}
+.chip{position:absolute;z-index:2;display:flex;align-items:center;gap:9px;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:600;color:#011E5D;white-space:nowrap;box-shadow:0 18px 36px -18px rgba(1,30,93,.5)}
+.chip i{width:9px;height:9px;border-radius:50%;background:#35D07F;box-shadow:0 0 0 4px rgba(53,208,127,.18)}
+.chip b{font-family:'JetBrains Mono',monospace;font-weight:500;color:#0E8A4F}
+.chipA{left:-56px;top:96px;transform:translateZ(70px);animation:bob 6s ease-in-out -2s infinite}
+.chipB{right:34px;bottom:-22px;transform:translateZ(96px);animation:bob 8s ease-in-out -4s infinite}
+@keyframes bobA{0%,100%{transform:translateZ(70px) translateY(0)}50%{transform:translateZ(70px) translateY(-8px)}}
+@keyframes bobB{0%,100%{transform:translateZ(96px) translateY(0)}50%{transform:translateZ(96px) translateY(9px)}}
+.chipA{animation-name:bobA}.chipB{animation-name:bobB}
+@media (max-width:1100px){.chip{display:none}}
+@media (max-width:760px){.hero-bg .glow{opacity:.45}.tilt{transform:none!important}.ply{display:none}.float{animation:none}}
+
+/* reveal on scroll */
+.js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.75,.2,1),transform .7s cubic-bezier(.2,.75,.2,1);transition-delay:var(--d,0ms)}
+.js .rv.in{opacity:1;transform:none}
+
+/* cards with depth */
+#perks .card,#how .card,#modules .card,#security .card,.nestcards .card{transition:transform .25s cubic-bezier(.2,.75,.2,1),box-shadow .25s,border-color .25s}
+@media (hover:hover){
+#perks .card.in:hover,#how .card.in:hover,#modules .card.in:hover,#security .card.in:hover,.nestcards .card.in:hover{transform:translateY(-5px);box-shadow:0 22px 44px -26px rgba(1,30,93,.45);border-color:#A9C4F5;transition-delay:0ms}
+}
+#perks .card svg{transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+#perks .card:hover svg{transform:scale(1.14) rotate(-6deg)}
+
+/* how it works rail */
+.rail{position:relative;height:2px;background:#E1E8F2;border-radius:2px;margin-bottom:-28px}
+.rail i{position:absolute;inset:0;background:linear-gradient(90deg,#0071FC,#35D07F);border-radius:2px;transform-origin:0 50%;transform:scaleX(0);transition:transform 2.2s cubic-bezier(.3,.6,.2,1) .2s}
+.rail.in i{transform:scaleX(1)}
+
+
+/* slideshow */
+.show{position:relative;width:100%;box-sizing:border-box;border-radius:20px;overflow:hidden;background:#061A45;color:#FFFFFF;aspect-ratio:21/9;min-height:340px;isolation:isolate;outline-offset:4px}
+.slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
+.slide.on{opacity:1;visibility:visible;transition:opacity 1s ease}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+.slide.on img{animation:kb 9s ease-out both}
+.slide .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.slide .vid.live{opacity:1}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,14,45,.05) 30%,rgba(1,14,45,.8)),linear-gradient(90deg,rgba(1,14,45,.45),rgba(1,14,45,0) 55%)}
+.slide figcaption{position:absolute;z-index:1;left:clamp(20px,4vw,44px);right:clamp(20px,22vw,260px);bottom:clamp(18px,3.5vw,38px);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+.slide.on figcaption{animation:fadeup .8s cubic-bezier(.2,.75,.2,1) .2s both}
+.slide figcaption small{display:block;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:15px;letter-spacing:0;color:#D6E2FF;margin-top:8px;line-height:1.5}
+.slide .k{display:block;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9CC3FF;margin-bottom:10px}
+.show .nav{position:absolute;z-index:2;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(1,14,45,.5);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center;padding:0;opacity:0;transition:opacity .25s,background .2s,transform .2s}
+.show .prev{left:16px}.show .next{right:16px}
+.show:hover .nav,.show:focus-within .nav{opacity:1}
+.show .nav:hover{background:rgba(0,102,230,.9);transform:scale(1.06)}
+@media (hover:none){.show .nav{opacity:.9}}
+.show .dots{position:absolute;z-index:2;right:clamp(20px,4vw,44px);bottom:clamp(18px,3.5vw,38px);display:flex;gap:8px;align-items:center}
+.show .dot{width:34px;height:24px;padding:10px 0;background:none;border:0;cursor:pointer;box-sizing:border-box}
+.show .dot span{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.32);overflow:hidden}
+.show .dot i{display:block;height:100%;width:0;background:#FFFFFF;border-radius:2px}
+.show .dot.on i{width:100%}
+.show.run .dot.on i{animation:fill var(--dur,6500ms) linear both}
+@keyframes fill{from{width:0}to{width:100%}}
+.show .pp{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(1,14,45,.5);color:#FFFFFF;cursor:pointer;display:grid;place-items:center;padding:0;margin-right:4px}
+.show .pp .i-play{display:none}.show.paused .pp .i-play{display:block}.show.paused .pp .i-pause{display:none}
+@media (max-width:700px){.show .dots{bottom:auto;top:16px;right:16px}.slide figcaption{right:20px}.show .nav{top:42%}.slide img,.slide .vid{object-position:76% 50%}}
+
+
+/* modules carousel */
+.mwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mctl{display:flex;align-items:center;gap:12px}
+.mbar{flex:1;height:3px;background:#DCE3EE;border-radius:2px;overflow:hidden;margin-right:8px}
+.mbar i{display:block;height:100%;width:33%;background:linear-gradient(90deg,#0071FC,#35D07F);border-radius:2px;will-change:transform}
+.mbtn{width:44px;height:44px;border-radius:50%;border:1px solid #B9C4D6;background:#FFFFFF;color:#011E5D;cursor:pointer;display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .2s,opacity .2s}
+.mbtn:hover{border-color:#0060D9;background:#EEF5FF;transform:scale(1.06)}
+.mbtn[disabled]{opacity:.38;cursor:default;transform:none;background:#FFFFFF;border-color:#B9C4D6}
+.mrow{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:10px 2px 44px;margin:0 -2px -24px;scrollbar-width:none;outline-offset:4px}
+.mrow::-webkit-scrollbar{display:none}
+.mcard{flex:0 0 calc((100% - 48px)/4);min-width:0;scroll-snap-align:start;padding:0!important;overflow:hidden;display:flex;flex-direction:column}
+.mpic{aspect-ratio:4/3;overflow:hidden;background:#061A45;flex:none}
+.mpic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.75,.2,1)}
+@media (hover:hover){.mcard:hover .mpic img{transform:scale(1.07)}}
+.mtxt{padding:20px 22px 24px}
+.mpp .i-play{display:none}.mwrap.paused .mpp .i-play{display:block}.mwrap.paused .mpp .i-pause{display:none}
+.mwrap.auto .mbar i{transition:transform .5s cubic-bezier(.2,.75,.2,1)}
+.mcard.now .mpic img{transform:scale(1.07)}
+.mcard.now{border-color:#A9C4F5;box-shadow:0 22px 44px -26px rgba(1,30,93,.45)}
+.mcard h3 .mono{display:block;margin:8px 0 0!important;white-space:nowrap}
+@media (max-width:1040px){.mcard{flex-basis:calc((100% - 32px)/3)}}
+@media (max-width:760px){.mcard{flex-basis:calc((100% - 16px)/2)}}
+@media (max-width:520px){.mcard{flex-basis:80%}}
+
+
+/* pricing picker */
+.pex{margin:0;font-size:14px;line-height:1.5;color:#7A4A00;background:#FFF4D6;border:1px solid #F2D58A;border-radius:10px;padding:10px 14px;align-self:flex-start}
+.plan{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.plist{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.prow{display:flex;align-items:center;gap:16px;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:14px;padding:16px 20px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s,transform .2s}
+.prow.base,.prow.soon{cursor:default}
+.prow.base{border-color:#A9C4F5;background:#F5F9FF}
+.prow.soon{border-style:dashed;opacity:.75}
+label.prow:hover{border-color:#A9C4F5}
+.prow.on{border-color:#0066E6;background:#F5F9FF;box-shadow:0 14px 30px -22px rgba(1,30,93,.55)}
+.prow .ptx{flex:1;min-width:0}
+.prow h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;color:#011E5D;margin:0 0 4px}
+.prow p{font-size:14px;line-height:1.5;color:#52607A;margin:0}
+.ptag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#0060D9;margin-left:6px;white-space:nowrap}
+.pprice{flex:none;font-size:16px;font-weight:500;color:#011E5D;text-align:right;white-space:nowrap}
+.pprice small{font-size:12px;color:#52607A;font-weight:400}
+.pchk{position:absolute;opacity:0;width:1px;height:1px}
+.psw{flex:none;position:relative;width:44px;height:26px;border-radius:13px;background:#C9D3E2;transition:background .2s}
+.psw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(1,30,93,.35);transition:transform .22s cubic-bezier(.2,.75,.2,1)}
+.pchk:checked+.psw{background:#0066E6}
+.pchk:checked+.psw::after{transform:translateX(18px)}
+.pchk:focus-visible+.psw{outline:3px solid #9CC3FF;outline-offset:2px}
+.psw.off{background:#E3E9F2}
+.pon{flex:none;width:44px;height:26px;border-radius:13px;background:#0066E6;display:grid;place-items:center}
+.psum{flex:0 1 360px;min-width:280px;position:sticky;top:96px;background:#011E5D;color:#FFFFFF;border-radius:20px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:0 40px 80px -46px rgba(1,30,93,.7)}
+.psum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#D6E2FF}
+.psum li{display:flex;justify-content:space-between;gap:12px;animation:fadeup .35s cubic-bezier(.2,.75,.2,1) both}
+.psum li span:last-child{font-family:'JetBrains Mono',monospace;color:#FFFFFF;white-space:nowrap}
+.ptotal{border-top:1px solid rgba(160,190,255,.3);padding-top:16px;display:flex;flex-direction:column;gap:2px}
+.ptotal span{font-size:44px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.ptotal small{font-size:13px;color:#BFD3FF}
+.pfine{margin:0;font-size:12px;color:#FFD98A}
+.pbuy{min-height:52px;border:0;border-radius:10px;background:#FFFFFF;color:#011E5D;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.pbuy:hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(0,0,0,.6)}
+#porder{background:rgba(255,255,255,.08);border:1px solid rgba(160,190,255,.3);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;color:#D6E2FF}
+#porder p{margin:0 0 10px}
+#porder p:last-child{margin:8px 0 0}
+.pmail{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#0066E6;color:#FFFFFF!important;font-weight:600;text-decoration:none}
+.pdemo{color:#BFD3FF!important;font-size:14px;text-align:center}
+
+.pset{border:0;margin:0 0 8px;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pset legend,.psub{padding:0;margin:0 0 10px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3A4963}
+.psub{margin:14px 0 0}
+.pradio{flex:none;width:22px;height:22px;margin:0 11px;border-radius:50%;border:2px solid #B9C4D6;box-sizing:border-box;position:relative;transition:border-color .2s}
+.pradio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#0066E6;transform:scale(0);transition:transform .2s cubic-bezier(.2,.75,.2,1)}
+.prad:checked+.pradio{border-color:#0066E6}
+.prad:checked+.pradio::after{transform:scale(1)}
+.prad:focus-visible+.pradio{outline:3px solid #9CC3FF;outline-offset:2px}
+.psize{background:#F5F9FF;border:1px solid #A9C4F5;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;animation:fadeup .35s cubic-bezier(.2,.75,.2,1) both}
+.psize-h{margin:0;font-weight:600;font-size:15px;color:#011E5D}
+.psteps{display:flex;flex-wrap:wrap;gap:14px 28px}
+.pstep{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3A4963}
+.pnum{display:flex;align-items:center;border:1px solid #B9C4D6;border-radius:10px;background:#FFFFFF;overflow:hidden}
+.pnum button{width:44px;height:44px;border:0;background:#FFFFFF;color:#011E5D;font-size:20px;line-height:1;cursor:pointer;transition:background .15s}
+.pnum button:hover{background:#EEF5FF}
+.pnum input{width:58px;height:44px;border:0;border-left:1px solid #DCE3EE;border-right:1px solid #DCE3EE;text-align:center;font:500 16px 'JetBrains Mono',monospace;color:#011E5D;-moz-appearance:textfield;appearance:textfield;padding:0}
+.pnum input::-webkit-outer-spin-button,.pnum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pformula{margin:0;font-size:12px;color:#52607A}
+.pone{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:#D6E2FF;border-top:1px solid rgba(160,190,255,.3);padding-top:14px}
+.pone b{font-size:22px;font-weight:500;color:#FFFFFF}
+@media (max-width:900px){.psum{position:static;flex:1 1 100%}}
+@media (max-width:520px){.prow{flex-wrap:wrap;gap:12px;padding:14px 16px}.prow .ptx{flex:1 1 60%}.pprice{margin-left:60px}}
+
+/* picture slots */
+.slot{position:relative;width:100%;box-sizing:border-box;margin:0;border-radius:20px;overflow:hidden;background:#061A45;color:#FFFFFF;isolation:isolate}
+.slot.wide{aspect-ratio:21/9;min-height:280px}
+.slot.r169{aspect-ratio:16/9;min-height:200px}
+.slot.r43{aspect-ratio:4/3;min-height:220px}
+.slot>img,.slot>video{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;z-index:-2;transform:translateY(var(--py,0px))}
+.slot::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(1,14,45,.05) 30%,rgba(1,14,45,.78))}
+.slot.plain::after{display:none}
+.slot.plain{box-shadow:0 30px 60px -36px rgba(1,30,93,.55)}
+.slot .ph{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(120,160,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.10) 1px,transparent 1px);background-size:40px 40px}
+.slot .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.slot .tag{position:absolute;left:20px;top:18px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#BFD3FF;background:rgba(1,14,45,.6);border:1px solid rgba(160,190,255,.35);border-radius:6px;padding:6px 9px}
+.slot figcaption{position:absolute;left:clamp(20px,4vw,44px);right:clamp(20px,4vw,44px);bottom:clamp(18px,3.5vw,38px);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(20px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+.slot figcaption small{display:block;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:15px;letter-spacing:0;color:#D6E2FF;margin-top:8px;line-height:1.5}
+.cutline{fill:none;stroke:#FFFFFF;stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100;animation:cut 6s linear infinite}
+.spark{fill:#FFD66B;offset-rotate:0deg;animation:run 6s linear infinite}
+@keyframes cut{0%{stroke-dashoffset:100}80%,100%{stroke-dashoffset:0}}
+@keyframes run{0%{offset-distance:0%;opacity:1}80%{offset-distance:100%;opacity:1}81%,100%{offset-distance:100%;opacity:0}}
+
+/* folding part (pure CSS 3D) */
+.modhead{display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:space-between}
+.fold{flex:0 1 380px;height:260px;perspective:1000px;display:grid;place-items:center}
+.fold .spin{transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-32deg);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotateX(58deg) rotateZ(328deg)}}
+.fold .plate{position:relative;width:200px;height:120px;transform-style:preserve-3d}
+.fold .face{position:absolute;background:linear-gradient(135deg,#2E8BFF,#0057D6);border:1.5px solid #9CC3FF;box-sizing:border-box;border-radius:3px;backface-visibility:visible}
+.fold .base{inset:0}
+.fold .base::before,.fold .base::after{content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#F4F7FB;border:1.5px solid #9CC3FF;box-sizing:border-box}
+.fold .base::before{left:30px}.fold .base::after{right:30px}
+.fold .base i{position:absolute;left:50%;top:50%;width:46px;height:14px;margin:-7px 0 0 -23px;border-radius:7px;background:#F4F7FB;border:1.5px solid #9CC3FF;box-sizing:border-box}
+.fold .fa{left:0;right:0;top:-50px;height:50px;transform-origin:50% 100%;animation:fa 8s cubic-bezier(.5,0,.2,1) infinite;background:linear-gradient(180deg,#0A4FD0,#0B3FA8)}
+.fold .fb{left:0;right:0;top:100%;height:50px;transform-origin:50% 0;animation:fb 8s cubic-bezier(.5,0,.2,1) infinite;background:linear-gradient(0deg,#0A4FD0,#0B3FA8)}
+.fold .fc{top:0;bottom:0;left:100%;width:34px;transform-origin:0 50%;animation:fc 8s cubic-bezier(.5,0,.2,1) infinite;background:linear-gradient(90deg,#1668E8,#0B3FA8)}
+@keyframes fa{0%,18%{transform:rotateX(0)}42%,82%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@keyframes fb{0%,24%{transform:rotateX(0)}48%,82%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes fc{0%,30%{transform:rotateY(0)}54%,82%{transform:rotateY(-90deg)}100%{transform:rotateY(0)}}
+.fold .shade{position:absolute;inset:-18px -10px;transform:translateZ(-46px);background:radial-gradient(closest-side,rgba(1,30,93,.28),rgba(1,30,93,0));filter:blur(6px)}
+@media (max-width:860px){.fold{display:none}}
+
+/* contact band */
+#contact{position:relative;overflow:hidden;isolation:isolate}
+#contact{background:linear-gradient(100deg,rgba(1,30,93,.93) 0%,rgba(1,30,93,.80) 55%,rgba(1,30,93,.62) 100%),url(media/sheet-stack.jpg) center/cover no-repeat!important}
+#contact::after{content:"";position:absolute;z-index:-1;right:-10%;top:-60%;width:60%;height:160%;background:radial-gradient(closest-side,rgba(0,113,252,.32),rgba(0,113,252,0));animation:pulse 9s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+.btn{transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(0,102,230,.7)}
+.btn.s:hover{transform:translateY(-2px)}
+
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+.js .rv{opacity:1;transform:none}
+.tilt{transform:rotateY(-6deg) rotateX(3deg)!important}
+.rail i{transform:scaleX(1)}
+.cutline{stroke-dashoffset:0}.spark{opacity:0}
+.fold .fa{transform:rotateX(-90deg)}.fold .fb{transform:rotateX(90deg)}.fold .fc{transform:rotateY(-90deg)}
+.prog{display:none}
+.slide img{transform:none}.slide .vid{display:none}.show .pp{display:none}.mpp{display:none}
+}
+</style>
+</head>
+<body>
+<div style="background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;overflow-x:clip">
+
+<div class="prog" aria-hidden="true"></div>
+<div class="hdr" id="hdr"><header class="c" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px">
+<a href="#top" style="display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px">
+<img src="media/logo-mark.png" alt="" width="80" height="34" style="display:block"><img src="media/logo-word.png" alt="Xeronest" width="145" height="22" style="display:block">
+</a>
+<nav class="nav" id="nav" aria-label="Main" style="display:flex;flex-wrap:wrap;gap:26px;align-items:center">
+<a href="#perks">Benefits</a><a href="#how">How it works</a><a href="tour.html">Walkthrough</a><a href="#product">Product</a><a href="#modules">Modules</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a class="only-m" href="login.html">Sign in</a><a class="only-m btn p" href="#contact">Book a demo</a>
+</nav>
+<div class="hbtns" style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="btn s" href="login.html">Sign in</a>
+<a class="btn p" href="#contact">Book a demo</a>
+<button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg class="bars" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="x" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+</header></div>
+
+<div class="hero-wrap"><div class="hero-bg" aria-hidden="true"><div class="glow"></div><div class="floor"></div></div>
+<section id="top" class="c" style="display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding-top:72px;padding-bottom:96px">
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:26px">
+<p class="eb fadeup">From first RFQ to final dispatch</p>
+<h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.03em;color:#011E5D;margin:0" aria-label="One nest for the whole shop."><span class="w"><span style="--i:0">One</span></span> <span class="w"><span style="--i:1">nest</span></span> <span class="w"><span style="--i:2">for</span></span> <span class="w"><span style="--i:3">the</span></span> <span class="w"><span style="--i:4">whole</span></span> <span class="w"><span style="--i:5">shop.</span></span></h1>
+<p class="lead fadeup" style="max-width:540px;--fd:520ms">Xeronest runs a sheet metal shop in one place: quoting, nesting, stock, purchasing and production. It starts by reading the customer's email and drawings and preparing the quote for your salesperson to approve.</p>
+<ul class="fadeup" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px 24px;max-width:580px;--fd:640ms"><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Reads DXF, STEP, PDF and Excel straight from the email</span></li><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Costed on your own machines and rates</span></li><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Sheets to buy and offcut value on every quote</span></li><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Open contours and stray lines flagged before you quote</span></li><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Works with Microsoft 365 and Gmail</span></li><li style="flex:1 1 240px;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;color:#1B2B4B;font-weight:500"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="10" cy="10" r="10" fill="#0066E6"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg><span>Nothing is sent until a person approves it</span></li></ul>
+<div class="fadeup" style="display:flex;flex-wrap:wrap;gap:12px;--fd:760ms">
+<a class="btn p" href="#contact">Book a demo</a>
+<a class="btn s" href="demo.html">Try the demo workspace</a>
+</div>
+</div>
+
+<div class="stage" style="flex:1 1 480px;min-width:0"><div class="float"><div class="tilt" id="tilt">
+<span class="ply ply2" aria-hidden="true"></span><span class="ply ply1" aria-hidden="true"></span>
+<div class="chip chipA" aria-hidden="true"><i></i>6 parts nested on 1 sheet</div>
+<div class="chip chipB" aria-hidden="true">Gross profit <b>25.9%</b></div>
+<div class="qcard" style="background:#FFFFFF;border:1px solid #DCE3EE;border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(1,30,93,.35)">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 20px;border-bottom:1px solid #DCE3EE">
+<span style="font-weight:600;font-size:14px;color:#011E5D">Auto quotes to check</span>
+<span class="mono" style="font-size:11px;letter-spacing:.1em;color:#52607A">SAMPLE DATA</span>
+</div>
+<div style="padding:20px;display:flex;flex-direction:column;gap:18px">
+<svg viewBox="0 0 500 250" role="img" aria-label="Sample nest on a 2500 by 1250 sheet, with the pieces of the Xeronest logo being cut out one after another" style="width:100%;height:auto;display:block;background:#061A45;border:1px solid #061A45;border-radius:8px">
+<g transform="translate(74 0)" stroke-linejoin="round">
+<path class="pt p0" d="M17.7 16.5L16.5 21.6L19.9 27.9L71.5 91.9L80.0 98.1L89.0 100.4L188.2 100.4L192.7 98.7L195.0 95.8L195.0 90.2L144.5 26.7L135.5 17.1L124.7 12.6L23.3 12.6z"/>
+<path class="pt p1" d="M170.0 193.3L170.6 200.6L192.1 228.4L196.7 232.3L205.1 236.3L320.1 236.9L323.0 235.7L326.4 231.2L324.7 225.0L274.3 169.5L269.2 165.5L260.1 162.1L211.4 161.5L193.8 163.2L187.6 168.3z"/>
+<path class="pt p2" d="M185.3 63.0L209.7 94.7L214.8 98.1L217.0 97.0L228.9 78.8L232.9 74.9L239.7 71.5L300.3 70.9L305.4 68.6L339.4 24.5L340.0 17.7L336.6 13.1L332.6 12.0L226.1 12.0L221.6 13.1L214.8 17.7L186.5 56.7z"/>
+<path class="pt p3" d="M136.6 111.1L133.8 110.0L93.0 110.0L85.6 113.4L14.3 218.7L12.0 223.8L14.3 232.3L19.9 235.7L66.4 235.7L69.2 234.6L72.6 231.2L73.7 227.8L73.7 184.8L76.0 179.1L80.5 174.6L88.5 171.7L136.0 171.2L140.6 165.5L140.6 116.8z"/>
+<path class="pt p4" d="M223.3 114.0L217.0 110.0L161.0 110.0L156.4 111.7L152.5 117.9L152.5 170.0L150.2 175.7L145.7 180.2L140.0 182.5L92.4 182.5L88.5 184.2L84.5 189.9L84.5 228.9L86.8 233.5L90.7 235.7L123.6 235.7L128.7 233.5L179.7 161.0L185.3 155.3L194.4 151.9L217.6 151.9L222.7 148.5L224.4 144.5L224.4 117.4z"/>
+<path class="pt p5" d="M294.6 81.7L245.4 81.7L238.0 85.6L235.2 91.9L235.2 145.7L239.7 151.9L248.2 153.0L255.6 149.1L295.8 87.9L296.3 83.4z"/>
+<path class="ct c0" pathLength="100" d="M17.7 16.5L16.5 21.6L19.9 27.9L71.5 91.9L80.0 98.1L89.0 100.4L188.2 100.4L192.7 98.7L195.0 95.8L195.0 90.2L144.5 26.7L135.5 17.1L124.7 12.6L23.3 12.6z"/>
+<path class="ct c1" pathLength="100" d="M170.0 193.3L170.6 200.6L192.1 228.4L196.7 232.3L205.1 236.3L320.1 236.9L323.0 235.7L326.4 231.2L324.7 225.0L274.3 169.5L269.2 165.5L260.1 162.1L211.4 161.5L193.8 163.2L187.6 168.3z"/>
+<path class="ct c2" pathLength="100" d="M185.3 63.0L209.7 94.7L214.8 98.1L217.0 97.0L228.9 78.8L232.9 74.9L239.7 71.5L300.3 70.9L305.4 68.6L339.4 24.5L340.0 17.7L336.6 13.1L332.6 12.0L226.1 12.0L221.6 13.1L214.8 17.7L186.5 56.7z"/>
+<path class="ct c3" pathLength="100" d="M136.6 111.1L133.8 110.0L93.0 110.0L85.6 113.4L14.3 218.7L12.0 223.8L14.3 232.3L19.9 235.7L66.4 235.7L69.2 234.6L72.6 231.2L73.7 227.8L73.7 184.8L76.0 179.1L80.5 174.6L88.5 171.7L136.0 171.2L140.6 165.5L140.6 116.8z"/>
+<path class="ct c4" pathLength="100" d="M223.3 114.0L217.0 110.0L161.0 110.0L156.4 111.7L152.5 117.9L152.5 170.0L150.2 175.7L145.7 180.2L140.0 182.5L92.4 182.5L88.5 184.2L84.5 189.9L84.5 228.9L86.8 233.5L90.7 235.7L123.6 235.7L128.7 233.5L179.7 161.0L185.3 155.3L194.4 151.9L217.6 151.9L222.7 148.5L224.4 144.5L224.4 117.4z"/>
+<path class="ct c5" pathLength="100" d="M294.6 81.7L245.4 81.7L238.0 85.6L235.2 91.9L235.2 145.7L239.7 151.9L248.2 153.0L255.6 149.1L295.8 87.9L296.3 83.4z"/>
+<circle class="sp s0" r="3.5" style="offset-path:path('M17.7 16.5L16.5 21.6L19.9 27.9L71.5 91.9L80.0 98.1L89.0 100.4L188.2 100.4L192.7 98.7L195.0 95.8L195.0 90.2L144.5 26.7L135.5 17.1L124.7 12.6L23.3 12.6z')"/>
+<circle class="sp s1" r="3.5" style="offset-path:path('M170.0 193.3L170.6 200.6L192.1 228.4L196.7 232.3L205.1 236.3L320.1 236.9L323.0 235.7L326.4 231.2L324.7 225.0L274.3 169.5L269.2 165.5L260.1 162.1L211.4 161.5L193.8 163.2L187.6 168.3z')"/>
+<circle class="sp s2" r="3.5" style="offset-path:path('M185.3 63.0L209.7 94.7L214.8 98.1L217.0 97.0L228.9 78.8L232.9 74.9L239.7 71.5L300.3 70.9L305.4 68.6L339.4 24.5L340.0 17.7L336.6 13.1L332.6 12.0L226.1 12.0L221.6 13.1L214.8 17.7L186.5 56.7z')"/>
+<circle class="sp s3" r="3.5" style="offset-path:path('M136.6 111.1L133.8 110.0L93.0 110.0L85.6 113.4L14.3 218.7L12.0 223.8L14.3 232.3L19.9 235.7L66.4 235.7L69.2 234.6L72.6 231.2L73.7 227.8L73.7 184.8L76.0 179.1L80.5 174.6L88.5 171.7L136.0 171.2L140.6 165.5L140.6 116.8z')"/>
+<circle class="sp s4" r="3.5" style="offset-path:path('M223.3 114.0L217.0 110.0L161.0 110.0L156.4 111.7L152.5 117.9L152.5 170.0L150.2 175.7L145.7 180.2L140.0 182.5L92.4 182.5L88.5 184.2L84.5 189.9L84.5 228.9L86.8 233.5L90.7 235.7L123.6 235.7L128.7 233.5L179.7 161.0L185.3 155.3L194.4 151.9L217.6 151.9L222.7 148.5L224.4 144.5L224.4 117.4z')"/>
+<circle class="sp s5" r="3.5" style="offset-path:path('M294.6 81.7L245.4 81.7L238.0 85.6L235.2 91.9L235.2 145.7L239.7 151.9L248.2 153.0L255.6 149.1L295.8 87.9L296.3 83.4z')"/>
+</g>
+</svg>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<div style="flex:1 1 120px;background:#F1F5FA;border-radius:8px;padding:12px"><div style="font-size:12px;color:#52607A">Sheet</div><div class="mono" style="font-size:14px;color:#011E5D;margin-top:4px">2500 × 1250</div></div>
+<div style="flex:1 1 120px;background:#F1F5FA;border-radius:8px;padding:12px"><div style="font-size:12px;color:#52607A">Material</div><div class="mono" style="font-size:14px;color:#011E5D;margin-top:4px">3 mm mild steel</div></div>
+<div style="flex:1 1 120px;background:#F1F5FA;border-radius:8px;padding:12px"><div style="font-size:12px;color:#52607A">Sheets to buy</div><div class="mono" style="font-size:14px;color:#011E5D;margin-top:4px">1</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:9px;font-size:14px">
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#52607A">Total cost</span><span class="mono">R 8 420.00</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#52607A">Markup on cost</span><span class="mono">35%</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#52607A">Gross profit</span><span class="mono" style="color:#0E8A4F">R 2 947.00 · 25.9%</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #DCE3EE;padding-top:10px"><span style="color:#011E5D;font-weight:600">Selling price excl VAT</span><span class="mono" style="color:#011E5D;font-weight:500">R 11 367.00</span></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span style="flex:1 1 160px;text-align:center;background:#0066E6;color:#FFFFFF;font-weight:600;font-size:14px;padding:13px;border-radius:8px">Approve &amp; send</span>
+<span style="flex:1 1 160px;text-align:center;border:1px solid #B9C4D6;color:#011E5D;font-weight:600;font-size:14px;padding:12px;border-radius:8px">Open &amp; change quote</span>
+</div>
+</div>
+</div>
+</div></div></div>
+</section>
+</div>
+
+<section style="border-top:1px solid #E6EBF3;border-bottom:1px solid #E6EBF3;background:#F4F7FB">
+<div class="c band" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding-top:26px;padding-bottom:26px">
+<span style="font-size:14px;color:#52607A">Reads what your customers actually send</span>
+<div class="mono" style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:#1B2B4B">
+<span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">DXF</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">STEP</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">PDF</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">Excel / CSV</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">.eml</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">Outlook .msg</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">.zip</span><span style="border:1px solid #D3DBE8;border-radius:6px;padding:6px 10px">PNG / JPG</span>
+</div>
+</div>
+</section>
+
+
+<section class="c" style="padding-top:96px">
+<div class="show" id="show" role="region" aria-roledescription="carousel" aria-label="Around the shop" tabindex="0">
+<figure class="slide on" aria-roledescription="slide" aria-label="1 of 4">
+<img src="media/shop-laser.jpg" alt="Fibre laser cutting parts from a steel sheet, sparks at the cut" width="2000" height="848" decoding="async">
+<video class="vid" muted loop playsinline preload="none" poster="media/shop-laser.jpg" data-src="media/shop-laser.mp4" aria-hidden="true" tabindex="-1"></video>
+<figcaption>From first RFQ to final dispatch.<small>Quoting, nesting, stock, purchasing and production in one place.</small></figcaption>
+</figure>
+<figure class="slide" aria-roledescription="slide" aria-label="2 of 4" aria-hidden="true">
+<img src="media/shop-weld.jpg" alt="Welding torch laying a bead on a folded steel bracket" width="2000" height="848" loading="lazy" decoding="async">
+<figcaption><span class="k">Coming soon</span>Xero Weld<small>Welding and assembly time added to the job.</small></figcaption>
+</figure>
+<figure class="slide" aria-roledescription="slide" aria-label="3 of 4" aria-hidden="true">
+<img src="media/shop-stock.jpg" alt="Rack of steel sheets in the stock store" width="2000" height="848" loading="lazy" decoding="async">
+<figcaption><span class="k">Stock</span>Xero Stock<small>Sheets, offcuts and what is on hand for each material and thickness.</small></figcaption>
+</figure>
+<figure class="slide" aria-roledescription="slide" aria-label="4 of 4" aria-hidden="true">
+<img src="media/shop-dispatch.jpg" alt="Finished steel parts stacked on a pallet, ready for collection" width="2000" height="848" loading="lazy" decoding="async">
+<figcaption><span class="k">Production</span>Xero Production<small>Job cards and the path from accepted quote to dispatch and invoice.</small></figcaption>
+</figure>
+<button type="button" class="nav prev" aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" class="nav next" aria-label="Next slide"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="dots">
+<button type="button" class="pp" aria-label="Pause slideshow"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="i-pause" d="M3 2v8M9 2v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="i-play" d="M3 1.5v9l8-4.5z" fill="currentColor"/></svg></button>
+<button type="button" class="dot on" aria-label="Slide 1: laser cutting" aria-current="true"><span><i></i></span></button>
+<button type="button" class="dot" aria-label="Slide 2: welding"><span><i></i></span></button>
+<button type="button" class="dot" aria-label="Slide 3: stock"><span><i></i></span></button>
+<button type="button" class="dot" aria-label="Slide 4: production"><span><i></i></span></button>
+</div>
+</div>
+</section>
+
+<section id="perks" class="c" style="padding-top:96px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<p class="eb">What your shop gets</p>
+<h2 class="h2">Less admin. Tighter quotes. Fewer mistakes.</h2>
+<p class="lead">The everyday benefits of running your quoting and production through Xeronest.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px">
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Quotes ready while you are busy</h3><p>RFQs are read and prepared as they arrive, so the draft is waiting when your salesperson gets to it.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>No retyping</h3><p>Quantities, materials, thicknesses and finishes are lifted from the email, the parts list and the file names.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Know your profit before you send</h3><p>Every quote shows total cost, markup and gross profit in rand and as a percentage of the price.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Buy only the sheet you need</h3><p>See stock on hand, sheets short and offcut value for each material before you commit.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Fewer surprises at the machine</h3><p>Open contours, stray lines and multi-part drawings are caught at quoting, not on the floor.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Your margin stays protected</h3><p>Set the lowest margin a quote may carry and choose who is allowed to approve it.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Customers hear from a real person</h3><p>Quotes go out in the customer’s own email thread, from your salesperson’s mailbox and signature.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>One system, not five</h3><p>Quotes, stock, purchasing and production share the same customers, parts and materials.</p></div>
+<div class="card"><svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true" style="display:block;margin-bottom:16px"><circle cx="10" cy="10" r="10" fill="#EEF5FF"/><path d="M5.5 10.3l3 3 6-6.4" fill="none" stroke="#0066E6" stroke-width="2"/></svg><h3>Nothing to install</h3><p>Xeronest runs in the browser. Your team signs in from the office, the floor or home.</p></div>
+</div>
+</section>
+
+<section id="how" class="c" style="padding-top:112px;padding-bottom:112px;display:flex;flex-direction:column;gap:52px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<p class="eb">How it works</p>
+<h2 class="h2">Four steps from inbox to sent quote.</h2>
+<p class="lead">The agents do the reading, measuring and arithmetic. Your people keep the judgement and the final say.</p>
+<a class="btn s" href="tour.html" style="align-self:flex-start">Follow one job from start to finish</a>
+</div>
+<div class="rail" aria-hidden="true"><i></i></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div class="card" style="flex:1 1 240px"><div class="mono" style="font-size:13px;color:#0060D9;margin-bottom:18px">01</div><h3>The email lands</h3><p>Connect your Microsoft 365 or Gmail mailbox. New RFQs with drawings or a parts list are picked up as they arrive.</p></div>
+<div class="card" style="flex:1 1 240px"><div class="mono" style="font-size:13px;color:#0060D9;margin-bottom:18px">02</div><h3>The drawings are read</h3><p>Quantity, material, thickness and finishing are taken from the email, the parts list and the file names. The customer is matched or created.</p></div>
+<div class="card" style="flex:1 1 240px"><div class="mono" style="font-size:13px;color:#0060D9;margin-bottom:18px">03</div><h3>Nested and costed</h3><p>Parts are nested on your sheets and priced from your machines and rates. You see sheets to buy, offcut value and profit.</p></div>
+<div class="card" style="flex:1 1 240px"><div class="mono" style="font-size:13px;color:#0060D9;margin-bottom:18px">04</div><h3>You approve and send</h3><p>One click records the approval in your name, builds the PDF and replies in the customer's own email thread.</p></div>
+</div>
+</section>
+
+<section id="product" class="c" style="padding-bottom:112px;display:flex;flex-direction:column;gap:96px">
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<p class="eb">Quoting agent</p>
+<h2 class="h2">It shows its working on every line.</h2>
+<p class="lead">Paste an email, drop the saved message, or drag in a zip of drawings. Every value on the draft quote is labelled with where it came from, and anything assumed or missing is raised as a warning before you approve.</p>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55;color:#3A4963">
+<li>Ignores signatures, phone numbers and quoted reply history</li>
+<li>Picks up powder coat and RAL, hot-dip galvanising, zinc and tapping</li>
+<li>A thickness you do not stock is left blank for the estimator, never guessed</li>
+</ul>
+</div>
+<div class="card tbl" style="flex:1 1 440px;min-width:0;padding:0;overflow-x:auto">
+<table style="width:100%;min-width:440px;border-collapse:collapse;font-size:14px">
+<caption class="mono" style="text-align:left;padding:14px 20px;font-size:11px;letter-spacing:.1em;color:#52607A;border-bottom:1px solid #DCE3EE">DRAFT QUOTE · SAMPLE DATA</caption>
+<thead><tr style="text-align:left;color:#52607A"><th style="padding:12px 20px;font-weight:500">Part</th><th style="padding:12px 8px;font-weight:500">Qty</th><th style="padding:12px 8px;font-weight:500">Material</th><th style="padding:12px 20px;font-weight:500">Source</th></tr></thead>
+<tbody class="mono" style="font-size:13px">
+<tr style="border-top:1px solid #DCE3EE"><td style="padding:13px 20px">BRKT-001</td><td style="padding:13px 8px">24</td><td style="padding:13px 8px">3 mm MS</td><td style="padding:13px 20px;color:#0E8A4F">Email line</td></tr>
+<tr style="border-top:1px solid #DCE3EE"><td style="padding:13px 20px">COVER-A</td><td style="padding:13px 8px">6</td><td style="padding:13px 8px">2 mm 304</td><td style="padding:13px 20px;color:#0E8A4F">Parts list</td></tr>
+<tr style="border-top:1px solid #DCE3EE"><td style="padding:13px 20px">GUSSET-L</td><td style="padding:13px 8px">12</td><td style="padding:13px 8px">6 mm MS</td><td style="padding:13px 20px;color:#0E8A4F">File name</td></tr>
+<tr style="border-top:1px solid #DCE3EE"><td style="padding:13px 20px">PLATE-07</td><td style="padding:13px 8px">2</td><td style="padding:13px 8px;color:#B4440F">Check</td><td style="padding:13px 20px;color:#B4440F">Assumed</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center">
+<div class="nestcards" style="flex:1 1 440px;min-width:0;display:flex;flex-wrap:wrap;gap:16px">
+<figure class="slot r169 plain" data-slot="B" style="flex:1 1 100%"><img src="media/nested-sheet.jpg" alt="Steel sheet on the laser bed with nested parts cut out" width="1400" height="781" loading="lazy" decoding="async"></figure>
+<div class="card" style="flex:1 1 200px"><h3>Sheets to buy</h3><p>Stock on hand, sheets short, unit price, buy cost and supplier, per material and thickness.</p></div>
+<div class="card" style="flex:1 1 200px"><h3>Offcut value</h3><p>What is left on the sheet is valued by area, thickness and density at the quote's rate per kilogram.</p></div>
+<div class="card" style="flex:1 1 200px"><h3>Nest fill</h3><p>See how full each sheet is before you commit to a price.</p></div>
+<div class="card" style="flex:1 1 200px"><h3>Material-ready date</h3><p>Know when the material can be on the floor, with the lead rule that set it.</p></div>
+</div>
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<p class="eb">Nesting and material</p>
+<h2 class="h2">Know the sheet before you name the price.</h2>
+<p class="lead">Every quote carries a material plan built from the real part geometry. No stock sheet set up yet? Xeronest nests on your standard sheet size and marks the figure clearly as an estimate.</p>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<p class="eb">Drawing checks</p>
+<h2 class="h2">Bad geometry gets caught at the quote, not at the laser.</h2>
+<p class="lead">Parts are drawn in the colours your programmers already know, so an open contour or a stray line is obvious at a glance.</p>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.55;color:#3A4963">
+<li>Splits a DXF that holds several parts into separate lines</li>
+<li>Identical copies merge into the quantity, even when rotated</li>
+<li>Mirrored left and right hand parts stay separate</li>
+</ul>
+</div>
+<div class="card chk" style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<svg viewBox="0 0 440 200" role="img" aria-label="Two part previews: one closed part marked OK, one with an open contour and loose ends marked in red" style="width:100%;height:auto;display:block">
+<path d="M20 30h150v140H70l-50-50z" fill="#1F4FD8" fill-opacity=".45" stroke="#35D07F" stroke-width="2"/>
+<circle cx="120" cy="80" r="18" fill="#FFFFFF" stroke="#E64BD8" stroke-width="2"/>
+<path d="M40 110h110" stroke="#FF5A5A" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M260 30h160v140H300" fill="none" stroke="#FF5A5A" stroke-width="2"/><path d="M260 30v100" fill="none" stroke="#FF5A5A" stroke-width="2"/>
+<circle cx="300" cy="170" r="6" fill="none" stroke="#FF5A5A" stroke-width="2"/><circle cx="260" cy="130" r="6" fill="none" stroke="#FF5A5A" stroke-width="2"/>
+</svg>
+<div style="display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:#3A4963">
+<span><span style="display:inline-block;width:10px;height:10px;background:#3D6BEA;margin-right:7px"></span>Closed part</span>
+<span><span style="display:inline-block;width:10px;height:10px;background:#35D07F;margin-right:7px"></span>Outer contour</span>
+<span><span style="display:inline-block;width:10px;height:10px;background:#E64BD8;margin-right:7px"></span>Holes and cut-outs</span>
+<span><span style="display:inline-block;width:10px;height:10px;background:#FF5A5A;margin-right:7px"></span>Open geometry, bend lines dashed</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="modules" style="background:#F4F7FB;border-top:1px solid #E6EBF3;border-bottom:1px solid #E6EBF3">
+<div class="c" style="padding-top:112px;padding-bottom:112px;display:flex;flex-direction:column;gap:52px">
+<div class="modhead"><div style="display:flex;flex-direction:column;gap:16px;max-width:720px;flex:1 1 420px">
+<p class="eb">Modules</p>
+<h2 class="h2">One platform for the whole job, not just the quote.</h2>
+<p class="lead">Start with quoting. Switch on the rest as your shop needs it. Everything shares the same customers, parts, materials and machines.</p>
+</div><div class="fold" aria-hidden="true"><div class="spin"><div class="plate"><span class="shade"></span><span class="face base"><i></i></span><span class="face fa"></span><span class="face fb"></span><span class="face fc"></span></div></div></div></div>
+<div class="mwrap" id="mwrap"><div class="mctl"><div class="mbar" aria-hidden="true"><i id="mbar"></i></div><button type="button" class="mbtn mpp" id="mpp" aria-label="Pause the modules slideshow"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="i-pause" d="M3 2v8M9 2v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="i-play" d="M3 1.5v9l8-4.5z" fill="currentColor"/></svg></button><button type="button" class="mbtn" id="mprev" aria-label="Previous modules"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="mbtn" id="mnext" aria-label="More modules"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="mrow" id="mrow" tabindex="0" role="region" aria-label="Xeronest modules, scroll sideways">
+<div class="card mcard"><div class="mpic"><img src="media/mod-quote.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Quote</h3><p>RFQ inbox, quoting agent, auto quote, approvals and customer PDFs. Sheet metal today. Machining, manufacturing, router and profile sections are coming soon.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/nested-sheet.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:40% 50%"></div><div class="mtxt"><h3>Xero Nest</h3><p>Nesting on stock sheets and offcuts, with sheet and material plans.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/mod-draw.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Draw</h3><p>Check, fix and split part geometry without leaving the quote.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/mod-panel.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Panel</h3><p>Enclosures and distribution boards, with hardware and electrical components.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/shop-stock.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:82% 45%"></div><div class="mtxt"><h3>Xero Stock</h3><p>Sheets, offcuts and what is on hand for each material and thickness.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/mod-purchasing.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Purchasing</h3><p>Turn sheets-to-buy into orders with supplier and price.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/shop-dispatch.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:76% 62%"></div><div class="mtxt"><h3>Xero Production</h3><p>Job cards and the path from accepted quote to dispatch and invoice.</p></div></div>
+<div class="card mcard"><div class="mpic"><img src="media/mod-assets.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Assets</h3><p>Your machines and what they cost to run, feeding every quote.</p></div></div>
+<div class="card mcard" style="border-style:dashed"><div class="mpic"><img src="media/press-brake.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:62% 50%"></div><div class="mtxt"><h3>Xero Bend <span class="mono" style="font-size:11px;letter-spacing:.1em;color:#0060D9;margin-left:6px">COMING SOON</span></h3><p>Bends read from the drawing and costed on your press brake.</p></div></div>
+<div class="card mcard" style="border-style:dashed"><div class="mpic"><img src="media/shop-weld.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:70% 62%"></div><div class="mtxt"><h3>Xero Weld <span class="mono" style="font-size:11px;letter-spacing:.1em;color:#0060D9;margin-left:6px">COMING SOON</span></h3><p>Welding and assembly time added to the job.</p></div></div>
+<div class="card mcard" style="border-style:dashed"><div class="mpic"><img src="media/mod-market.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Marketplace <span class="mono" style="font-size:11px;letter-spacing:.1em;color:#0060D9;margin-left:6px">COMING SOON</span></h3><p>Buyers request quotes and vetted suppliers bid on the work.</p></div></div>
+<div class="card mcard" style="border-style:dashed"><div class="mpic"><img src="media/sheet-stack.jpg" alt="" width="640" height="480" loading="lazy" decoding="async" style="object-position:50% 50%"></div><div class="mtxt"><h3>Xero Leads <span class="mono" style="font-size:11px;letter-spacing:.1em;color:#0060D9;margin-left:6px">COMING SOON</span></h3><p>Your sales leads and follow-ups in one place, with a lead agent that researches new customers for you.</p></div></div>
+</div></div>
+</div>
+</section>
+
+<section class="c" style="padding-top:112px;padding-bottom:112px;display:flex;flex-wrap:wrap;gap:56px">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<p class="eb">Your shop, your rules</p>
+<h2 class="h2">Set up around how you already work.</h2>
+<p class="lead">Nothing about your business is hard-coded. Each company sets its own machines, rates, margins and approvers, and can change them at any time.</p>
+<figure class="slot r43 plain" data-slot="C" style="margin-top:10px"><img src="media/press-brake.jpg" alt="Press brake punch bending a steel sheet in a V-die" width="1200" height="896" loading="lazy" decoding="async"></figure>
+</div>
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column">
+<div class="rule" style="padding:22px 0;border-top:1px solid #DCE3EE"><h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;color:#011E5D;margin:0 0 6px">Your machines, your costs</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#52607A">Add your own lasers and press brakes. Operating cost is worked out from the machine actually used on the job.</p></div>
+<div class="rule" style="padding:22px 0;border-top:1px solid #DCE3EE"><h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;color:#011E5D;margin:0 0 6px">Your margin floor and approvers</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#52607A">Decide the lowest margin a quote may carry and who is allowed to approve it.</p></div>
+<div class="rule" style="padding:22px 0;border-top:1px solid #DCE3EE"><h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;color:#011E5D;margin:0 0 6px">Your mailboxes and signatures</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#52607A">Works with Microsoft 365 and Gmail. Each salesperson sends from their own mailbox with their own signature.</p></div>
+<div class="rule" style="padding:22px 0;border-top:1px solid #DCE3EE;border-bottom:1px solid #DCE3EE"><h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;color:#011E5D;margin:0 0 6px">Your documents</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#52607A">Quotes, part lists and job cards carry your branding and follow the layouts your customers already recognise.</p></div>
+</div>
+</section>
+
+<section id="security" class="c" style="padding-bottom:112px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<p class="eb">Security and control</p>
+<h2 class="h2">Your drawings and prices stay yours.</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div class="card" style="flex:1 1 260px"><h3>Separated by company</h3><p>Each company's customers, quotes, drawings and rates are isolated from every other company on the platform.</p></div>
+<div class="card" style="flex:1 1 260px"><h3>Roles and two-step sign-in</h3><p>Give each person only what their job needs, including read-only viewers, and protect accounts with multi-factor authentication.</p></div>
+<div class="card" style="flex:1 1 260px"><h3>A person approves every quote</h3><p>Automation prepares the work. A named salesperson releases it, and the approval is recorded.</p></div>
+<div class="card" style="flex:1 1 260px"><h3>Undo and history</h3><p>Changes to a quote are tracked, so you can see what changed and step back.</p></div>
+</div>
+</section>
+
+
+<section id="pricing" class="c" style="padding-bottom:112px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<p class="eb">Pricing</p>
+<h2 class="h2">Build the Xeronest your shop needs.</h2>
+<p class="lead">Start with the base plan, which includes Xero Quote for sheet metal. Switch on the modules you want and the monthly price updates as you go. More Xero Quote sections are on the way, each with its own price. Setting up your company is a once-off: do it yourself, or have us do it.</p>
+<p class="pex" role="note"><b>Example prices.</b> The dollar amounts below are not final.</p>
+</div>
+<div class="plan">
+<div class="plist">
+<fieldset class="pset">
+<legend>Company setup <span class="mono ptag">Once-off</span></legend>
+<label class="prow popt on"><input type="radio" class="pchk prad" name="psetup" value="self" checked><span class="pradio" aria-hidden="true"></span><div class="ptx"><h3>Set it up yourself</h3><p>Add your own machines, rates, materials and users. No setup charge.</p></div><span class="pprice mono">$0</span></label>
+<label class="prow popt"><input type="radio" class="pchk prad" name="psetup" value="done"><span class="pradio" aria-hidden="true"></span><div class="ptx"><h3>We set it up for you</h3><p>We load your machines, rates, materials and users for you. The charge depends on the size of your shop.</p></div><span class="pprice mono"><span id="psetq">$600</span><small> once</small></span></label>
+<div class="psize" id="psize" hidden>
+<p class="psize-h">How big is your shop?</p>
+<div class="psteps">
+<div class="pstep"><label for="pz-l">Lasers</label><div class="pnum"><button type="button" data-step="-1" data-for="pz-l" aria-label="One laser fewer">&minus;</button><input id="pz-l" type="number" inputmode="numeric" min="0" max="30" value="2" data-rate="120"><button type="button" data-step="1" data-for="pz-l" aria-label="One laser more">+</button></div></div>
+<div class="pstep"><label for="pz-b">Press brakes</label><div class="pnum"><button type="button" data-step="-1" data-for="pz-b" aria-label="One press brake fewer">&minus;</button><input id="pz-b" type="number" inputmode="numeric" min="0" max="30" value="1" data-rate="90"><button type="button" data-step="1" data-for="pz-b" aria-label="One press brake more">+</button></div></div>
+<div class="pstep"><label for="pz-e">Employees</label><div class="pnum"><button type="button" data-step="-1" data-for="pz-e" aria-label="One employee fewer">&minus;</button><input id="pz-e" type="number" inputmode="numeric" min="1" max="500" value="15" data-rate="6"><button type="button" data-step="1" data-for="pz-e" aria-label="One employee more">+</button></div></div>
+</div>
+<p class="pformula mono">$180 + $120 per laser + $90 per press brake + $6 per employee</p>
+</div>
+</fieldset>
+<p class="psub mono">Monthly subscription</p>
+<div class="prow base"><span class="pon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M4.5 10.3l3.5 3.5 7.5-8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="ptx"><h3>Base plan <span class="mono ptag">Always included</span></h3><p>Your company workspace with Xero Quote: RFQ inbox, quoting agent, auto quote, approvals and customer PDFs.</p></div><span class="pprice mono">$249<small>/month</small></span></div>
+<p class="psub mono">Xero Quote sections</p>
+<div class="prow base"><span class="pon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M4.5 10.3l3.5 3.5 7.5-8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="ptx"><h3>Sheet metal <span class="mono ptag">In the base plan</span></h3><p>Flat and bent sheet metal parts, quoted from the customer&rsquo;s drawings.</p></div><span class="pprice mono">Included</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Machining <span class="mono ptag">Coming soon</span></h3><p>Turned and milled parts.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Manufacturing <span class="mono ptag">Coming soon</span></h3><p>Assemblies and manufactured products.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Router <span class="mono ptag">Coming soon</span></h3><p>Routed sheet and panel work.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Profile <span class="mono ptag">Coming soon</span></h3><p>Tube, I-beam and other sections.</p></div><span class="pprice mono">&ndash;</span></div>
+<p class="psub mono">Modules</p>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Nest" data-price="99"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Nest</h3><p>Nesting on stock sheets and offcuts, with sheet and material plans.</p></div><span class="pprice mono">+$99<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Draw" data-price="100"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Draw</h3><p>Check, fix and split part geometry without leaving the quote.</p></div><span class="pprice mono">+$100<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Panel" data-price="250"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Panel</h3><p>Enclosures and distribution boards, with hardware and electrical components.</p></div><span class="pprice mono">+$250<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Stock" data-price="80"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Stock</h3><p>Sheets, offcuts and what is on hand for each material and thickness.</p></div><span class="pprice mono">+$80<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Purchasing" data-price="100"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Purchasing</h3><p>Turn sheets-to-buy into orders with supplier and price.</p></div><span class="pprice mono">+$100<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Production" data-price="100"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Production</h3><p>Job cards and the path from accepted quote to dispatch and invoice.</p></div><span class="pprice mono">+$100<small>/month</small></span></label>
+<label class="prow"><input type="checkbox" class="pchk" data-mod="Xero Assets" data-price="50"><span class="psw" aria-hidden="true"></span><div class="ptx"><h3>Xero Assets</h3><p>Your machines and what they cost to run, feeding every quote.</p></div><span class="pprice mono">+$50<small>/month</small></span></label>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Xero Bend <span class="mono ptag">Coming soon</span></h3><p>Bends read from the drawing and costed on your press brake.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Xero Weld <span class="mono ptag">Coming soon</span></h3><p>Welding and assembly time added to the job.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Xero Marketplace <span class="mono ptag">Coming soon</span></h3><p>Buyers request quotes and vetted suppliers bid on the work.</p></div><span class="pprice mono">&ndash;</span></div>
+<div class="prow soon"><span class="psw off" aria-hidden="true"></span><div class="ptx"><h3>Xero Leads <span class="mono ptag">Coming soon</span></h3><p>Your sales leads and follow-ups in one place, with a lead agent that researches new customers for you.</p></div><span class="pprice mono">&ndash;</span></div>
+</div>
+<aside class="psum" aria-label="Your plan">
+<p class="eb" style="color:#9CC3FF">Your plan</p>
+<ul id="psel"></ul>
+<div class="ptotal" aria-live="polite"><span class="mono" id="ptotal" data-base="249">$249</span><small>per month, in US dollars</small></div>
+<div class="pone"><span id="ponel">Once-off setup, you set up</span><b class="mono" id="pone">$0</b></div>
+<p class="pfine">Example prices. Taxes are not shown.</p>
+<button type="button" class="pbuy" id="pbuy" aria-expanded="false" aria-controls="porder">Buy this plan</button>
+<div id="porder" hidden>
+<p>Online card payment is not connected yet. For now, send us this plan and we will set up your workspace.</p>
+<a id="pmail" class="pmail" href="mailto:info@xeronest.com">Email this plan to us</a>
+<p class="mono" style="font-size:13px">info@xeronest.com</p>
+</div>
+<a class="pdemo" href="#contact">Or book a demo first</a>
+</aside>
+</div>
+</section>
+
+<section class="c" style="padding-bottom:112px" data-slot="D">
+<div id="contact" style="background:#011E5D;border-radius:20px;padding:clamp(32px,6vw,72px);display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:space-between">
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;color:#FFFFFF;margin:0">Send us one of your RFQs. Watch it become a quote.</h2>
+<p style="margin:0;font-size:18px;line-height:1.55;color:#D6E2FF">Book a demo and we will run it on your own drawings.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:0 1 300px">
+<a href="mailto:info@xeronest.com" style="display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:10px;background:#FFFFFF;color:#011E5D;font-weight:600;font-size:16px;text-decoration:none">Book a demo</a>
+<a href="mailto:info@xeronest.com" class="mono" style="font-size:14px;color:#D6E2FF;text-align:center;padding:8px 0">info@xeronest.com</a>
+<a href="tel:+27849116474" class="mono" style="font-size:14px;color:#D6E2FF;text-align:center;text-decoration:none;padding:8px 0">Bryan · 084 911 6474</a>
+<a href="tel:+27833013851" class="mono" style="font-size:14px;color:#D6E2FF;text-align:center;text-decoration:none;padding:8px 0">Regard · 083 301 3851</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top:1px solid #E6EBF3">
+<div class="c" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;padding-top:36px;padding-bottom:44px;font-size:14px;color:#52607A">
+<div style="display:flex;flex-direction:column;gap:8px">
+<img src="media/logo-word.png" alt="Xeronest" width="145" height="22" style="display:block">
+<span>One nest for the whole shop.</span>
+<a href="https://xeronest.com" style="text-decoration:none">xeronest.com</a>
+<span>© 2026 Xeronest. Made in South Africa.</span>
+</div>
+<nav class="nav" aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+<a href="#how">How it works</a><a href="#modules">Modules</a><a href="#security">Security</a><a href="login.html">Sign in</a><a href="demo.html">Demo workspace</a>
+</nav>
+</div>
+</footer>
+
+</div>
+<script>
+(function(){
+var d=document,root=d.documentElement;root.classList.add('js');
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// header + scroll progress + picture parallax
+var hdr=d.getElementById('hdr'),prog=d.querySelector('.prog'),media=[].slice.call(d.querySelectorAll('.slot>img,.slot>video')),tick=false;
+function onScroll(){
+  if(tick)return;tick=true;
+  requestAnimationFrame(function(){
+    var y=window.scrollY||0,h=d.documentElement.scrollHeight-window.innerHeight;
+    if(hdr)hdr.classList.toggle('on',y>12);
+    if(prog)prog.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')';
+    if(!reduce)media.forEach(function(m){var r=m.parentNode.getBoundingClientRect();
+      if(r.bottom<0||r.top>window.innerHeight)return;
+      var p=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;m.style.setProperty('--py',(p*-28).toFixed(1)+'px');});
+    tick=false;
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);onScroll();
+
+// phone/tablet menu
+var mb=d.getElementById('menuBtn');
+if(mb&&hdr){
+  var setMenu=function(o){hdr.classList.toggle('open',o);mb.setAttribute('aria-expanded',o?'true':'false');mb.setAttribute('aria-label',o?'Close menu':'Open menu');};
+  mb.addEventListener('click',function(){setMenu(!hdr.classList.contains('open'));});
+  [].forEach.call(hdr.querySelectorAll('.nav a'),function(a){a.addEventListener('click',function(){setMenu(false);});});
+  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&hdr.classList.contains('open')){setMenu(false);mb.focus();}});
+  window.addEventListener('resize',function(){if(window.innerWidth>1180){setMenu(false);}});
+}
+
+// reveal on scroll, staggered inside each parent
+var sel='.band>*,#perks .card,#how .card,#modules .card,#security .card,.nestcards .card,.card.tbl,.card.chk,section .eb,section .h2,section .lead,.plist,.psum,.pex,section ul:not(#psel),.slot,.show,.rail,.rule,#contact,.fold';
+var els=[].slice.call(d.querySelectorAll(sel)).filter(function(e){return !e.closest('#top');});
+var seen=new Map();
+els.forEach(function(e){var p=e.parentNode,i=seen.get(p)||0;seen.set(p,i+1);e.classList.add('rv');e.style.setProperty('--d',Math.min(i,e.classList.contains('mcard')?3:8)*70+'ms');});
+function show(e){e.classList.add('in');setTimeout(function(){e.style.setProperty('--d','0ms');},1200);}
+if(!('IntersectionObserver' in window)||reduce){els.forEach(show);}
+else{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){show(x.target);io.unobserve(x.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:.08});els.forEach(function(e){io.observe(e);});}
+
+
+// slideshow
+var deck=d.getElementById('show');
+if(deck){
+  var sl=[].slice.call(deck.querySelectorAll('.slide')),dots=[].slice.call(deck.querySelectorAll('.dot')),pp=deck.querySelector('.pp'),
+      cur=0,timer=null,userPaused=false,sHold=0,inView=false,DUR=6500;
+  deck.style.setProperty('--dur',DUR+'ms');
+  function canRun(){return !reduce&&!userPaused&&inView&&!d.hidden;}
+  var vid=deck.querySelector('.vid');
+  function vsync(){if(!vid||reduce)return;var want=cur===0&&inView&&!d.hidden&&!userPaused;
+    if(want){if(!vid.src){vid.src=vid.getAttribute('data-src');vid.addEventListener('playing',function(){vid.classList.add('live');});vid.addEventListener('error',function(){vid.classList.remove('live');});}
+      var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else if(vid.src){vid.pause();}}
+  function arm(){vsync();clearTimeout(timer);deck.classList.remove('run');if(canRun()){void deck.offsetWidth;deck.classList.add('run');timer=setTimeout(function(){if(Date.now()<sHold){arm();}else{go(cur+1);}},DUR);}}
+  function go(n){n=(n+sl.length)%sl.length;if(n!==cur){
+      sl[cur].classList.remove('on');sl[cur].setAttribute('aria-hidden','true');dots[cur].classList.remove('on');dots[cur].removeAttribute('aria-current');
+      cur=n;sl[cur].classList.add('on');sl[cur].removeAttribute('aria-hidden');dots[cur].classList.add('on');dots[cur].setAttribute('aria-current','true');}
+    arm();}
+  deck.querySelector('.prev').addEventListener('click',function(){go(cur-1);});
+  deck.querySelector('.next').addEventListener('click',function(){go(cur+1);});
+  dots.forEach(function(b,k){b.addEventListener('click',function(){go(k);});});
+  pp.addEventListener('click',function(){userPaused=!userPaused;deck.classList.toggle('paused',userPaused);pp.setAttribute('aria-label',userPaused?'Play slideshow':'Pause slideshow');arm();});
+  deck.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){sHold=Date.now()+3000;}});
+  deck.addEventListener('pointerleave',function(){sHold=0;});
+  deck.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){go(cur-1);}else if(e.key==='ArrowRight'){go(cur+1);}});
+  var sx=null;
+  deck.addEventListener('pointerdown',function(e){sx=e.clientX;});
+  deck.addEventListener('pointerup',function(e){if(sx!==null){var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>44){go(cur+(dx<0?1:-1));}}});
+  deck.addEventListener('pointercancel',function(){sx=null;});
+  d.addEventListener('visibilitychange',arm);
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){inView=en[0].isIntersecting;arm();},{threshold:.35}).observe(deck);}else{inView=true;arm();}
+}
+
+
+// modules carousel: scrolls sideways, and moves on by itself one card at a time
+var mrow=d.getElementById('mrow');
+if(mrow){
+  var mwrap=d.getElementById('mwrap'),mprev=d.getElementById('mprev'),mnext=d.getElementById('mnext'),mpp=d.getElementById('mpp'),mbar=d.getElementById('mbar'),
+      mcards=[].slice.call(mrow.querySelectorAll('.mcard')),mtick=false,mtimer=null,mPaused=false,mIn=false,mHold=0,mLastX=-1,MDUR=5000;
+  function mstep(){var c=mcards[0];return c?c.getBoundingClientRect().width+16:300;}
+  function mmax(){return mrow.scrollWidth-mrow.clientWidth;}
+  function mgo(left){mrow.scrollTo({left:Math.max(0,Math.min(mmax(),left)),behavior:reduce?'auto':'smooth'});}
+  function mpage(dir){var per=Math.max(1,Math.round(mrow.clientWidth/mstep()));mgo(mrow.scrollLeft+dir*per*mstep());}
+  function msync(){mtick=false;var max=mmax(),x=mrow.scrollLeft,frac=mrow.scrollWidth?mrow.clientWidth/mrow.scrollWidth:1;
+    mbar.style.width=(Math.min(1,frac)*100)+'%';mbar.style.transform='translateX('+(max>0?(x/max)*(1/frac-1)*100:0)+'%)';
+    mprev.disabled=x<=2;mnext.disabled=x>=max-2;
+    var first=Math.round(x/mstep());mcards.forEach(function(c,k){c.classList.toggle('now',mwrap.classList.contains('auto')&&k===first);});}
+  function mcan(){return !reduce&&!mPaused&&mIn&&!d.hidden;}
+  function marm(){clearTimeout(mtimer);var on=mcan();mwrap.classList.toggle('auto',on);msync();if(!on){return;}
+    mtimer=setTimeout(function(){if(Date.now()>=mHold){var x=mrow.scrollLeft;if(x>=mmax()-8||Math.abs(x-mLastX)<2){mLastX=-1;mgo(0);}else{mLastX=x;mgo(x+mstep());}}marm();},Math.max(MDUR,mHold-Date.now()));}
+  function mhold(){mHold=Date.now()+9000;mLastX=-1;marm();}
+  mprev.addEventListener('click',function(){mhold();mpage(-1);});
+  mnext.addEventListener('click',function(){mhold();mpage(1);});
+  mpp.addEventListener('click',function(){mPaused=!mPaused;mwrap.classList.toggle('paused',mPaused);mpp.setAttribute('aria-label',mPaused?'Play the modules slideshow':'Pause the modules slideshow');marm();});
+  mrow.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();mhold();mgo(mrow.scrollLeft-mstep());}else if(e.key==='ArrowRight'){e.preventDefault();mhold();mgo(mrow.scrollLeft+mstep());}});
+  ['wheel','touchstart','pointerdown'].forEach(function(ev){mrow.addEventListener(ev,mhold,{passive:true});});
+  mrow.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'){mHold=Math.max(mHold,Date.now()+3000);}});
+  mrow.addEventListener('pointerleave',function(){if(mHold-Date.now()<3100){mHold=0;}});
+  mrow.addEventListener('scroll',function(){if(!mtick){mtick=true;requestAnimationFrame(msync);}},{passive:true});
+  d.addEventListener('visibilitychange',marm);
+  window.addEventListener('resize',msync);msync();
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){mIn=en[0].isIntersecting;marm();},{threshold:.2}).observe(mrow);}else{mIn=true;marm();}
+}
+
+// pricing picker: once-off company setup + base plan + add-on modules, live totals
+var ptot=d.getElementById('ptotal');
+if(ptot){
+  var pbase=+ptot.getAttribute('data-base'),pchk=[].slice.call(d.querySelectorAll('.pchk:not(.prad)')),prad=[].slice.call(d.querySelectorAll('.prad')),psel=d.getElementById('psel'),
+      pbuy=d.getElementById('pbuy'),pord=d.getElementById('porder'),pmail=d.getElementById('pmail'),psize=d.getElementById('psize'),psetq=d.getElementById('psetq'),pone=d.getElementById('pone'),ponel=d.getElementById('ponel'),
+      pnums=[].slice.call(d.querySelectorAll('.pnum input')),PSETBASE=180,pshown=pbase,praf=null;
+  var pfmt=function(n){return '$'+Math.round(n).toLocaleString('en-US');};
+  var pli=function(a,b){var li=d.createElement('li'),x=d.createElement('span'),y=d.createElement('span');x.textContent=a;y.textContent=b;li.appendChild(x);li.appendChild(y);return li;};
+  var pval=function(i){var v=parseInt(i.value,10),lo=+i.min,hi=+i.max;if(isNaN(v)){v=lo;}return Math.max(lo,Math.min(hi,v));};
+  var pcalc=function(){
+    var total=pbase,names=[];psel.textContent='';psel.appendChild(pli('Base plan with Xero Quote',pfmt(pbase)));
+    pchk.forEach(function(c){c.closest('.prow').classList.toggle('on',c.checked);if(c.checked){var pr=+c.getAttribute('data-price');total+=pr;names.push(c.getAttribute('data-mod'));psel.appendChild(pli(c.getAttribute('data-mod'),'+'+pfmt(pr)));}});
+    var setup=PSETBASE,sizes=[];pnums.forEach(function(i){var v=pval(i);setup+=v*(+i.getAttribute('data-rate'));sizes.push(v);});
+    var done=false;prad.forEach(function(r){r.closest('.prow').classList.toggle('on',r.checked);if(r.checked&&r.value==='done'){done=true;}});
+    psize.hidden=!done;psetq.textContent=pfmt(setup);
+    pone.textContent=done?pfmt(setup):'$0';ponel.textContent=done?'Once-off setup, done by us':'Once-off setup, you set up';
+    var from=pshown,t0=null;cancelAnimationFrame(praf);
+    if(reduce||from===total){ptot.textContent=pfmt(total);pshown=total;}
+    else{var stepf=function(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/350);pshown=from+(total-from)*(1-Math.pow(1-k,3));ptot.textContent=pfmt(pshown);if(k<1){praf=requestAnimationFrame(stepf);}else{pshown=total;}};praf=requestAnimationFrame(stepf);}
+    ptot.setAttribute('data-total',total);pone.setAttribute('data-setup',done?setup:0);
+    var body='Company name:\nYour name:\nPhone:\n\nPlan: Base plan with Xero Quote'+(names.length?'\nModules: '+names.join(', '):'')+'\nMonthly total shown on the website: '+pfmt(total)+' per month (US dollars)'+
+      '\nSetup: '+(done?'Xeronest sets it up ('+sizes[0]+(sizes[0]===1?' laser, ':' lasers, ')+sizes[1]+(sizes[1]===1?' press brake, ':' press brakes, ')+sizes[2]+(sizes[2]===1?' employee':' employees')+'), once-off '+pfmt(setup):'we set it up ourselves, no charge')+'\n';
+    pmail.setAttribute('href','mailto:info@xeronest.com?subject='+encodeURIComponent('Xeronest plan')+'&body='+encodeURIComponent(body));
+  };
+  pchk.concat(prad).forEach(function(c){c.addEventListener('change',pcalc);});
+  pnums.forEach(function(i){i.addEventListener('input',pcalc);i.addEventListener('blur',function(){i.value=pval(i);pcalc();});});
+  [].forEach.call(d.querySelectorAll('.pnum button'),function(b){b.addEventListener('click',function(){var i=d.getElementById(b.getAttribute('data-for'));i.value=pval(i)+(+b.getAttribute('data-step'));i.value=pval(i);pcalc();});});
+  pbuy.addEventListener('click',function(){var o=pord.hidden;pord.hidden=!o;pbuy.setAttribute('aria-expanded',o?'true':'false');});
+  pcalc();
+}
+
+// hero card follows the pointer
+var stage=d.querySelector('.stage'),tilt=d.getElementById('tilt');
+if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)').matches){
+  stage.addEventListener('pointermove',function(ev){var r=stage.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+    tilt.classList.add('live');tilt.style.setProperty('--ry',(x*16-3).toFixed(2)+'deg');tilt.style.setProperty('--rx',(-y*12+2).toFixed(2)+'deg');});
+  stage.addEventListener('pointerleave',function(){tilt.classList.remove('live');tilt.style.removeProperty('--ry');tilt.style.removeProperty('--rx');});
+}
+})();
+</script>
+</body>
+</html>
