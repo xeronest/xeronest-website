@@ -104,8 +104,8 @@ a{color:#0060D9}a:hover{color:#004AAD}
 <div class="row" style="border-top:1px solid #DCE3EE;padding-top:11px"><span style="color:#52607A">Total cost</span><span class="mono"><span data-b="costF"></span></span></div>
 <div class="row"><span style="color:#52607A">Markup on cost</span><span class="mono"><span data-b="markupF"></span></span></div>
 <div class="row"><span style="color:#52607A">Gross profit</span><span class="mono" style="color:#0E8A4F"><span data-b="gpF"></span></span></div>
-<div class="row" style="border-top:1px solid #DCE3EE;padding-top:11px"><span style="font-weight:600;color:#011E5D">Selling price excl VAT</span><span class="mono" style="color:#011E5D"><span data-b="priceF"></span></span></div>
-<div class="row"><span style="color:#52607A">VAT 15%</span><span class="mono"><span data-b="vatF"></span></span></div>
+<div class="row" style="border-top:1px solid #DCE3EE;padding-top:11px"><span style="font-weight:600;color:#011E5D">Selling price before tax</span><span class="mono" style="color:#011E5D"><span data-b="priceF"></span></span></div>
+<div class="row"><span style="color:#52607A">Sales tax (example 7%)</span><span class="mono"><span data-b="vatF"></span></span></div>
 <div class="row"><span style="font-weight:600;color:#011E5D">Total</span><span class="mono" style="color:#011E5D"><span data-b="totalF"></span></span></div>
 </div>
 <div id="warn" hidden style="background:#FFF6E0;border:1px solid #E8C877;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;color:#6B4A00"><strong>Fix before sending:</strong> <span data-b="warn"></span></div>
@@ -120,16 +120,16 @@ a{color:#0060D9}a:hover{color:#004AAD}
 <script>
 (function(){
 var h=document.getElementById('hdr');function s(){if(h)h.classList.toggle('on',(window.scrollY||0)>8);}window.addEventListener('scroll',s,{passive:true});s();
-var R = function (n) { var s = n.toFixed(2).split('.'); return 'R ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '.' + s[1]; };
+var R = function (n) { return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
 var data = [
-{ no: 'DEMO-0003', customer: 'Kestrel Enclosures (demo)', summary: '4 parts, 48 pieces, bend and powder coat', material: '2 mm mild steel', parts: '4 / 48', sheets: '2', fill: '81%', offcut: 310, mat: 3960, cut: 2880, fin: 1580, markup: 35, warn: '' },
-{ no: 'DEMO-0002', customer: 'Northgate Trailers (demo)', summary: '2 parts, 20 pieces, cut only', material: '6 mm mild steel', parts: '2 / 20', sheets: '1', fill: '64%', offcut: 1240, mat: 5200, cut: 2150, fin: 0, markup: 30, warn: 'PLATE-07 has no thickness in the email or drawing. Confirm it with the customer.' },
-{ no: 'DEMO-0001', customer: 'Harbour Signs (demo)', summary: '6 parts, 12 pieces, 304 stainless', material: '1.5 mm 304 stainless', parts: '6 / 12', sheets: '1', fill: '72%', offcut: 890, mat: 4100, cut: 1650, fin: 620, markup: 40, warn: '' }
+{ no: 'DEMO-0003', customer: 'Kestrel Enclosures (demo)', summary: '4 parts, 48 pieces, bend and powder coat', material: '14 ga A1011 mild steel', parts: '4 / 48', sheets: '2', fill: '81%', offcut: 34, mat: 412, cut: 296, fin: 165, markup: 35, warn: '' },
+{ no: 'DEMO-0002', customer: 'Northgate Trailers (demo)', summary: '2 parts, 20 pieces, cut only', material: '1/4 in A36 plate', parts: '2 / 20', sheets: '1', fill: '64%', offcut: 128, mat: 540, cut: 225, fin: 0, markup: 30, warn: 'PLATE-07 has no thickness in the email or drawing. Confirm it with the customer.' },
+{ no: 'DEMO-0001', customer: 'Harbor Signs (demo)', summary: '6 parts, 12 pieces, 304 stainless', material: '16 ga 304 stainless, #4 finish', parts: '6 / 12', sheets: '1', fill: '72%', offcut: 92, mat: 428, cut: 172, fin: 65, markup: 40, warn: '' }
 ];
 var sel = 0, approved = {}, list = document.getElementById('quotes'), swap = document.getElementById('swap'), warn = document.getElementById('warn'), ok = document.getElementById('ok'), btn = document.getElementById('approve');
 function el(tag, cls, style, text){var e=document.createElement(tag);if(cls)e.className=cls;if(style)e.setAttribute('style',style);if(text!=null)e.textContent=text;return e;}
 var quotes = data.map(function (q) {
-  var cost = q.mat + q.cut + q.fin, price = cost * (1 + q.markup / 100), gp = price - cost, vat = price * 0.15;
+  var cost = q.mat + q.cut + q.fin, price = cost * (1 + q.markup / 100), gp = price - cost, vat = price * 0.07;
   return { no: q.no, customer: q.customer, summary: q.summary, material: q.material, parts: q.parts, sheets: q.sheets, fill: q.fill,
     offcutF: R(q.offcut), matF: R(q.mat), cutF: R(q.cut), finF: R(q.fin), costF: R(cost), markupF: q.markup + '%',
     gpF: R(gp) + ' · ' + (gp / price * 100).toFixed(1) + '%', priceF: R(price), vatF: R(vat), totalF: R(price + vat), warn: q.warn };
