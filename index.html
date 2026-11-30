@@ -317,6 +317,30 @@ label.prow:hover{border-color:#A9C4F5}
 .faq[open] summary::after{content:"\2212"}
 .faq summary:focus-visible{outline:2px solid #0066E6;outline-offset:2px;border-radius:6px}
 .faq p{margin:0 4px 22px;font-size:16px;line-height:1.65;color:#52607A;max-width:760px}
+.roi{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.rin{flex:1 1 520px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rfield{display:flex;flex-direction:column;gap:6px;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:14px;padding:16px 18px}
+.rfield label{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;color:#011E5D}
+.rfield input{font-size:18px;color:#011E5D;border:1px solid #B9C4D6;border-radius:8px;padding:10px 12px;min-height:44px;box-sizing:border-box;width:100%;background:#FFFFFF}
+.rfield input:focus-visible{outline:3px solid #9CC3FF;outline-offset:1px;border-color:#0066E6}
+.rfield p{margin:0;font-size:13px;line-height:1.45;color:#52607A}
+.rplan{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;background:#F5F9FF;border:1px solid #A9C4F5;border-radius:14px;padding:16px 18px;font-size:15px;color:#52607A}
+.rplan b{color:#011E5D;font-weight:500}
+.rout{flex:0 1 380px;min-width:280px;position:sticky;top:96px;background:#011E5D;color:#FFFFFF;border-radius:20px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}
+.rbig{display:flex;flex-direction:column;gap:4px}
+.rbig span{font-size:44px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.rbig small{font-size:13px;color:#BFD3FF}
+.rout.neg .rbig span{color:#FFB4A8}
+.rlist{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid rgba(160,190,255,.3);display:flex;flex-direction:column;gap:9px;font-size:14px;color:#D6E2FF}
+.rlist li{display:flex;justify-content:space-between;gap:12px}
+.rlist li span:last-child{color:#FFFFFF;white-space:nowrap}
+.rlist .rsep{border-top:1px solid rgba(160,190,255,.3);padding-top:10px;margin-top:2px}
+.rnote{margin:0;font-size:13px;line-height:1.5;color:#BFD3FF}
+.rhow{max-width:880px;border-top:1px solid #DCE3EE;border-bottom:1px solid #DCE3EE}
+.rhow summary{cursor:pointer;padding:18px 4px;font-weight:600;color:#011E5D;min-height:44px;box-sizing:border-box}
+.rhow summary:focus-visible{outline:2px solid #0066E6;outline-offset:2px;border-radius:6px}
+.rhow ul{margin:0 0 20px;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.6;color:#52607A}
+@media (max-width:760px){.rout{position:static}}
 </style>
 </head>
 <body>
@@ -348,6 +372,7 @@ label.prow:hover{border-color:#A9C4F5}
 <a class="btn p" href="#contact">Book a demo</a>
 <a class="btn s" href="demo.html">Try the demo workspace</a>
 </div>
+<a class="fadeup" href="#roi" style="font-weight:600;font-size:15px;--fd:820ms">Calculate your savings &rarr;</a>
 </div>
 
 <div class="stage" style="flex:1 1 480px;min-width:0"><div class="float"><div class="tilt" id="tilt">
@@ -664,6 +689,45 @@ label.prow:hover{border-color:#A9C4F5}
 </div>
 </section>
 
+<section id="roi" class="c" style="padding-bottom:112px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<p class="eb">Calculate your savings</p>
+<h2 class="h2">What could Xeronest be worth to your shop?</h2>
+<p class="lead">Put in your own numbers. The calculator uses the plan you picked in the pricing section above, and shows every assumption it makes. The results are estimates, not a promise.</p>
+</div>
+<div class="roi">
+<div class="rin"><div class="rfield"><label for="rq">Quotes per day</label><input id="rq" class="mono" type="number" inputmode="decimal" min="1" max="500" step="1" value="15"><p>RFQs your team prices on a normal day.</p></div><div class="rfield"><label for="rm">Minutes per quote, by hand</label><input id="rm" class="mono" type="number" inputmode="decimal" min="1" max="480" step="1" value="25"><p>Reading the email, checking drawings, costing, writing the quote.</p></div><div class="rfield"><label for="rr">Minutes to review a quote in Xeronest</label><input id="rr" class="mono" type="number" inputmode="decimal" min="0" max="240" step="1" value="8"><p>Our assumption until measured results are published. Change it to your own figure.</p></div><div class="rfield"><label for="rh">Estimator cost per hour (USD)</label><input id="rh" class="mono" type="number" inputmode="decimal" min="1" max="500" step="1" value="25"><p>Salary plus overheads, per hour.</p></div><div class="rfield"><label for="rd">Working days per month</label><input id="rd" class="mono" type="number" inputmode="decimal" min="1" max="31" step="1" value="21"></div><div class="rfield"><label for="rs">Material bought per month (USD)</label><input id="rs" class="mono" type="number" inputmode="decimal" min="0" max="5000000" step="100" value="20000"><p>Sheet and plate spend.</p></div><div class="rfield"><label for="ru">Better material use (%)</label><input id="ru" class="mono" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="0"><p>Starts at 0. Only enter a figure you believe; results vary by job mix.</p></div><div class="rfield"><label for="rw">Software Xeronest would replace (USD per month)</label><input id="rw" class="mono" type="number" inputmode="decimal" min="0" max="50000" step="10" value="0"><p>Optional. Only count what you would actually cancel.</p></div>
+<div class="rplan"><span>Xeronest plan used</span><b class="mono" id="rplan">$249 per month</b><a href="#pricing">Change plan</a></div>
+</div>
+<aside class="rout" aria-label="Estimated results" aria-live="polite">
+<p class="eb" style="color:#9CC3FF">Your estimate</p>
+<div class="rbig"><span class="mono" id="r-net">$0</span><small id="r-netl">estimated net benefit per month</small></div>
+<ul class="rlist">
+<li><span>Time freed per month</span><span class="mono" id="r-h">0 h</span></li>
+<li><span>Time freed per year</span><span class="mono" id="r-hy">0 h</span></li>
+<li><span>That time, valued at your hourly cost</span><span class="mono" id="r-lab">$0</span></li>
+<li><span>Possible material saving per month</span><span class="mono" id="r-mat">$0</span></li>
+<li><span>Software replaced per month</span><span class="mono" id="r-sw">$0</span></li>
+<li><span>Xeronest subscription per month</span><span class="mono" id="r-sub">&minus;$249</span></li>
+<li class="rsep"><span>Estimated net benefit per year</span><span class="mono" id="r-yr">$0</span></li>
+<li><span>Once-off setup</span><span class="mono" id="r-set">$0</span></li>
+<li><span>Estimated first-year return</span><span class="mono" id="r-roi">0%</span></li>
+</ul>
+<p class="rnote">Freed time is not cash in the bank. It is worth money only when your team uses it for more quotes, more jobs or less overtime. Taxes are not included.</p>
+<a class="pbuy" id="r-demo" href="mailto:info@xeronest.com" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding-top:0;padding-bottom:0;min-height:52px;box-sizing:border-box">Book a demo with these numbers</a>
+</aside>
+</div>
+<details class="rhow"><summary>How the numbers are worked out</summary>
+<ul>
+<li>Time freed per month = quotes per day &times; (minutes by hand &minus; minutes to review) &divide; 60 &times; working days.</li>
+<li>Value of that time = hours freed &times; estimator cost per hour.</li>
+<li>Material saving = material bought per month &times; better material use %.</li>
+<li>Net benefit per month = time value + material saving + software replaced &minus; Xeronest subscription.</li>
+<li>First-year return = (net benefit per year &minus; once-off setup) &divide; (subscription per year + once-off setup).</li>
+<li>The 8-minute review time is our assumption. We will replace it with measured results from Laser Cafe, the laser cutting business Xeronest was built in, once they are published.</li>
+</ul></details>
+</section>
+
 <section id="faq" class="c" style="padding-bottom:112px;display:flex;flex-direction:column;gap:32px">
 <div style="display:flex;flex-direction:column;gap:16px;max-width:720px"><p class="eb">Questions</p><h2 class="h2">Pricing and buying questions.</h2></div>
 <div class="faqs"><details class="faq"><summary>What does Xeronest cost?</summary><p>The base plan is $249 a month per company, in US dollars, and includes Xero Quote for sheet metal. Add-on modules cost $50 to $250 a month each. With every available module switched on, the total is $1,028 a month. Taxes are not included in these prices.</p></details><details class="faq"><summary>Is there a setup fee?</summary><p>You can set up your company yourself for $0. If you would rather we do it, the once-off fee is $180 plus $120 per laser, $90 per press brake and $6 per employee. For example, a shop with 2 lasers, 1 press brake and 15 employees pays $600.</p></details><details class="faq"><summary>Does Xeronest send quotes by itself?</summary><p>No. Xeronest prepares the quote, and a person on your team checks and approves it. The quote is then sent from that person's own mailbox, in the customer's email thread.</p></details><details class="faq"><summary>Which email systems does it work with?</summary><p>Microsoft 365 and Gmail mailboxes.</p></details><details class="faq"><summary>Which files can it read?</summary><p>DXF, STEP, PDF, Excel and CSV, .eml, Outlook .msg, .zip, and PNG or JPG images attached to the customer's email.</p></details><details class="faq"><summary>Do I need to install anything?</summary><p>No. Xeronest runs in your web browser.</p></details><details class="faq"><summary>Are the coming-soon modules charged?</summary><p>No. Coming-soon modules cannot be selected and are not charged until they are available.</p></details><details class="faq"><summary>Can I try it before I buy?</summary><p>Yes. Open the demo workspace to try three sample quotes, with nothing saved or sent. You can also book a demo, and we will run Xeronest on one of your own RFQs.</p></details></div>
@@ -693,7 +757,7 @@ label.prow:hover{border-color:#A9C4F5}
 <span>© 2026 Xeronest. Made in South Africa.</span>
 </div>
 <nav class="nav" aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
-<a href="#how">How it works</a><a href="tour.html">Walkthrough</a><a href="#modules">Modules</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="demo.html">Demo workspace</a><a href="login.html">Sign in</a><a href="mailto:info@xeronest.com">info@xeronest.com</a>
+<a href="#how">How it works</a><a href="tour.html">Walkthrough</a><a href="#modules">Modules</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#roi">Savings calculator</a><a href="#faq">FAQ</a><a href="demo.html">Demo workspace</a><a href="login.html">Sign in</a><a href="mailto:info@xeronest.com">info@xeronest.com</a>
 </nav>
 </div>
 </footer>
@@ -841,6 +905,41 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
     tilt.classList.add('live');tilt.style.setProperty('--ry',(x*16-3).toFixed(2)+'deg');tilt.style.setProperty('--rx',(-y*12+2).toFixed(2)+'deg');});
   stage.addEventListener('pointerleave',function(){tilt.classList.remove('live');tilt.style.removeProperty('--ry');tilt.style.removeProperty('--rx');});
 }
+
+// ROI calculator: uses the plan and setup chosen in the pricing picker
+(function(){
+  var g=function(i){return d.getElementById(i);};
+  if(!g('r-net'))return;
+  var ids=['rq','rm','rr','rh','rd','rs','ru','rw'];
+  function num(id){var el=g(id),v=parseFloat(el.value),mn=parseFloat(el.min),mx=parseFloat(el.max);if(isNaN(v))v=0;if(!isNaN(mn)&&v<mn)v=mn;if(!isNaN(mx)&&v>mx)v=mx;return v;}
+  function usd(n){var neg=n<0;n=Math.round(Math.abs(n));return (neg?'−':'')+'$'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function hrs(n){return (Math.round(n*10)/10).toLocaleString('en-US')+' h';}
+  function calc(){
+    var q=num('rq'),m=num('rm'),r=num('rr'),h=num('rh'),dd=num('rd'),ms=num('rs'),u=num('ru'),sw=num('rw');
+    var pt=d.getElementById('ptotal'),po=d.getElementById('pone');
+    var sub=pt?+(pt.getAttribute('data-total')||pt.getAttribute('data-base')||249):249;
+    var setup=po?+(po.getAttribute('data-setup')||0):0;
+    var hm=Math.max(0,q*(m-r)/60*dd),lab=hm*h,mat=ms*u/100,net=lab+mat+sw-sub,yr=net*12;
+    var cost=sub*12+setup,roi=cost>0?(yr-setup)/cost*100:0;
+    g('r-h').textContent=hrs(hm);g('r-hy').textContent=hrs(hm*12);g('r-lab').textContent=usd(lab);
+    g('r-mat').textContent=usd(mat);g('r-sw').textContent=usd(sw);g('r-sub').textContent=usd(-sub);
+    g('r-net').textContent=usd(net);g('r-yr').textContent=usd(yr);g('r-set').textContent=usd(setup);
+    var rr=Math.round(roi);g('r-roi').textContent=(rr<0?'\u2212':'')+Math.abs(rr).toLocaleString('en-US')+'%';
+    g('rplan').textContent=usd(sub)+' per month'+(setup?' + '+usd(setup)+' once-off setup':'');
+    g('r-net').closest('.rout').classList.toggle('neg',net<0);
+    var body='Hi Xeronest team,\n\nI used the savings calculator on xeronest.com and would like a demo.\n\n'+
+      'Quotes per day: '+q+'\nMinutes per quote by hand: '+m+'\nMinutes to review in Xeronest (assumed): '+r+
+      '\nEstimator cost per hour: $'+h+'\nWorking days per month: '+dd+'\nMaterial bought per month: $'+ms+
+      '\nBetter material use: '+u+'%\nSoftware replaced per month: $'+sw+'\nPlan: '+g('rplan').textContent+
+      '\n\nEstimated time freed: '+hrs(hm)+' per month\nEstimated net benefit: '+usd(net)+' per month\n\n'+
+      'Name:\nCompany:\nCountry and time zone:\nBest days and times for a call:\n\nIf you can, attach one real RFQ and we will quote it live during the demo.\n';
+    g('r-demo').setAttribute('href','mailto:info@xeronest.com?subject='+encodeURIComponent('Xeronest demo request (savings calculator)')+'&body='+encodeURIComponent(body));
+  }
+  ids.forEach(function(i){g(i).addEventListener('input',calc);g(i).addEventListener('change',function(){var el=g(i);el.value=num(i);calc();});});
+  var pt=d.getElementById('ptotal'),po=d.getElementById('pone');
+  if(window.MutationObserver){var mo=new MutationObserver(calc);if(pt)mo.observe(pt,{attributes:true});if(po)mo.observe(po,{attributes:true});}
+  calc();
+})();
 })();
 </script>
 </body>
