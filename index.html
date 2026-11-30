@@ -341,6 +341,17 @@ label.prow:hover{border-color:#A9C4F5}
 .rhow summary:focus-visible{outline:2px solid #0066E6;outline-offset:2px;border-radius:6px}
 .rhow ul{margin:0 0 20px;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.6;color:#52607A}
 @media (max-width:760px){.rout{position:static}}
+.wf-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.wf-steps li{display:flex;gap:10px;align-items:flex-start;background:#F4F7FB;border:1px solid #E6EBF3;border-radius:12px;padding:14px;font-size:14px;line-height:1.4;color:#1B2B4B;font-weight:500}
+.wf-steps b{flex:none;width:24px;height:24px;border-radius:50%;background:#0066E6;color:#FFFFFF;font-size:12px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace}
+.wf-row{display:flex;flex-wrap:wrap;gap:36px;align-items:center}
+.wf-txt{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.wf-txt h3{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,2.4vw,28px);line-height:1.2;color:#011E5D}
+.wf-txt p{margin:0;font-size:16px;line-height:1.65;color:#52607A}
+.wf-k{font-size:12px!important;letter-spacing:.12em;text-transform:uppercase;color:#0060D9!important}
+.wf-shot{flex:2 1 560px;min-width:0;margin:0}
+.wf-shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #1E3350;background:#0D1B2A;box-shadow:0 34px 70px -40px rgba(1,30,93,.6)}
+.wf-note{margin:0;font-size:13px;line-height:1.55;color:#52607A;max-width:820px}
 </style>
 </head>
 <body>
@@ -437,6 +448,36 @@ label.prow:hover{border-color:#A9C4F5}
 </div>
 </section>
 
+
+<section id="workflow" class="c" style="padding-top:104px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:780px">
+<p class="eb">From inbox to approved quote</p>
+<h2 class="h2">One RFQ email. A quote ready to approve.</h2>
+<p class="lead">These are real Xeronest screens. A demo customer sent an RFQ with two drawings: 40 mounting plates and 80 gussets in 6 mm mild steel, powder coated. Here is what Xeronest prepared before anyone touched it.</p>
+</div>
+<ol class="wf-steps">
+<li><b>1</b><span>The customer emails an RFQ</span></li>
+<li><b>2</b><span>Xeronest reads the email and drawings</span></li>
+<li><b>3</b><span>A draft quote is prepared</span></li>
+<li><b>4</b><span>Material and cutting are costed</span></li>
+<li><b>5</b><span>Estimated margin is shown</span></li>
+<li><b>6</b><span>A person reviews and approves</span></li>
+<li><b>7</b><span>The quote goes back in the customer's thread</span></li>
+</ol>
+<div class="wf-row">
+<div class="wf-txt"><p class="mono wf-k">Steps 1 to 3</p><h3>Every value shows where it came from.</h3><p>Material, thickness and quantity are taken from the email, and each one is labelled "email line". The finish (powder coat, RAL 9005) is picked up too. Anything Xeronest had to assume is listed under "Check before you approve" instead of being guessed quietly.</p></div>
+<figure class="wf-shot"><img src="media/app-agent.jpg" alt="Xeronest draft quote made from a demo RFQ email: two parts with material, thickness, quantity and finish, each labelled with its source, and three warnings to check before approving" width="1134" height="408" loading="lazy" decoding="async"></figure>
+</div>
+<div class="wf-row">
+<div class="wf-txt"><p class="mono wf-k">Step 4</p><h3>Nested on a real sheet before it is priced.</h3><p>All 120 parts fit on one 2500 &times; 1250 mm sheet of 6 mm mild steel, with 85% of the sheet used. The material cost on the quote comes from this nest, not from a rule of thumb.</p></div>
+<figure class="wf-shot"><img src="media/app-nest.jpg" alt="Xeronest nest for the demo quote: 120 parts on one 2500 by 1250 mm sheet of 6 mm mild steel, 85% used" width="1134" height="346" loading="lazy" decoding="async"></figure>
+</div>
+<div class="wf-row">
+<div class="wf-txt"><p class="mono wf-k">Steps 5 to 7</p><h3>Cost and margin first. Then a person decides.</h3><p>Internal cost, selling price, VAT and the pricing rule are shown before approval. Anything that still needs a human check is listed on the quote, so nothing slips through. Once approved, the quote goes out from your salesperson's mailbox, in the customer's own email thread.</p></div>
+<figure class="wf-shot"><img src="media/app-summary.jpg" alt="Xeronest quote screen for the demo customer: total including VAT, internal cost, selling price, markup rule, and three items that need review before the quote can be approved" width="1134" height="500" loading="lazy" decoding="async"></figure>
+</div>
+<p class="wf-note">Screens from a live Xeronest workspace, using a demo customer and sample drawings. Amounts are in South African rand because the workspace belongs to a South African shop. Your quotes use your own machines, rates and margins.</p>
+</section>
 
 <section class="c" style="padding-top:96px">
 <div class="show" id="show" role="region" aria-roledescription="carousel" aria-label="Around the shop" tabindex="0">
