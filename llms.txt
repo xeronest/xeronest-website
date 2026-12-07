@@ -1,0 +1,32 @@
+# Xeronest
+
+> Xeronest is cloud-based quoting, nesting and production software for laser cutting and sheet metal shops. It reads a customer's RFQ email and drawings, nests the parts on the shop's own stock sheets and offcuts, costs the job on the shop's own machines and rates, and prepares a quote for a person to check and approve. Accepted quotes become job cards, delivery notes and invoices.
+
+Xeronest (one word, also written XeroNest) is an independent product. It is not affiliated with Xero Limited or its accounting software.
+
+## Key facts
+
+- Who it is for: laser cutting, sheet metal fabrication and profile cutting shops.
+- Runs in the web browser on Windows, Mac and Linux computers, tablets and phones. Nothing to install.
+- Nothing is sent to a customer until a person on the shop's team approves it.
+- Reads DXF, STEP, PDF, Excel and CSV, .eml, Outlook .msg, .zip, and PNG or JPG images attached to the customer's email.
+- Email module connects Microsoft 365 or Gmail; approved quotes are sent in the customer's own email thread.
+- Pricing (per company, per month, US dollars, excluding sales tax or VAT): Quote $125 (required base subscription); add-ons Nest $25, Email $25, Draw $25, Assets $25, Stock $50, Purchasing $50, Production $75, Panel $250.
+- Recommended configurations: Core $200 (Quote, Nest, Email, Draw), Manufacturing $400, Complete $650.
+- In development, not yet available: Bend (press brake costing), Leads. Planned: Weld, Marketplace, machining quoting.
+- Contact: info@xeronest.com
+
+## Pages
+
+- [Home](https://xeronest.com/): what Xeronest does, how a quote is prepared, savings calculator, FAQ
+- [Pricing](https://xeronest.com/pricing.html): modules, configurations, roadmap
+- [Product](https://xeronest.com/product.html): every module and how they connect
+- [Laser cutting quoting software](https://xeronest.com/laser-cutting-quoting-software.html)
+- [Sheet metal nesting software](https://xeronest.com/sheet-metal-nesting-software.html)
+- [Automated RFQ and email-to-quote software](https://xeronest.com/automated-rfq-software.html)
+- [Sheet metal costing and estimating software](https://xeronest.com/sheet-metal-costing-software.html)
+- [Sheet and offcut stock management](https://xeronest.com/sheet-metal-inventory-software.html)
+- [Job cards and production for laser cutting shops](https://xeronest.com/laser-cutting-job-card-software.html)
+- [Security and data](https://xeronest.com/security.html)
+- [Sample job walkthrough](https://xeronest.com/tour.html)
+- [About](https://xeronest.com/about.html)

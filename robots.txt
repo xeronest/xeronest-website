@@ -1,4 +1,19 @@
+# Search engines and AI search assistants are welcome.
 User-agent: *
+Allow: /
+Disallow: /login.html
+
+# AI search and answer engines (named explicitly so they are never blocked by mistake)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
 Allow: /
 Disallow: /login.html
 
