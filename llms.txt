@@ -30,3 +30,10 @@ Xeronest (one word, also written XeroNest) is an independent product. It is not 
 - [Security and data](https://xeronest.com/security.html)
 - [Sample job walkthrough](https://xeronest.com/tour.html)
 - [About](https://xeronest.com/about.html)
+
+## Guides
+
+- [How to quote laser cutting jobs](https://xeronest.com/how-to-quote-laser-cutting.html): step-by-step method with a worked example
+- [Laser cutting cost per inch, explained](https://xeronest.com/laser-cutting-cost-per-inch.html): cost per inch and per pierce from machine rate and speed
+- [Spreadsheet or quoting software?](https://xeronest.com/quoting-spreadsheet-vs-software.html): when a spreadsheet is enough
+- [Laser cutting quoting software compared](https://xeronest.com/laser-cutting-quoting-software-comparison.html): Xeronest, Tempus Tools, Paperless Parts and RADAN Quoting on published facts (checked 7 December 2026)
