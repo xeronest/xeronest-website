@@ -11,15 +11,14 @@ Xeronest (one word, also written XeroNest) is an independent product. It is not 
 - Nothing is sent to a customer until a person on the shop's team approves it.
 - Reads DXF, STEP, PDF, Excel and CSV, .eml, Outlook .msg, .zip, and PNG or JPG images attached to the customer's email.
 - Email module connects Microsoft 365 or Gmail; approved quotes are sent in the customer's own email thread.
-- Pricing (per company, per month, US dollars, excluding sales tax or VAT): Quote $125 (required base subscription); add-ons Nest $25, Email $25, Draw $25, Assets $25, Stock $50, Purchasing $50, Production $75, Panel $250.
-- Recommended configurations: Core $200 (Quote, Nest, Email, Draw), Manufacturing $400, Complete $650.
+- Pricing (per company, per month, US dollars, excluding sales tax or VAT), four fixed plans: Quote only $125; Core $200 (Quote, Nest, Email, Draw, Assets); Manufacturing $400 (adds Stock, Purchasing, Production); Complete $650 (adds Panel, in beta). Modules are not sold one at a time.
 - In development, not yet available: Bend (press brake costing), Leads. Planned: Weld, Marketplace, machining quoting.
 - Contact: info@xeronest.com
 
 ## Pages
 
 - [Home](https://xeronest.com/): what Xeronest does, how a quote is prepared, savings calculator, FAQ
-- [Pricing](https://xeronest.com/pricing.html): modules, configurations, roadmap
+- [Pricing](https://xeronest.com/pricing.html): the four plans and what each includes, roadmap
 - [Product](https://xeronest.com/product.html): every module and how they connect
 - [Laser cutting quoting software](https://xeronest.com/laser-cutting-quoting-software.html)
 - [Sheet metal nesting software](https://xeronest.com/sheet-metal-nesting-software.html)
