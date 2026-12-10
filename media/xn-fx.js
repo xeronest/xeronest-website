@@ -61,6 +61,7 @@ css.textContent = `
 .fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px}
 .fm-c.plan{border-style:dashed;background:#FBFCFE}
 .fm-c.core{background:#011E5D;border-color:#011E5D}
+.fm-r2>.fm-c{justify-content:center}
 .fm-c svg.i{width:44px;height:44px;margin-bottom:6px;fill:none;stroke:#0066E6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .fm-c.plan svg.i{stroke:#8EA0BC}.fm-c.core svg.i{stroke:#7FB2FF}
 .fm-c h4{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;line-height:1.2;color:#011E5D}
@@ -70,7 +71,7 @@ css.textContent = `
 .fm-c.core h4{color:#FFFFFF}.fm-c.core .t{color:#9CC3FF}.fm-c.core p{color:#C9D6EE}
 .fm-c .opt{display:inline-block;margin-top:6px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;letter-spacing:.04em}
 /* two small boxes stacked in one column */
-.fm-stack{display:grid;grid-template-rows:1fr 1fr;gap:14px;position:relative}
+.fm-stack{display:grid;grid-template-rows:1fr 1fr;gap:22px;position:relative}
 .fm-c.half{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
 .fm-c.half svg.i{width:32px;height:32px;margin:0}
 .fm-c.half h4{font-size:15.5px}.fm-c.half p{display:none}
@@ -83,7 +84,8 @@ css.textContent = `
 .arw::before{content:"";position:absolute;right:-29px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0;z-index:1}
 .fm-r1 .fm-stack .arw::after,.fm-r1 .fm-stack .arw::before{right:-28px}
 /* stock <-> purchasing: a two-way arrow between the stacked boxes */
-.fm-swap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:#FFF;padding:0 6px;font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;color:#0060D9;letter-spacing:.04em;white-space:nowrap}
+.fm-swap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #BCD2FF;border-radius:999px;padding:4px 10px;font:500 11px/1 Inter,system-ui,sans-serif;color:#0060D9;white-space:nowrap}
+.fm-swap svg{width:12px;height:12px;stroke:#0060D9;fill:none;stroke-width:1.8}
 .fm-hall{position:relative;border:1.5px solid #CCD6E4;border-radius:18px;padding:40px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;background:#F7F9FC}
 .fm-hall>.fm-lab{position:absolute;top:14px;left:16px;right:auto}
 .fm-hall>.fm-lab b{color:#0060D9;font-weight:500}
@@ -253,16 +255,16 @@ d.head.appendChild(css);
   el.innerHTML = `
     <div class="fm-row fm-r1"><span class="fm-lab">Office</span>
       <div class="fm-stack">${box({ n: 'Leads', mod: 'Leads', i: 'leads', half: true, arw: true })}${box({ n: 'Marketplace', mod: 'Marketplace', i: 'market', half: true, arw: true })}</div>
-      ${box({ n: 'RFQ arrives', tag: 'EMAIL · CORE AND UP', i: 'mail', p: 'Drawings and the request land in your inbox and are picked up.', arw: true })}
+      ${box({ n: 'RFQ arrives', tag: 'EMAIL · CORE AND UP', i: 'mail', p: 'By email (picked up from your inbox) or from the Marketplace.', arw: true })}
       <div class="fm-stack fm-q">${box({ n: 'Quote', tag: 'EVERY PLAN', core: true, i: 'quote', p: 'Sheet-metal parts: read, nested, costed. You approve.', half: true, arw: true })}${box({ n: 'Panel', mod: 'Panel', i: 'panel', p: 'Enclosures and boards with hardware and electrical parts.', half: true, arw: true })}</div>
       ${box({ n: 'Order & job card', mod: 'Production', i: 'job', p: 'The customer accepts; the job card is made.' })}
     </div>
     <div class="fm-row fm-r2"><span class="fm-lab">Shop floor</span>
-      <div class="fm-stack arw">${box({ n: 'Stock', mod: 'Stock', i: 'stock', half: true })}${box({ n: 'Purchasing', mod: 'Purchasing', i: 'cart', half: true })}<span class="fm-swap">short? order ⇅</span></div>
+      <div class="fm-stack arw">${box({ n: 'Stock', mod: 'Stock', i: 'stock', half: true })}${box({ n: 'Purchasing', mod: 'Purchasing', i: 'cart', half: true })}<span class="fm-swap"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1v10M1 8l3 3 3-3M8 11V1M5 4l3-3 3 3"/></svg>Order if short</span></div>
       <div class="fm-hall arw"><span class="fm-lab">Assets · <b>${mod('Assets').t}</b> · machine costs also feed every quote</span>
         ${box({ n: 'Laser', tag: 'EVERY PLAN', core: true, i: 'laser', p: 'Cut time and cost from your real nests.', arw: true })}
-        ${box({ n: 'Bend', mod: 'Bend', i: 'bend', p: 'Bends read from the drawing and costed.', opt: 'when the part has bends', arw: true })}
-        ${box({ n: 'Weld', mod: 'Weld', i: 'weld', p: 'Welding and assembly time on the job.', opt: 'when the job needs it' })}</div>
+        ${box({ n: 'Bend', mod: 'Bend', i: 'bend', p: 'When a part has bends: read from the drawing and costed.', arw: true })}
+        ${box({ n: 'Weld', mod: 'Weld', i: 'weld', p: 'When a job needs it: welding and assembly time.' })}</div>
       ${box({ n: 'Dispatch & invoice', mod: 'Production', i: 'ship', p: 'Delivered, invoiced, job closed.' })}
     </div>
     <svg class="fm-turn" aria-hidden="true"><path/></svg>
