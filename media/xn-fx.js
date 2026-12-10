@@ -1,5 +1,5 @@
 // Xeronest home page extras (test page only until approved):
-//  1. Scroll story: the three real app screens in "One RFQ email" stay pinned while the steps scroll past.
+//  1. Step tour: "One RFQ email" shows its three real app screens one at a time under three step tabs.
 //  2. Live savings calculator: sliders, numbers that roll to the new value, a today-vs-Xeronest time bar.
 //     The maths is NOT here: the page's own calculator still does every sum; this file only animates what it writes.
 //  3. Factory map: the modules shown on one floor plan; hover or tab to a zone to see that module.
@@ -11,27 +11,27 @@ const wide = w => matchMedia(`(min-width: ${w}px)`).matches;
 
 const css = d.createElement('style');
 css.textContent = `
-/* 1. scroll story */
-.wfs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:56px;align-items:start}
-.wfs-steps{display:flex;flex-direction:column}
-.wfs-steps .wf-txt{min-height:62vh;justify-content:center;opacity:.32;transition:opacity .45s ease;padding-right:8px}
-.wfs-steps .wf-txt:first-child{min-height:44vh;justify-content:flex-start;padding-top:6vh}
-.wfs-steps .wf-txt:last-child{min-height:56vh}
-.wfs-steps .wf-txt.on{opacity:1}
-.wfs-stick{position:sticky;top:112px}
-.wfs-frame{position:relative;border-radius:16px;border:1px solid #1E3350;background:#0D1B2A;box-shadow:0 40px 80px -44px rgba(1,30,93,.65);overflow:hidden}
-.wfs-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:#0A1626;border-bottom:1px solid #1E3350}
-.wfs-bar i{width:9px;height:9px;border-radius:50%;background:#26364F}
-.wfs-bar span{margin-left:10px;font:12px/1 'JetBrains Mono',ui-monospace,monospace;color:#7F93B3}
-.wfs-view{position:relative;height:440px;transition:height .55s cubic-bezier(.2,.75,.2,1)}
-.wfs-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top center;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0D1B2A;
-  opacity:0;transform:translateY(14px) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
-.wfs-view img.on{opacity:1;transform:none}
-.wfs-rail{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.wfs-rail div{display:flex;flex-direction:column;gap:8px;font:12px/1.2 'JetBrains Mono',ui-monospace,monospace;color:#8A97AD;letter-spacing:.02em}
-.wfs-rail b{display:block;height:3px;border-radius:2px;background:#DCE3EE;overflow:hidden}
-.wfs-rail b::after{content:"";display:block;height:100%;width:100%;background:#0066E6;transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
-.wfs-rail div.on{color:#011E5D}.wfs-rail div.on b::after,.wfs-rail div.done b::after{transform:none}
+/* 1. step tour */
+.wft{display:flex;flex-direction:column;gap:22px}
+.wft-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.wft-tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;border:1px solid #DCE3EE;border-radius:16px;background:#FFFFFF;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s,background .25s}
+.wft-tab::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:#0066E6;transform:scaleX(0);transform-origin:left}
+.wft-tab.on::before{transform:scaleX(var(--p,1))}
+.wft-tab .k{font:12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#7A8AA6}
+.wft-tab b{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;line-height:1.25;color:#52607A}
+.wft-tab.on{border-color:#A9C4F5;background:#F7FAFF;box-shadow:0 18px 40px -28px rgba(1,30,93,.45)}
+.wft-tab.on b{color:#011E5D}.wft-tab.on .k{color:#0060D9}
+.wft-tab:hover b{color:#011E5D}
+.wft-tab:focus-visible{outline:3px solid #9CC3FF;outline-offset:2px}
+.wft-cap{margin:0;max-width:880px;font-size:16px;line-height:1.65;color:#52607A;min-height:3.3em}
+.wft-frame{border-radius:16px;border:1px solid #1E3350;background:#0D1B2A;box-shadow:0 40px 80px -44px rgba(1,30,93,.65);overflow:hidden}
+.wft-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:#0A1626;border-bottom:1px solid #1E3350}
+.wft-bar i{width:9px;height:9px;border-radius:50%;background:#26364F}
+.wft-bar span{margin-left:10px;font:12px/1 'JetBrains Mono',ui-monospace,monospace;color:#7F93B3}
+.wft-view{position:relative;background:#0D1B2A}
+.wft-view img{position:absolute;left:0;top:0;width:100%;height:auto;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:0;transform:scale(.99);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.75,.2,1)}
+.wft-view img.on{opacity:1;transform:none}
+.wft-view img:not(.on){pointer-events:none}
 /* 2. savings calculator */
 .rfield input.rfx-range{-webkit-appearance:none;appearance:none;width:100%;height:24px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;margin:2px 0 0;cursor:pointer}
 .rfx-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#0066E6 var(--p,50%),#DCE3EE var(--p,50%))}
@@ -76,42 +76,55 @@ css.textContent = `
 `;
 d.head.appendChild(css);
 
-// ---------- 1. scroll story ----------
-(function story() {
+// ---------- 1. step tour ----------
+// Three step tabs over one large app screen. It moves on by itself while in view (a line on the tab shows the
+// time left); click, tap or arrow-key to a step and it stays there. Screens under 900 px keep the original rows.
+(function tour() {
   const sec = d.getElementById('workflow');
   const rows = sec ? [...sec.querySelectorAll('.wf-row')] : [];
-  if (rows.length !== 3 || reduce || !wide(1100)) return;
-  const txts = rows.map(r => r.querySelector('.wf-txt')), imgs = rows.map(r => r.querySelector('.wf-shot img'));
-  if (txts.some(t => !t) || imgs.some(i => !i)) return;
-  const labels = ['Read the email', 'Nest the parts', 'Price and approve'];
-  const wrap = d.createElement('div'); wrap.className = 'wfs';
-  const steps = d.createElement('div'); steps.className = 'wfs-steps';
-  const stick = d.createElement('div'); stick.className = 'wfs-stick';
-  stick.innerHTML = `<div class="wfs-frame"><div class="wfs-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.xeronest.com · demo workspace</span></div><div class="wfs-view"></div></div>
-    <div class="wfs-rail" aria-hidden="true">${labels.map(l => `<div><b></b>${l}</div>`).join('')}</div>`;
-  const view = stick.querySelector('.wfs-view'), rail = [...stick.querySelectorAll('.wfs-rail div')];
-  rows[0].before(wrap); wrap.append(steps, stick);
-  txts.forEach(t => steps.appendChild(t)); imgs.forEach(i => { i.loading = 'eager'; view.appendChild(i); });
+  if (rows.length !== 3 || !wide(900)) return;
+  const data = rows.map(r => ({ k: r.querySelector('.wf-k')?.textContent || '', h: r.querySelector('h3')?.textContent || '', p: r.querySelector('.wf-txt p:not(.wf-k)')?.textContent || '', img: r.querySelector('.wf-shot img') }));
+  if (data.some(x => !x.img || !x.h)) return;
+  const box = d.createElement('div'); box.className = 'wft';
+  box.innerHTML = `<div class="wft-tabs" role="tablist" aria-label="How a quote is made">${data.map((x, i) =>
+      `<button type="button" class="wft-tab" role="tab" id="wft-t${i}" aria-controls="wft-panel" aria-selected="false" tabindex="-1"><span class="k">${x.k}</span><b>${x.h}</b></button>`).join('')}</div>
+    <div id="wft-panel" role="tabpanel"><p class="wft-cap"></p>
+    <div class="wft-frame"><div class="wft-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.xeronest.com · demo workspace</span></div><div class="wft-view"></div></div></div>`;
+  rows[0].before(box);
+  const tabs = [...box.querySelectorAll('.wft-tab')], cap = box.querySelector('.wft-cap'), view = box.querySelector('.wft-view'), panel = box.querySelector('[role=tabpanel]');
+  data.forEach(x => { x.img.loading = 'eager'; view.appendChild(x.img); });
   rows.forEach(r => r.remove());
+  // the frame keeps the tallest screen's shape, so switching steps never moves the page below
+  view.style.aspectRatio = '1 / ' + Math.max(...data.map(x => +x.img.getAttribute('height') / +x.img.getAttribute('width')));
   let cur = -1;
   const set = n => {
-    if (n === cur) return; cur = n;
-    txts.forEach((t, k) => t.classList.toggle('on', k === n));
-    imgs.forEach((im, k) => { im.classList.toggle('on', k === n); im.setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
-    rail.forEach((r, k) => { r.classList.toggle('on', k === n); r.classList.toggle('done', k < n); });
-    fit();
+    cur = n;
+    tabs.forEach((t, k) => { t.classList.toggle('on', k === n); t.setAttribute('aria-selected', k === n); t.tabIndex = k === n ? 0 : -1; t.style.setProperty('--p', 1); });
+    data.forEach((x, k) => { x.img.classList.toggle('on', k === n); x.img.setAttribute('aria-hidden', k !== n); });
+    cap.textContent = data[n].p; panel.setAttribute('aria-labelledby', tabs[n].id);
   };
-  // the frame takes the height of the screen on show, so there is no empty band under a shorter screen
-  const fit = () => { const im = imgs[Math.max(0, cur)]; view.style.height = (view.clientWidth * +im.getAttribute('height') / +im.getAttribute('width')) + 'px'; };
-  let tick = false;
-  const pick = () => {
-    // a step is active once its heading has scrolled above 58% of the window
-    tick = false; const line = innerHeight * 0.58; let best = 0;
-    txts.forEach((t, k) => { if ((t.querySelector('h3') || t).getBoundingClientRect().top < line) best = k; });
-    set(best);
+  // auto-advance: 7 s a step, only while in view and until the visitor picks a step
+  const DUR = 7000; let held = reduce, inView = false, t0 = 0, raf = 0;
+  const loop = now => {
+    if (held || !inView || d.hidden) { raf = 0; return; }
+    const p = Math.min(1, (now - t0) / DUR); tabs[cur].style.setProperty('--p', p);
+    if (p >= 1) { set((cur + 1) % 3); t0 = now; tabs[cur].style.setProperty('--p', 0); }
+    raf = requestAnimationFrame(loop);
   };
-  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(pick); } }, { passive: true });
-  addEventListener('resize', () => { fit(); pick(); }); set(0); pick();
+  const run = () => { if (!held && inView && !raf) { t0 = performance.now() - (parseFloat(tabs[cur].style.getPropertyValue('--p')) || 0) * DUR; raf = requestAnimationFrame(loop); } };
+  const pick = n => { held = true; set(n); };
+  tabs.forEach((t, k) => {
+    t.addEventListener('click', () => pick(k));
+    t.addEventListener('keydown', e => {
+      const n = e.key === 'ArrowRight' ? (k + 1) % 3 : e.key === 'ArrowLeft' ? (k + 2) % 3 : e.key === 'Home' ? 0 : e.key === 'End' ? 2 : -1;
+      if (n >= 0) { e.preventDefault(); pick(n); tabs[n].focus(); }
+    });
+  });
+  box.addEventListener('mouseenter', () => { if (!held) { cancelAnimationFrame(raf); raf = 0; } });
+  box.addEventListener('mouseleave', run);
+  set(0); if (!held) tabs[0].style.setProperty('--p', 0);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) run(); }, { threshold: 0.4 }).observe(box);
+  d.addEventListener('visibilitychange', run);
 })();
 
 // ---------- 2. savings calculator ----------
