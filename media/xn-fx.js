@@ -23,7 +23,7 @@ css.textContent = `
 .wfs-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:#0A1626;border-bottom:1px solid #1E3350}
 .wfs-bar i{width:9px;height:9px;border-radius:50%;background:#26364F}
 .wfs-bar span{margin-left:10px;font:12px/1 'JetBrains Mono',ui-monospace,monospace;color:#7F93B3}
-.wfs-view{position:relative;aspect-ratio:1134/500}
+.wfs-view{position:relative;height:440px;transition:height .55s cubic-bezier(.2,.75,.2,1)}
 .wfs-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top center;border:0!important;border-radius:0!important;box-shadow:none!important;background:#0D1B2A;
   opacity:0;transform:translateY(14px) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
 .wfs-view img.on{opacity:1;transform:none}
@@ -99,7 +99,10 @@ d.head.appendChild(css);
     txts.forEach((t, k) => t.classList.toggle('on', k === n));
     imgs.forEach((im, k) => { im.classList.toggle('on', k === n); im.setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
     rail.forEach((r, k) => { r.classList.toggle('on', k === n); r.classList.toggle('done', k < n); });
+    fit();
   };
+  // the frame takes the height of the screen on show, so there is no empty band under a shorter screen
+  const fit = () => { const im = imgs[Math.max(0, cur)]; view.style.height = (view.clientWidth * im.height / im.width) + 'px'; };
   let tick = false;
   const pick = () => {
     tick = false; const mid = innerHeight * 0.5; let best = 0, bd = 1e9;
@@ -107,7 +110,7 @@ d.head.appendChild(css);
     set(best);
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(pick); } }, { passive: true });
-  addEventListener('resize', pick); set(0); pick();
+  addEventListener('resize', () => { fit(); pick(); }); set(0); pick();
 })();
 
 // ---------- 2. savings calculator ----------
