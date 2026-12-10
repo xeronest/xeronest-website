@@ -1,6 +1,7 @@
 // Xeronest home page extras (test page only until approved):
 //  1. Step tour: "One RFQ email" shows its three real app screens one at a time under three step tabs.
 //  2. Live savings calculator: sliders, numbers that roll to the new value, a today-vs-Xeronest time bar.
+//  3. Factory map: the modules drawn as a shop floor in job order, readable without hovering.
 //     The maths is NOT here: the page's own calculator still does every sum; this file only animates what it writes.
 // Phones, small screens and "reduce motion" keep the page exactly as it was (the calculator sliders and the map
 // still work there only where noted).
@@ -50,6 +51,42 @@ css.textContent = `
 .rfx-track{height:8px;border-radius:4px;background:rgba(191,211,255,.14);overflow:hidden}
 .rfx-track i{display:block;height:100%;border-radius:4px;transform-origin:left;transition:transform .5s cubic-bezier(.2,.75,.2,1)}
 .rfx-today i{background:#8DA2C6}.rfx-xn i{background:#4D9BFF}
+/* 3. factory map (drawn) */
+#modules.fm-on .mwrap{display:none}
+.fm{position:relative;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:22px;padding:30px 30px 24px}
+.fm-row{display:grid;gap:30px;position:relative}
+.fm-r1{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.3fr) minmax(0,1fr) minmax(0,1fr);margin-top:64px;align-items:stretch}
+.fm-lab{position:absolute;top:-24px;left:2px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA6}
+.fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.fm-c.plan{border-style:dashed;background:#FBFCFE}
+.fm-c.core{background:#011E5D;border-color:#011E5D}
+.fm-c:hover{transform:translateY(-3px);box-shadow:0 18px 34px -24px rgba(1,30,93,.5);border-color:#7FAEF0}
+.fm-c.core:hover{border-color:#011E5D}
+.fm-c svg.i{width:46px;height:46px;margin-bottom:6px;fill:none;stroke:#0066E6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fm-c.plan svg.i{stroke:#8EA0BC}
+.fm-c.core svg.i{stroke:#7FB2FF}
+.fm-c h4{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;line-height:1.2;color:#011E5D}
+.fm-c .t{font:500 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:#0060D9}
+.fm-c.plan .t{color:#7A8AA6}
+.fm-c p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:#52607A}
+.fm-c.core h4{color:#FFFFFF}.fm-c.core .t{color:#9CC3FF}.fm-c.core p{color:#C9D6EE}
+.fm-c.core .t{color:#9CC3FF}
+/* arrows between neighbours in a row */
+.fm-row>.fm-c:not(:last-of-type)::after,.fm-hall .fm-c:not(:last-of-type)::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:2px;background:#0066E6}
+.fm-row>.fm-c:not(:last-of-type)::before,.fm-hall .fm-c:not(:last-of-type)::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0}
+.fm-r1>.fm-c:first-of-type::after,.fm-r1>.fm-c:first-of-type::before{display:none}
+.fm-or{position:absolute;left:calc(25% - 22px);top:50%;transform:translateY(-50%);font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;background:#FFF;padding:4px 2px}
+.fm-hall{position:relative;border:1.5px solid #CCD6E4;border-radius:18px;padding:40px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;background:#F7F9FC}
+.fm-hall>.fm-lab{position:absolute;top:14px;left:16px}
+.fm-hall>.fm-lab b{color:#0060D9;font-weight:500}
+.fm-r2>.fm-hall::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:2px;background:#0066E6}
+.fm-r2>.fm-hall::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0}
+.fm-turn{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.fm-turn path{fill:none;stroke:#0066E6;stroke-width:2}
+.fm-key{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;font-size:12.5px;color:#6B7A93;align-items:center}
+.fm-key span{display:flex;align-items:center;gap:8px}.fm-key i{width:20px;height:12px;border-radius:4px;border:1.5px solid #9AA9C0;background:#FFF}
+.fm-key i.p{border-style:dashed}.fm-key i.n{background:#011E5D;border-color:#011E5D}
 `;
 d.head.appendChild(css);
 
@@ -176,4 +213,55 @@ d.head.appendChild(css);
     o.el.textContent = fmt(target, from); o.raf = requestAnimationFrame(step);
   });
   ['rq', 'rm', 'rr', 'rh', 'rd', 'rp'].forEach(id => { g(id).addEventListener('input', roll); g(id).addEventListener('change', roll); });
+})();
+
+// ---------- 3. factory map (drawn) ----------
+// The modules drawn as a shop floor in the order a job moves through it. Everything is readable without hovering:
+// an icon, the name, the plan and one line each. Solid border = available, dashed = in development or planned,
+// navy = in every plan. Phones keep the original card carousel.
+(function factory() {
+  const sec = d.getElementById('modules'), cards = sec ? [...sec.querySelectorAll('.mcard')] : [];
+  if (cards.length !== 9 || !wide(980)) return;
+  const tag = n => { const c = cards.find(c => c.querySelector('h3').firstChild.textContent.trim() === n); return c ? { t: c.querySelector('h3 .mono')?.textContent.trim() || '', plan: c.style.borderStyle === 'dashed', full: c.querySelector('.mtxt p')?.textContent.trim() || '' } : null; };
+  const I = {
+    Leads: '<circle cx="18" cy="16" r="7"/><path d="M5 38c1-8 6-12 13-12s12 4 13 12"/><path d="M36 14v12M30 20h12"/>',
+    Marketplace: '<path d="M6 20h36l-4-10H10z"/><path d="M9 20v20h30V20"/><path d="M19 40V29h10v11"/><path d="M6 20c0 3 3 5 6 5s6-2 6-5c0 3 3 5 6 5s6-2 6-5c0 3 3 5 6 5s6-2 6-5"/>',
+    Quote: '<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><path d="M18 22h14M18 28h14M18 34h8"/><path d="M29 35l3 3 6-7"/>',
+    Purchasing: '<path d="M4 8h6l5 22h22l4-15H13"/><circle cx="18" cy="38" r="3"/><circle cx="34" cy="38" r="3"/>',
+    Stock: '<path d="M6 34l10-6h28l-10 6z"/><path d="M6 27l10-6h28l-10 6z"/><path d="M6 20l10-6h28l-10 6z"/><path d="M8 40h34"/>',
+    Laser: '<path d="M4 38h40M8 38v-6h32v6"/><path d="M6 12h36M10 12v20M38 12v20"/><path d="M22 12v8h4v-8"/><path d="M24 20v9"/><path d="M24 31l-3 3M24 31l3 3M24 31v4"/>',
+    Bend: '<path d="M10 6h28v8H10z"/><path d="M20 14l4 8 4-8"/><path d="M8 40h32v-8H8z"/><path d="M18 32l6 6 6-6"/><path d="M6 26h11l7 7 7-7h11"/>',
+    Weld: '<path d="M8 40l16-16"/><path d="M24 24l6-6 4 4-6 6z"/><path d="M33 19l5-5"/><path d="M14 30l-4-2M18 34l-2 4M12 36l-4 1"/><path d="M26 42h16"/>',
+    Panel: '<rect x="10" y="5" width="28" height="38" rx="2"/><path d="M16 12h16v8H16z"/><path d="M18 12v8M22 12v8M26 12v8M30 12v8"/><path d="M16 27h16M16 32h16M16 37h10"/>',
+    Production: '<path d="M4 38h40M6 42h36"/><path d="M8 38V24h14v14M26 38V16h14v22"/><path d="M29 24l4 4 6-7"/>',
+  };
+  const ONE = { Leads: 'Sales leads and follow-ups in one place.', Marketplace: 'Buyers ask for quotes; vetted suppliers bid.', Quote: 'RFQ read, parts nested and costed, you approve.',
+    Purchasing: 'Sheets to buy become supplier orders.', Stock: 'Sheets and offcuts on hand, by material.', Laser: 'Cut time and cost from your real nests.',
+    Bend: 'Bends read from the drawing and costed.', Weld: 'Welding and assembly time on the job.', Panel: 'Enclosures with hardware and components.', Production: 'Job cards from accepted quote to invoice.' };
+  const card = (n, fixed) => {
+    const m = fixed ? { t: fixed, plan: false, full: '' } : tag(n); if (!m) return '';
+    return `<div class="fm-c${fixed ? ' core' : m.plan ? ' plan' : ''}"${m.full ? ` title="${m.full.replace(/"/g, '&quot;')}"` : ''}>
+      <svg class="i" viewBox="0 0 48 48" aria-hidden="true">${I[n]}</svg><h4>${n}</h4><span class="t">${m.t}</span><p>${ONE[n]}</p></div>`;
+  };
+  if (['Leads', 'Marketplace', 'Purchasing', 'Stock', 'Assets', 'Bend', 'Weld', 'Panel', 'Production'].some(n => !tag(n))) return;
+  const assets = tag('Assets');
+  const box = d.createElement('div'); box.className = 'fm';
+  box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Xeronest modules in the order a job moves through a shop');
+  box.innerHTML = `<div class="fm-row fm-r1"><span class="fm-lab">Office · work comes in</span>${card('Leads')}${card('Marketplace')}${card('Quote', 'EVERY PLAN')}${card('Purchasing')}<span class="fm-or">or</span></div>
+    <div class="fm-row fm-r2"><span class="fm-lab">Shop floor</span>${card('Stock')}
+      <div class="fm-hall"><span class="fm-lab">Assets · <b>${assets.t}</b> · your machines and what they cost to run</span>${card('Laser', 'EVERY PLAN')}${card('Bend')}${card('Weld')}</div>
+      ${card('Panel')}${card('Production')}</div>
+    <svg class="fm-turn" aria-hidden="true"><path/></svg>
+    <div class="fm-key"><span><i class="n"></i>In every plan</span><span><i></i>Available now</span><span><i class="p"></i>In development or planned</span></div>`;
+  sec.querySelector('.mwrap').before(box); sec.classList.add('fm-on');
+  // the turn from Purchasing (end of the office row) down and back to Stock (start of the floor row)
+  const turn = box.querySelector('.fm-turn'), path = turn.querySelector('path');
+  const r1 = box.querySelector('.fm-r1'), purch = r1.children[4], stock = box.querySelector('.fm-r2 > .fm-c');
+  const draw = () => {
+    const B = box.getBoundingClientRect(), a = purch.getBoundingClientRect(), b = stock.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - B.left, y1 = a.bottom - B.top, x2 = b.left + b.width / 2 - B.left, y2 = b.top - B.top, ym = y1 + (y2 - y1) * 0.42;
+    turn.setAttribute('width', B.width); turn.setAttribute('height', B.height);
+    path.setAttribute('d', `M${x1} ${y1}V${ym - 10}q0 10 -10 10H${x2 + 10}q-10 0 -10 10V${y2 - 9}M${x2 - 5} ${y2 - 9}l5 7 5 -7`);
+  };
+  draw(); addEventListener('resize', draw); new ResizeObserver(draw).observe(box);
 })();
