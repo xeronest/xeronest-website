@@ -148,22 +148,22 @@ d.head.appendChild(css);
   if (reduce) return;
   const parse = s => { const neg = /^[−-]/.test(s); const n = parseFloat(s.replace(/[^0-9.]/g, '')); return isNaN(n) ? null : (neg ? -n : n); };
   const fmt = (s, n) => s.includes('$') ? (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US') : s.endsWith(' h') ? hrs(n) : s;
-  ['r-net', 'r-yr', 'r-lab', 'r-h', 'r-hy'].forEach(id => {
-    const el = g(id); let shown = parse(el.textContent), busy = false, raf = 0;
-    new MutationObserver(() => {
-      if (busy) return;
-      const target = el.textContent, to = parse(target), from = shown;
-      shown = to;
-      if (from === null || to === null || from === to) return;
-      cancelAnimationFrame(raf); const t0 = performance.now();
-      const step = now => {
-        const k = Math.min(1, (now - t0) / 420), e = 1 - Math.pow(1 - k, 3);
-        busy = true; el.textContent = k < 1 ? fmt(target, from + (to - from) * e) : target; busy = false;
-        if (k < 1) raf = requestAnimationFrame(step);
-      };
-      busy = true; el.textContent = fmt(target, from); busy = false; raf = requestAnimationFrame(step);
-    }).observe(el, { childList: true, characterData: true, subtree: true });
+  // Our listeners are added after the page's calculator's, so on every input/change the calculator has already
+  // written its final text; we read it, roll the number from what was on screen to it, and end on that exact text.
+  const outs = ['r-net', 'r-yr', 'r-lab', 'r-h', 'r-hy'].map(id => ({ el: g(id), shown: parse(g(id).textContent), raf: 0 }));
+  const roll = () => outs.forEach(o => {
+    const target = o.el.textContent, to = parse(target), from = o.shown;
+    cancelAnimationFrame(o.raf); o.shown = to;
+    if (from === null || to === null || from === to) { o.el.textContent = target; return; }
+    const t0 = performance.now();
+    const step = tm => {
+      const k = Math.min(1, (tm - t0) / 420), e = 1 - Math.pow(1 - k, 3);
+      o.el.textContent = k < 1 ? fmt(target, from + (to - from) * e) : target;
+      if (k < 1) o.raf = requestAnimationFrame(step);
+    };
+    o.el.textContent = fmt(target, from); o.raf = requestAnimationFrame(step);
   });
+  ['rq', 'rm', 'rr', 'rh', 'rd', 'rp'].forEach(id => { g(id).addEventListener('input', roll); g(id).addEventListener('change', roll); });
 })();
 
 // ---------- 3. factory map ----------
