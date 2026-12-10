@@ -102,7 +102,7 @@ d.head.appendChild(css);
     fit();
   };
   // the frame takes the height of the screen on show, so there is no empty band under a shorter screen
-  const fit = () => { const im = imgs[Math.max(0, cur)]; view.style.height = (view.clientWidth * im.height / im.width) + 'px'; };
+  const fit = () => { const im = imgs[Math.max(0, cur)]; view.style.height = (view.clientWidth * +im.getAttribute('height') / +im.getAttribute('width')) + 'px'; };
   let tick = false;
   const pick = () => {
     tick = false; const mid = innerHeight * 0.5; let best = 0, bd = 1e9;
