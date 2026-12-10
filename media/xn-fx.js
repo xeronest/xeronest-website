@@ -76,8 +76,8 @@ css.textContent = `
 .fm-c.half svg.i{width:32px;height:32px;margin:0}
 .fm-c.half h4{font-size:15.5px}.fm-c.half p{display:none}
 .fm-c.half .t{display:block;margin-top:4px}
-.fm-q .fm-c.half{align-items:flex-start}
-.fm-q .fm-c.half p{display:block;margin-top:6px;font-size:12.5px}
+.fm-q .fm-c.half,.fm-r1>.fm-stack:first-of-type .fm-c.half{align-items:flex-start}
+.fm-q .fm-c.half p,.fm-r1>.fm-stack:first-of-type .fm-c.half p{display:block;margin-top:6px;font-size:12.5px}
 .fm-q .fm-c.core p{color:#C9D6EE}
 /* right-pointing arrow after any element with .arw */
 .arw::after{content:"";position:absolute;right:-28px;top:50%;width:20px;height:2px;background:#0066E6}
@@ -254,7 +254,7 @@ d.head.appendChild(css);
   el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Xeronest modules in the order a job moves through a shop');
   el.innerHTML = `
     <div class="fm-row fm-r1"><span class="fm-lab">Office</span>
-      <div class="fm-stack">${box({ n: 'Leads', mod: 'Leads', i: 'leads', half: true, arw: true })}${box({ n: 'Marketplace', mod: 'Marketplace', i: 'market', half: true, arw: true })}</div>
+      <div class="fm-stack">${box({ n: 'Leads', mod: 'Leads', i: 'leads', p: 'Find new customers and follow up.', half: true, arw: true })}${box({ n: 'Marketplace', mod: 'Marketplace', i: 'market', p: 'Buyers post RFQs; vetted suppliers bid.', half: true, arw: true })}</div>
       ${box({ n: 'RFQ arrives', tag: 'EMAIL · CORE AND UP', i: 'mail', p: 'By email (picked up from your inbox) or from the Marketplace.', arw: true })}
       <div class="fm-stack fm-q">${box({ n: 'Quote', tag: 'EVERY PLAN', core: true, i: 'quote', p: 'Sheet-metal parts: read, nested, costed. You approve.', half: true, arw: true })}${box({ n: 'Panel', mod: 'Panel', i: 'panel', p: 'Enclosures and boards with hardware and electrical parts.', half: true, arw: true })}</div>
       ${box({ n: 'Order & job card', mod: 'Production', i: 'job', p: 'The customer accepts; the job card is made.' })}
