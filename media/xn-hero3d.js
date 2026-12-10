@@ -24,7 +24,7 @@ async function start() {
   const host = document.createElement('div'); host.className = 'x3d-host'; host.setAttribute('aria-hidden', 'true');
   stage.prepend(host);
   const css = document.createElement('style');
-  css.textContent = `.x3d-hud{position:absolute;left:62px;top:372px;display:flex;flex-direction:column;gap:9px;font:500 12px/1.2 Inter,system-ui,sans-serif;color:#33415c;z-index:2}
+  css.textContent = `.x3d-hud{position:absolute;left:4px;top:372px;display:flex;flex-direction:column;gap:9px;font:500 12px/1.2 Inter,system-ui,sans-serif;color:#33415c;z-index:2}
 .x3d-hud .row{display:flex;align-items:center;gap:8px;opacity:.38;transition:opacity .35s}
 .x3d-hud .row.on{opacity:1}.x3d-hud .row.done{opacity:.7}
 .x3d-hud .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid #c5d0e0;background:#fff;font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#5a6b85;transition:all .35s}
@@ -249,9 +249,9 @@ async function start() {
 
     // status readout
     if (t < T_CUT) setHud(0, t < T_FLY ? 'new sheet' : '6 parts');
-    else if (t < T_LIFT) setHud(1, `part ${Math.min(6, cIdx + 1)} of 6`);
+    else if (t < T_LIFT) setHud(1, `${Math.min(6, cIdx + 1)} / 6`);
     else if (t < T_OUT) setHud(2, 'ready');
-    else setHud(0, 'next sheet');
+    else setHud(0, 'new sheet');
 
     if (!counted && t >= T_LIFT) { setMoney(ease((t - T_LIFT) / 1.2)); if (t >= T_LIFT + 1.2) { setMoney(1); counted = true; } }
     renderer.render(scene, cam);
