@@ -57,7 +57,7 @@ css.textContent = `
 .fm-row{display:grid;gap:30px;position:relative}
 .fm-r1{grid-template-columns:repeat(4,minmax(0,1fr))}
 .fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.3fr) minmax(0,1fr) minmax(0,1fr);margin-top:64px;align-items:stretch}
-.fm-lab{position:absolute;top:-24px;left:2px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA6}
+.fm-lab{position:absolute;top:-24px;right:2px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA6}
 .fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px;transition:transform .2s,box-shadow .2s,border-color .2s}
 .fm-c.plan{border-style:dashed;background:#FBFCFE}
 .fm-c.core{background:#011E5D;border-color:#011E5D}
@@ -78,7 +78,7 @@ css.textContent = `
 .fm-r1>.fm-c:first-of-type::after,.fm-r1>.fm-c:first-of-type::before{display:none}
 .fm-or{position:absolute;left:calc(25% - 22px);top:50%;transform:translateY(-50%);font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;background:#FFF;padding:4px 2px}
 .fm-hall{position:relative;border:1.5px solid #CCD6E4;border-radius:18px;padding:40px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;background:#F7F9FC}
-.fm-hall>.fm-lab{position:absolute;top:14px;left:16px}
+.fm-hall>.fm-lab{position:absolute;top:14px;left:16px;right:auto}
 .fm-hall>.fm-lab b{color:#0060D9;font-weight:500}
 .fm-r2>.fm-hall::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:2px;background:#0066E6}
 .fm-r2>.fm-hall::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0}
@@ -229,9 +229,9 @@ d.head.appendChild(css);
     Quote: '<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><path d="M18 22h14M18 28h14M18 34h8"/><path d="M29 35l3 3 6-7"/>',
     Purchasing: '<path d="M4 8h6l5 22h22l4-15H13"/><circle cx="18" cy="38" r="3"/><circle cx="34" cy="38" r="3"/>',
     Stock: '<path d="M6 34l10-6h28l-10 6z"/><path d="M6 27l10-6h28l-10 6z"/><path d="M6 20l10-6h28l-10 6z"/><path d="M8 40h34"/>',
-    Laser: '<path d="M4 38h40M8 38v-6h32v6"/><path d="M6 12h36M10 12v20M38 12v20"/><path d="M22 12v8h4v-8"/><path d="M24 20v9"/><path d="M24 31l-3 3M24 31l3 3M24 31v4"/>',
+    Laser: '<path d="M4 40l8-8h32l-8 8z"/><path d="M18 6h12v10H18z"/><path d="M21 16l3 5 3-5"/><path d="M24 21v13" stroke-dasharray="2 2"/><path d="M24 36l-5-2M24 36l5-2M24 36l-4 3M24 36l4 3"/>',
     Bend: '<path d="M10 6h28v8H10z"/><path d="M20 14l4 8 4-8"/><path d="M8 40h32v-8H8z"/><path d="M18 32l6 6 6-6"/><path d="M6 26h11l7 7 7-7h11"/>',
-    Weld: '<path d="M8 40l16-16"/><path d="M24 24l6-6 4 4-6 6z"/><path d="M33 19l5-5"/><path d="M14 30l-4-2M18 34l-2 4M12 36l-4 1"/><path d="M26 42h16"/>',
+    Weld: '<path d="M6 42h36"/><path d="M10 42V32h28v10"/><path d="M34 6L22 22"/><path d="M30 4l6 5"/><path d="M22 22l-2 6"/><path d="M20 30l-5-3M20 30l5-3M20 30l-4 5M20 30l4 5M20 30h-6M20 30h6"/>',
     Panel: '<rect x="10" y="5" width="28" height="38" rx="2"/><path d="M16 12h16v8H16z"/><path d="M18 12v8M22 12v8M26 12v8M30 12v8"/><path d="M16 27h16M16 32h16M16 37h10"/>',
     Production: '<path d="M4 38h40M6 42h36"/><path d="M8 38V24h14v14M26 38V16h14v22"/><path d="M29 24l4 4 6-7"/>',
   };
