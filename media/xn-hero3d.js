@@ -73,7 +73,7 @@ async function start() {
   const bridge = new THREE.Group(); scene.add(bridge);
   box(0.2, 0.16, 2 * RZ + 0.2, dark, 0, 0.66, 0, bridge);
   box(0.012, 0.05, 2 * RZ - 0.2, blue, 0.104, 0.68, 0, bridge);
-  box(0.24, 0.62, 0.16, dark, 0, 0.37, RZ, bridge); box(0.24, 0.62, 0.16, dark, 0, 0.37, -RZ, bridge);
+  box(0.22, 0.6, 0.14, frameMat, 0, 0.37, RZ, bridge); box(0.22, 0.6, 0.14, frameMat, 0, 0.37, -RZ, bridge);   // light legs: the parked gantry reads as machine, not a black block
   const carriage = box(0.26, 0.22, 0.22, frameMat, 0, 0.56, 0, bridge);
 
   // ---- the pallet: sheet, parts, holes, plans and cuts all ride on it
