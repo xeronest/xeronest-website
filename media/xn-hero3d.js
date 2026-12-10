@@ -230,7 +230,7 @@ async function start() {
       const from = cIdx === 0 ? PARK : parts[cIdx - 1].path[0], to = parts[cIdx].path[0];
       target = from.clone().lerp(to, easeIO(inSlot / MOVE));
     }
-    head.position.set(target.x + bed.position.x, 0, target.z);
+    head.position.set(target.x, 0, target.z);             // the gantry is part of the machine: it never rides out with the pallet
     bridge.position.x = head.position.x; carriage.position.z = head.position.z;
     beam.visible = glow.visible = cutting;
     if (cutting) glow.material.opacity = 0.75 + Math.random() * 0.25;
