@@ -128,7 +128,6 @@ async function start() {
       pos.needsUpdate = true;
       p.kerf.geometry.setDrawRange(0, frac ? (done ? p.n : k + 1) : 0);
       p.kerf.material.color.setHex(done ? 0x2a2f38 : 0xff8a2a);
-      p.kerf.material.opacity = 1 - ease((t - T_LIFT) / 0.6);
       // 3. cut parts lift out together as the Xeronest mark, then float
       p.m.visible = done;
       const lift = ease((t - T_LIFT - i * 0.06) / 1.0);
@@ -136,7 +135,7 @@ async function start() {
       p.m.material = lift > 0.5 ? doneMat : partMat;
     });
     // 4. the quote card counts up as the parts lift
-    if (!counted) { setMoney(t < T_LIFT ? 0 : ease((t - T_LIFT) / 1.2)); if (t >= T_LIFT + 1.2) { setMoney(1); counted = true; } }   // once, on the first run
+    if (!counted && t >= T_LIFT) { setMoney(ease((t - T_LIFT) / 1.2)); if (t >= T_LIFT + 1.2) { setMoney(1); counted = true; } }   // once, on the first run; the real figures show before and after
     renderer.render(scene, cam);
   }
   requestAnimationFrame(frame);
