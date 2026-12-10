@@ -51,40 +51,42 @@ css.textContent = `
 .rfx-track{height:8px;border-radius:4px;background:rgba(191,211,255,.14);overflow:hidden}
 .rfx-track i{display:block;height:100%;border-radius:4px;transform-origin:left;transition:transform .5s cubic-bezier(.2,.75,.2,1)}
 .rfx-today i{background:#8DA2C6}.rfx-xn i{background:#4D9BFF}
-/* 3. factory map (drawn) */
+/* 3. factory map (drawn, job order) */
 #modules.fm-on .mwrap{display:none}
-.fm{position:relative;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:22px;padding:30px 30px 24px}
-.fm-row{display:grid;gap:30px;position:relative}
-.fm-r1{grid-template-columns:repeat(4,minmax(0,1fr))}
-.fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.3fr) minmax(0,1fr) minmax(0,1fr);margin-top:64px;align-items:stretch}
+.fm{position:relative;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:22px;padding:34px 30px 24px}
+.fm-row{display:grid;gap:34px;position:relative;align-items:stretch}
+.fm-r1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr) minmax(0,1fr);margin-top:70px}
 .fm-lab{position:absolute;top:-24px;right:2px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA6}
-.fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px}
 .fm-c.plan{border-style:dashed;background:#FBFCFE}
 .fm-c.core{background:#011E5D;border-color:#011E5D}
-.fm-c:hover{transform:translateY(-3px);box-shadow:0 18px 34px -24px rgba(1,30,93,.5);border-color:#7FAEF0}
-.fm-c.core:hover{border-color:#011E5D}
-.fm-c svg.i{width:46px;height:46px;margin-bottom:6px;fill:none;stroke:#0066E6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.fm-c.plan svg.i{stroke:#8EA0BC}
-.fm-c.core svg.i{stroke:#7FB2FF}
+.fm-c svg.i{width:44px;height:44px;margin-bottom:6px;fill:none;stroke:#0066E6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.fm-c.plan svg.i{stroke:#8EA0BC}.fm-c.core svg.i{stroke:#7FB2FF}
 .fm-c h4{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;line-height:1.2;color:#011E5D}
 .fm-c .t{font:500 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:#0060D9}
 .fm-c.plan .t{color:#7A8AA6}
 .fm-c p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:#52607A}
 .fm-c.core h4{color:#FFFFFF}.fm-c.core .t{color:#9CC3FF}.fm-c.core p{color:#C9D6EE}
-.fm-c.core .t{color:#9CC3FF}
-/* arrows between neighbours in a row */
-.fm-row>.fm-c:not(:last-of-type)::after,.fm-hall .fm-c:not(:last-of-type)::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:2px;background:#0066E6}
-.fm-row>.fm-c:not(:last-of-type)::before,.fm-hall .fm-c:not(:last-of-type)::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0}
-.fm-r1>.fm-c:first-of-type::after,.fm-r1>.fm-c:first-of-type::before{display:none}
-.fm-or{position:absolute;left:calc(25% - 22px);top:50%;transform:translateY(-50%);font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;background:#FFF;padding:4px 2px}
-.fm-hall{position:relative;border:1.5px solid #CCD6E4;border-radius:18px;padding:40px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;background:#F7F9FC}
+.fm-c .opt{display:inline-block;margin-top:6px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;letter-spacing:.04em}
+/* two small boxes stacked in one column */
+.fm-stack{display:grid;grid-template-rows:1fr 1fr;gap:14px;position:relative}
+.fm-c.half{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+.fm-c.half svg.i{width:32px;height:32px;margin:0}
+.fm-c.half h4{font-size:15.5px}.fm-c.half p{display:none}
+.fm-c.half .t{display:block;margin-top:4px}
+/* right-pointing arrow after any element with .arw */
+.arw::after{content:"";position:absolute;right:-28px;top:50%;width:20px;height:2px;background:#0066E6}
+.arw::before{content:"";position:absolute;right:-29px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0;z-index:1}
+.fm-r1 .fm-stack .arw::after,.fm-r1 .fm-stack .arw::before{right:-28px}
+/* stock <-> purchasing: a two-way arrow between the stacked boxes */
+.fm-swap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:#FFF;padding:0 6px;font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;color:#0060D9;letter-spacing:.04em;white-space:nowrap}
+.fm-hall{position:relative;border:1.5px solid #CCD6E4;border-radius:18px;padding:40px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;background:#F7F9FC}
 .fm-hall>.fm-lab{position:absolute;top:14px;left:16px;right:auto}
 .fm-hall>.fm-lab b{color:#0060D9;font-weight:500}
-.fm-r2>.fm-hall::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:2px;background:#0066E6}
-.fm-r2>.fm-hall::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0}
 .fm-turn{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .fm-turn path{fill:none;stroke:#0066E6;stroke-width:2}
-.fm-key{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;font-size:12.5px;color:#6B7A93;align-items:center}
+.fm-key{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px;font-size:12.5px;color:#6B7A93;align-items:center}
 .fm-key span{display:flex;align-items:center;gap:8px}.fm-key i{width:20px;height:12px;border-radius:4px;border:1.5px solid #9AA9C0;background:#FFF}
 .fm-key i.p{border-style:dashed}.fm-key i.n{background:#011E5D;border-color:#011E5D}
 `;
@@ -215,53 +217,63 @@ d.head.appendChild(css);
   ['rq', 'rm', 'rr', 'rh', 'rd', 'rp'].forEach(id => { g(id).addEventListener('input', roll); g(id).addEventListener('change', roll); });
 })();
 
-// ---------- 3. factory map (drawn) ----------
-// The modules drawn as a shop floor in the order a job moves through it. Everything is readable without hovering:
-// an icon, the name, the plan and one line each. Solid border = available, dashed = in development or planned,
-// navy = in every plan. Phones keep the original card carousel.
+// ---------- 3. factory map (drawn, job order) ----------
+// The modules drawn in the order a job really moves through a shop: an RFQ arrives, it is quoted, the order becomes a
+// job card, material is checked (and bought only if short), it is cut, bent and welded as needed, enclosures are
+// assembled, then it is dispatched and invoiced. Readable without hovering. Phones keep the original card carousel.
 (function factory() {
   const sec = d.getElementById('modules'), cards = sec ? [...sec.querySelectorAll('.mcard')] : [];
   if (cards.length !== 9 || !wide(980)) return;
-  const tag = n => { const c = cards.find(c => c.querySelector('h3').firstChild.textContent.trim() === n); return c ? { t: c.querySelector('h3 .mono')?.textContent.trim() || '', plan: c.style.borderStyle === 'dashed', full: c.querySelector('.mtxt p')?.textContent.trim() || '' } : null; };
+  const mod = n => { const c = cards.find(c => c.querySelector('h3').firstChild.textContent.trim() === n); return c ? { t: c.querySelector('h3 .mono')?.textContent.trim() || '', plan: c.style.borderStyle === 'dashed', full: c.querySelector('.mtxt p')?.textContent.trim() || '' } : null; };
+  if (['Leads', 'Marketplace', 'Purchasing', 'Stock', 'Assets', 'Bend', 'Weld', 'Panel', 'Production'].some(n => !mod(n))) return;
   const I = {
-    Leads: '<circle cx="18" cy="16" r="7"/><path d="M5 38c1-8 6-12 13-12s12 4 13 12"/><path d="M36 14v12M30 20h12"/>',
-    Marketplace: '<path d="M6 20h36l-4-10H10z"/><path d="M9 20v20h30V20"/><path d="M19 40V29h10v11"/><path d="M6 20c0 3 3 5 6 5s6-2 6-5c0 3 3 5 6 5s6-2 6-5c0 3 3 5 6 5s6-2 6-5"/>',
-    Quote: '<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><path d="M18 22h14M18 28h14M18 34h8"/><path d="M29 35l3 3 6-7"/>',
-    Purchasing: '<path d="M4 8h6l5 22h22l4-15H13"/><circle cx="18" cy="38" r="3"/><circle cx="34" cy="38" r="3"/>',
-    Stock: '<path d="M6 34l10-6h28l-10 6z"/><path d="M6 27l10-6h28l-10 6z"/><path d="M6 20l10-6h28l-10 6z"/><path d="M8 40h34"/>',
-    Laser: '<path d="M4 40l8-8h32l-8 8z"/><path d="M18 6h12v10H18z"/><path d="M21 16l3 5 3-5"/><path d="M24 21v13" stroke-dasharray="2 2"/><path d="M24 36l-5-2M24 36l5-2M24 36l-4 3M24 36l4 3"/>',
-    Bend: '<path d="M10 6h28v8H10z"/><path d="M20 14l4 8 4-8"/><path d="M8 40h32v-8H8z"/><path d="M18 32l6 6 6-6"/><path d="M6 26h11l7 7 7-7h11"/>',
-    Weld: '<path d="M6 42h36"/><path d="M10 42V32h28v10"/><path d="M34 6L22 22"/><path d="M30 4l6 5"/><path d="M22 22l-2 6"/><path d="M20 30l-5-3M20 30l5-3M20 30l-4 5M20 30l4 5M20 30h-6M20 30h6"/>',
-    Panel: '<rect x="10" y="5" width="28" height="38" rx="2"/><path d="M16 12h16v8H16z"/><path d="M18 12v8M22 12v8M26 12v8M30 12v8"/><path d="M16 27h16M16 32h16M16 37h10"/>',
-    Production: '<path d="M4 38h40M6 42h36"/><path d="M8 38V24h14v14M26 38V16h14v22"/><path d="M29 24l4 4 6-7"/>',
+    leads: '<circle cx="18" cy="16" r="7"/><path d="M5 38c1-8 6-12 13-12s12 4 13 12"/><path d="M36 14v12M30 20h12"/>',
+    market: '<path d="M6 20h36l-4-10H10z"/><path d="M9 20v20h30V20"/><path d="M19 40V29h10v11"/>',
+    mail: '<rect x="5" y="11" width="38" height="26" rx="3"/><path d="M6 13l18 14 18-14"/><path d="M30 33h10M35 28v10" />',
+    quote: '<path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8"/><path d="M18 22h14M18 28h14M18 34h8"/><path d="M29 35l3 3 6-7"/>',
+    job: '<rect x="9" y="6" width="30" height="36" rx="3"/><path d="M17 6v5h14V6"/><path d="M15 20h4M23 20h10M15 27h4M23 27h10M15 34h4M23 34h10"/>',
+    stock: '<path d="M6 34l10-6h28l-10 6z"/><path d="M6 27l10-6h28l-10 6z"/><path d="M6 20l10-6h28l-10 6z"/>',
+    cart: '<path d="M4 8h6l5 22h22l4-15H13"/><circle cx="18" cy="38" r="3"/><circle cx="34" cy="38" r="3"/>',
+    laser: '<path d="M4 40l8-8h32l-8 8z"/><path d="M18 6h12v10H18z"/><path d="M21 16l3 5 3-5"/><path d="M24 21v13" stroke-dasharray="2 2"/><path d="M24 36l-5-2M24 36l5-2M24 36l-4 3M24 36l4 3"/>',
+    bend: '<path d="M10 6h28v8H10z"/><path d="M20 14l4 8 4-8"/><path d="M8 40h32v-8H8z"/><path d="M18 32l6 6 6-6"/><path d="M6 26h11l7 7 7-7h11"/>',
+    weld: '<path d="M6 42h36"/><path d="M10 42V32h28v10"/><path d="M34 6L22 22"/><path d="M30 4l6 5"/><path d="M22 22l-2 6"/><path d="M20 30l-5-3M20 30l5-3M20 30l-4 5M20 30l4 5M20 30h-6M20 30h6"/>',
+    panel: '<rect x="10" y="5" width="28" height="38" rx="2"/><path d="M16 12h16v8H16z"/><path d="M18 12v8M22 12v8M26 12v8M30 12v8"/><path d="M16 27h16M16 32h16M16 37h10"/>',
+    ship: '<path d="M4 14h24v20H4z"/><path d="M28 20h8l6 7v7H28"/><circle cx="12" cy="36" r="3.5"/><circle cx="34" cy="36" r="3.5"/>',
   };
-  const ONE = { Leads: 'Sales leads and follow-ups in one place.', Marketplace: 'Buyers ask for quotes; vetted suppliers bid.', Quote: 'RFQ read, parts nested and costed, you approve.',
-    Purchasing: 'Sheets to buy become supplier orders.', Stock: 'Sheets and offcuts on hand, by material.', Laser: 'Cut time and cost from your real nests.',
-    Bend: 'Bends read from the drawing and costed.', Weld: 'Welding and assembly time on the job.', Panel: 'Enclosures with hardware and components.', Production: 'Job cards from accepted quote to invoice.' };
-  const card = (n, fixed) => {
-    const m = fixed ? { t: fixed, plan: false, full: '' } : tag(n); if (!m) return '';
-    return `<div class="fm-c${fixed ? ' core' : m.plan ? ' plan' : ''}"${m.full ? ` title="${m.full.replace(/"/g, '&quot;')}"` : ''}>
-      <svg class="i" viewBox="0 0 48 48" aria-hidden="true">${I[n]}</svg><h4>${n}</h4><span class="t">${m.t}</span><p>${ONE[n]}</p></div>`;
+  const box = (o) => {
+    const m = o.mod ? mod(o.mod) : null, tag = o.tag || m.t, cls = (o.core ? ' core' : m && m.plan ? ' plan' : '') + (o.half ? ' half' : '') + (o.arw ? ' arw' : '');
+    return `<div class="fm-c${cls}"${m && m.full ? ` title="${m.full.replace(/"/g, '&quot;')}"` : ''}><svg class="i" viewBox="0 0 48 48" aria-hidden="true">${I[o.i]}</svg>
+      <div><h4>${o.n}</h4><span class="t">${tag}</span>${o.p ? `<p>${o.p}</p>` : ''}${o.opt ? `<span class="opt">${o.opt}</span>` : ''}</div></div>`;
   };
-  if (['Leads', 'Marketplace', 'Purchasing', 'Stock', 'Assets', 'Bend', 'Weld', 'Panel', 'Production'].some(n => !tag(n))) return;
-  const assets = tag('Assets');
-  const box = d.createElement('div'); box.className = 'fm';
-  box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Xeronest modules in the order a job moves through a shop');
-  box.innerHTML = `<div class="fm-row fm-r1"><span class="fm-lab">Office · work comes in</span>${card('Leads')}${card('Marketplace')}${card('Quote', 'EVERY PLAN')}${card('Purchasing')}<span class="fm-or">or</span></div>
-    <div class="fm-row fm-r2"><span class="fm-lab">Shop floor</span>${card('Stock')}
-      <div class="fm-hall"><span class="fm-lab">Assets · <b>${assets.t}</b> · your machines and what they cost to run</span>${card('Laser', 'EVERY PLAN')}${card('Bend')}${card('Weld')}</div>
-      ${card('Panel')}${card('Production')}</div>
+  const el = d.createElement('div'); el.className = 'fm';
+  el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Xeronest modules in the order a job moves through a shop');
+  el.innerHTML = `
+    <div class="fm-row fm-r1"><span class="fm-lab">Office</span>
+      <div class="fm-stack">${box({ n: 'Leads', mod: 'Leads', i: 'leads', half: true, arw: true })}${box({ n: 'Marketplace', mod: 'Marketplace', i: 'market', half: true, arw: true })}</div>
+      ${box({ n: 'RFQ arrives', tag: 'EMAIL · CORE AND UP', i: 'mail', p: 'Drawings and the request land in your inbox and are picked up.', arw: true })}
+      ${box({ n: 'Quote', tag: 'EVERY PLAN', core: true, i: 'quote', p: 'Read, nested on your machines, costed. You approve.', arw: true })}
+      ${box({ n: 'Order & job card', mod: 'Production', i: 'job', p: 'The customer accepts; the job card is made.' })}
+    </div>
+    <div class="fm-row fm-r2"><span class="fm-lab">Shop floor</span>
+      <div class="fm-stack arw">${box({ n: 'Stock', mod: 'Stock', i: 'stock', half: true })}${box({ n: 'Purchasing', mod: 'Purchasing', i: 'cart', half: true })}<span class="fm-swap">short? order ⇅</span></div>
+      <div class="fm-hall arw"><span class="fm-lab">Assets · <b>${mod('Assets').t}</b> · machine costs also feed every quote</span>
+        ${box({ n: 'Laser', tag: 'EVERY PLAN', core: true, i: 'laser', p: 'Cut time and cost from your real nests.', arw: true })}
+        ${box({ n: 'Bend', mod: 'Bend', i: 'bend', p: 'Bends read from the drawing and costed.', opt: 'when the part has bends', arw: true })}
+        ${box({ n: 'Weld', mod: 'Weld', i: 'weld', p: 'Welding and assembly time on the job.', opt: 'when the job needs it' })}</div>
+      ${box({ n: 'Panel', mod: 'Panel', i: 'panel', p: 'Enclosures with hardware and electrical parts.', opt: 'enclosure jobs only', arw: true })}
+      ${box({ n: 'Dispatch & invoice', mod: 'Production', i: 'ship', p: 'Delivered, invoiced, job closed.' })}
+    </div>
     <svg class="fm-turn" aria-hidden="true"><path/></svg>
     <div class="fm-key"><span><i class="n"></i>In every plan</span><span><i></i>Available now</span><span><i class="p"></i>In development or planned</span></div>`;
-  sec.querySelector('.mwrap').before(box); sec.classList.add('fm-on');
-  // the turn from Purchasing (end of the office row) down and back to Stock (start of the floor row)
-  const turn = box.querySelector('.fm-turn'), path = turn.querySelector('path');
-  const r1 = box.querySelector('.fm-r1'), purch = r1.children[4], stock = box.querySelector('.fm-r2 > .fm-c');
+  sec.querySelector('.mwrap').before(el); sec.classList.add('fm-on');
+  // the turn from the end of the office row down and back to the start of the shop floor
+  const turn = el.querySelector('.fm-turn'), path = turn.querySelector('path');
+  const from = el.querySelector('.fm-r1 > .fm-c:last-of-type'), to = el.querySelector('.fm-r2 > .fm-stack');
   const draw = () => {
-    const B = box.getBoundingClientRect(), a = purch.getBoundingClientRect(), b = stock.getBoundingClientRect();
+    const B = el.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     const x1 = a.left + a.width / 2 - B.left, y1 = a.bottom - B.top, x2 = b.left + b.width / 2 - B.left, y2 = b.top - B.top, ym = y1 + (y2 - y1) * 0.42;
     turn.setAttribute('width', B.width); turn.setAttribute('height', B.height);
     path.setAttribute('d', `M${x1} ${y1}V${ym - 10}q0 10 -10 10H${x2 + 10}q-10 0 -10 10V${y2 - 9}M${x2 - 5} ${y2 - 9}l5 7 5 -7`);
   };
-  draw(); addEventListener('resize', draw); new ResizeObserver(draw).observe(box);
+  draw(); addEventListener('resize', draw); new ResizeObserver(draw).observe(el);
 })();
