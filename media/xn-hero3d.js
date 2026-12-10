@@ -24,7 +24,8 @@ async function start() {
   const host = document.createElement('div'); host.className = 'x3d-host'; host.setAttribute('aria-hidden', 'true');
   stage.prepend(host);
   const css = document.createElement('style');
-  css.textContent = `.x3d-hud{position:absolute;left:4px;top:372px;display:flex;flex-direction:column;gap:9px;font:500 12px/1.2 Inter,system-ui,sans-serif;color:#33415c;z-index:2}
+  css.textContent = `.x3d-host canvas{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 92%,transparent)}
+.x3d-hud{position:absolute;left:4px;top:372px;display:flex;flex-direction:column;gap:9px;font:500 12px/1.2 Inter,system-ui,sans-serif;color:#33415c;z-index:2}
 .x3d-hud .row{display:flex;align-items:center;gap:8px;opacity:.38;transition:opacity .35s}
 .x3d-hud .row.on{opacity:1}.x3d-hud .row.done{opacity:.7}
 .x3d-hud .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid #c5d0e0;background:#fff;font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#5a6b85;transition:all .35s}
@@ -202,7 +203,7 @@ async function start() {
     cam.lookAt(0.25, -0.95, 0.2);
 
     // pallet: the new sheet slides in, the cut sheet slides out
-    bed.position.x = t < IN ? -7.5 * (1 - easeIO(t / IN)) : t > T_OUT ? 7.5 * easeIO((t - T_OUT) / (LOOP - T_OUT - 0.05)) : 0;
+    bed.position.x = t < IN ? -6.5 * (1 - easeIO(t / IN)) : t > T_OUT ? 6.5 * easeIO((t - T_OUT) / (LOOP - T_OUT - 0.05)) : 0;
 
     // 1. nest: drawings fly in and snap into place, the planned outline appears as each one lands
     parts.forEach((p, i) => {
