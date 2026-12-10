@@ -33,7 +33,7 @@ css.textContent = `
 .wfs-rail b::after{content:"";display:block;height:100%;width:100%;background:#0066E6;transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
 .wfs-rail div.on{color:#011E5D}.wfs-rail div.on b::after,.wfs-rail div.done b::after{transform:none}
 /* 2. savings calculator */
-.rfx-range{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:2px 0 0;cursor:pointer}
+.rfield input.rfx-range{-webkit-appearance:none;appearance:none;width:100%;height:24px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;margin:2px 0 0;cursor:pointer}
 .rfx-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#0066E6 var(--p,50%),#DCE3EE var(--p,50%))}
 .rfx-range::-moz-range-track{height:4px;border-radius:2px;background:#DCE3EE}
 .rfx-range::-moz-range-progress{height:4px;border-radius:2px;background:#0066E6}
@@ -49,26 +49,26 @@ css.textContent = `
 .rfx-today i{background:#8DA2C6}.rfx-xn i{background:#4D9BFF}
 /* 3. factory map */
 #modules.fm-on .mwrap{display:none}
-.fm{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.fm{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
 .fm-plan{background:#FFFFFF;border:1px solid #DCE3EE;border-radius:20px;padding:18px;position:relative}
 .fm-plan svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
 .fm-z{cursor:pointer;outline:none}
 .fm-z rect.b{fill:#FFFFFF;stroke:#CCD6E4;stroke-width:1.2;transition:fill .3s,stroke .3s}
 .fm-z.plan rect.b{stroke-dasharray:6 5}
-.fm-z text{fill:#33415C;font-size:14px;font-weight:600;pointer-events:none}
-.fm-z text.t{font:500 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;fill:#7A8AA6}
+.fm-z text{fill:#33415C;font-size:19px;font-weight:600;pointer-events:none}
+.fm-z text.t{font:500 12.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;fill:#7A8AA6}
 .fm-z .g{stroke:#B8C4D6;fill:none;stroke-width:1.2;transition:stroke .3s}
 .fm-z.on rect.b,.fm-z:hover rect.b,.fm-z:focus-visible rect.b{fill:#EEF4FF;stroke:#0066E6;stroke-width:2}
 .fm-z.on text,.fm-z:hover text{fill:#011E5D}.fm-z.on text.t{fill:#0060D9}
 .fm-z.on .g,.fm-z:hover .g{stroke:#4D8FEA}
 .fm-z:focus-visible rect.b{stroke-width:3}
-.fm-fixed rect{fill:#011E5D}.fm-fixed text{fill:#FFFFFF;font-size:14px;font-weight:600}.fm-fixed text.t{fill:#9CC3FF;font:500 10px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em}
+.fm-fixed rect{fill:#011E5D}.fm-fixed text{fill:#FFFFFF;font-size:19px;font-weight:600}.fm-fixed text.t{fill:#9CC3FF;font:500 12.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em}
 .fm-flow{fill:none;stroke:#0066E6;stroke-width:1.6;stroke-dasharray:4 7;opacity:.55}
 .fm-flow.run{animation:fmflow 1.6s linear infinite}@keyframes fmflow{to{stroke-dashoffset:-22}}
 .fm-key{display:flex;gap:18px;margin:12px 4px 0;font-size:12px;color:#6B7A93}
 .fm-key span{display:flex;align-items:center;gap:6px}.fm-key i{width:18px;height:10px;border-radius:3px;border:1.4px solid #9AA9C0;background:#FFF}.fm-key i.p{border-style:dashed}
 .fm-card{padding:0!important;overflow:hidden;display:flex;flex-direction:column;border-radius:20px}
-.fm-card .mpic{aspect-ratio:4/3;overflow:hidden}
+.fm-card .mpic{aspect-ratio:16/10;overflow:hidden}
 .fm-card .mpic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
 .fm-card .mtxt{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px}
 .fm-card h3{margin:0}
@@ -202,13 +202,13 @@ d.head.appendChild(css);
     const i = by(n), it = info[i];
     return `<g class="fm-z${it.planned ? ' plan' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${n}: ${it.tag.toLowerCase()}">
       <rect class="b" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${glyph(k, x, y, w, h)}
-      <text x="${x + 16}" y="${y + 28}">${n}</text><text class="t" x="${x + 16}" y="${y + 46}">${it.tag}</text></g>`;
+      <text x="${x + 14}" y="${y + 30}">${n}</text><text class="t" x="${x + 14}" y="${y + 50}">${it.tag}</text></g>`;
   };
   const laser = `<g class="fm-fixed" aria-hidden="true"><rect x="212" y="204" width="146" height="176" rx="10"/>
-    <text x="228" y="232">Laser</text><text class="t" x="228" y="250">EVERY PLAN</text>
+    <text x="226" y="234">Laser</text><text class="t" x="226" y="254">EVERY PLAN</text>
     <path d="M232 340h106M240 340v-56M330 340v-56M236 284h98M285 284v26" stroke="#4D8FEA" stroke-width="1.4" fill="none"/></g>`;
   const quote = `<g class="fm-fixed" aria-hidden="true"><rect x="444" y="20" width="224" height="104" rx="12"/>
-    <text x="460" y="48">Quote</text><text class="t" x="460" y="66">EVERY PLAN · START HERE</text></g>`;
+    <text x="458" y="50">Quote</text><text class="t" x="458" y="70">EVERY PLAN · START HERE</text></g>`;
   const flow = `<path class="fm-flow" d="M556 124V136H782V148M782 268V284M680 347H664M556 136H100V148M180 290H212"/>`;
   const box = d.createElement('div'); box.className = 'fm';
   box.innerHTML = `<div class="fm-plan"><svg viewBox="0 0 900 430" role="group" aria-label="Xeronest modules on a factory floor plan">
