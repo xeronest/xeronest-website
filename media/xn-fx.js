@@ -105,8 +105,9 @@ d.head.appendChild(css);
   const fit = () => { const im = imgs[Math.max(0, cur)]; view.style.height = (view.clientWidth * +im.getAttribute('height') / +im.getAttribute('width')) + 'px'; };
   let tick = false;
   const pick = () => {
-    tick = false; const mid = innerHeight * 0.5; let best = 0, bd = 1e9;
-    txts.forEach((t, k) => { const r = t.getBoundingClientRect(), c = r.top + Math.min(r.height, 260) / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = k; } });
+    // a step is active once its heading has scrolled above 58% of the window
+    tick = false; const line = innerHeight * 0.58; let best = 0;
+    txts.forEach((t, k) => { if ((t.querySelector('h3') || t).getBoundingClientRect().top < line) best = k; });
     set(best);
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(pick); } }, { passive: true });
@@ -194,7 +195,7 @@ d.head.appendChild(css);
     if (k === 'office') return `<path class="g" d="M${x + 18} ${y + 78}h${w - 36}M${x + 18} ${y + 90}h${(w - 36) * 0.6}"/>`;
     if (k === 'brake') return `<path class="g" d="M${cx - 44} ${cy - 20}h88M${cx - 34} ${cy - 20}l34 24 34-24M${cx - 50} ${cy + 26}h100"/>`;
     if (k === 'weld') return `<path class="g" d="M${cx - 30} ${cy + 20}h60M${cx} ${cy + 20}v-30l22-22M${cx + 18} ${cy - 36}l8 8"/>`;
-    if (k === 'panel') return `<rect class="g" x="${cx - 26}" y="${y + 48}" width="52" height="56" rx="3"/><path class="g" d="M${cx - 14} ${y + 62}h28M${cx - 14} ${y + 74}h28M${cx - 14} ${y + 86}h18"/>`;
+    if (k === 'panel') return `<rect class="g" x="${x + w - 62}" y="${y + 60}" width="44" height="46" rx="3"/><path class="g" d="M${x + w - 52} ${y + 72}h24M${x + w - 52} ${y + 82}h24M${x + w - 52} ${y + 92}h14"/>`;
     if (k === 'dispatch') return `<path class="g" d="M${cx - 50} ${y + 98}h100M${cx - 40} ${y + 98}v-26h36v26M${cx + 6} ${y + 98}v-34h34v34"/>`;
     return '';
   };
