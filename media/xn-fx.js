@@ -11,23 +11,27 @@ const wide = w => matchMedia(`(min-width: ${w}px)`).matches;
 const css = d.createElement('style');
 css.textContent = `
 /* 1. step tour */
-.wft{display:flex;flex-direction:column;gap:22px}
+.wft{display:flex;flex-direction:column;gap:28px}
 .wft-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .wft-tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;border:1px solid #DCE3EE;border-radius:16px;background:#FFFFFF;position:relative;overflow:hidden;transition:border-color .25s,box-shadow .25s,background .25s}
 .wft-tab::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:#0066E6;transform:scaleX(0);transform-origin:left}
 .wft-tab.on::before{transform:scaleX(var(--p,1))}
-.wft-tab .k{font:12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#7A8AA6}
+.wft-tab{flex-direction:row!important;align-items:center;gap:14px!important;padding:16px 20px!important}
+.wft-tab .k{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid #CCD6E4;font:600 13px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6;background:#FFFFFF}
+.wft-tab.on .k{background:#0066E6;border-color:#0066E6;color:#FFFFFF}
 .wft-tab b{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;line-height:1.25;color:#52607A}
 .wft-tab.on{border-color:#A9C4F5;background:#F7FAFF;box-shadow:0 18px 40px -28px rgba(1,30,93,.45)}
-.wft-tab.on b{color:#011E5D}.wft-tab.on .k{color:#0060D9}
+.wft-tab.on b{color:#011E5D}
 .wft-tab:hover b{color:#011E5D}
 .wft-tab:focus-visible{outline:3px solid #9CC3FF;outline-offset:2px}
-.wft-cap{margin:0;max-width:880px;font-size:16px;line-height:1.65;color:#52607A;min-height:3.3em}
+.wft-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start;margin:4px 0 20px}
+.wft-head h3{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.2;color:#011E5D}
+.wft-cap{margin:0;font-size:16px;line-height:1.65;color:#52607A}
 .wft-frame{border-radius:16px;border:1px solid #1E3350;background:#0D1B2A;box-shadow:0 40px 80px -44px rgba(1,30,93,.65);overflow:hidden}
 .wft-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:#0A1626;border-bottom:1px solid #1E3350}
 .wft-bar i{width:9px;height:9px;border-radius:50%;background:#26364F}
 .wft-bar span{margin-left:10px;font:12px/1 'JetBrains Mono',ui-monospace,monospace;color:#7F93B3}
-.wft-view{position:relative;background:#0D1B2A}
+.wft-view{position:relative;background:#0D1B2A;transition:height .45s cubic-bezier(.2,.75,.2,1)}
 .wft-view img{position:absolute;left:0;top:0;width:100%;height:auto;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:0;transform:scale(.99);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.75,.2,1)}
 .wft-view img.on{opacity:1;transform:none}
 .wft-view img:not(.on){pointer-events:none}
@@ -58,23 +62,41 @@ d.head.appendChild(css);
   if (rows.length !== 3 || !wide(900)) return;
   const data = rows.map(r => ({ k: r.querySelector('.wf-k')?.textContent || '', h: r.querySelector('h3')?.textContent || '', p: r.querySelector('.wf-txt p:not(.wf-k)')?.textContent || '', img: r.querySelector('.wf-shot img') }));
   if (data.some(x => !x.img || !x.h)) return;
+  const LABELS = ['Read the email', 'Nest the parts', 'Price and approve'];
   const box = d.createElement('div'); box.className = 'wft';
   box.innerHTML = `<div class="wft-tabs" role="tablist" aria-label="How a quote is made">${data.map((x, i) =>
-      `<button type="button" class="wft-tab" role="tab" id="wft-t${i}" aria-controls="wft-panel" aria-selected="false" tabindex="-1"><span class="k">${x.k}</span><b>${x.h}</b></button>`).join('')}</div>
-    <div id="wft-panel" role="tabpanel"><p class="wft-cap"></p>
+      `<button type="button" class="wft-tab" role="tab" id="wft-t${i}" aria-controls="wft-panel" aria-selected="false" tabindex="-1"><span class="k">${i + 1}</span><b>${LABELS[i]}</b></button>`).join('')}</div>
+    <div id="wft-panel" role="tabpanel"><div class="wft-head"><h3></h3><p class="wft-cap"></p></div>
     <div class="wft-frame"><div class="wft-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.xeronest.com · demo workspace</span></div><div class="wft-view"></div></div></div>`;
   rows[0].before(box);
-  const tabs = [...box.querySelectorAll('.wft-tab')], cap = box.querySelector('.wft-cap'), view = box.querySelector('.wft-view'), panel = box.querySelector('[role=tabpanel]');
+  const tabs = [...box.querySelectorAll('.wft-tab')], cap = box.querySelector('.wft-cap'), head = box.querySelector('.wft-head h3'), view = box.querySelector('.wft-view'), panel = box.querySelector('[role=tabpanel]');
   data.forEach(x => { x.img.loading = 'eager'; view.appendChild(x.img); });
   rows.forEach(r => r.remove());
-  // the frame keeps the tallest screen's shape, so switching steps never moves the page below
-  view.style.aspectRatio = '1 / ' + Math.max(...data.map(x => +x.img.getAttribute('height') / +x.img.getAttribute('width')));
+  // Each screen shows at its own height (no empty band). The panel reserves the height of its tallest step (text +
+  // screen), measured once per width, so switching steps never moves the rest of the page.
+  const ratio = x => +x.img.getAttribute('height') / +x.img.getAttribute('width');
+  const headBox = box.querySelector('.wft-head'), frame = box.querySelector('.wft-frame');
+  let lastW = 0;
+  const fit = () => {
+    const w = view.clientWidth; if (!w) return;
+    if (w !== lastW) {
+      lastW = w; let max = 0;
+      data.forEach((x, i) => {
+        head.textContent = x.h; cap.textContent = x.p;
+        max = Math.max(max, headBox.offsetHeight + 20 + (frame.offsetHeight - view.offsetHeight) + w * ratio(x));
+      });
+      const c = data[Math.max(0, cur)]; head.textContent = c.h; cap.textContent = c.p;
+      panel.style.minHeight = Math.ceil(max) + 'px';
+    }
+    view.style.height = (w * ratio(data[Math.max(0, cur)])) + 'px';
+  };
+  addEventListener('resize', fit);
   let cur = -1;
   const set = n => {
     cur = n;
     tabs.forEach((t, k) => { t.classList.toggle('on', k === n); t.setAttribute('aria-selected', k === n); t.tabIndex = k === n ? 0 : -1; t.style.setProperty('--p', 1); });
     data.forEach((x, k) => { x.img.classList.toggle('on', k === n); x.img.setAttribute('aria-hidden', k !== n); });
-    cap.textContent = data[n].p; panel.setAttribute('aria-labelledby', tabs[n].id);
+    head.textContent = data[n].h; cap.textContent = data[n].p; fit(); panel.setAttribute('aria-labelledby', tabs[n].id);
   };
   // auto-advance: 7 s a step, only while in view and until the visitor picks a step
   const DUR = 7000; let held = reduce, inView = false, t0 = 0, raf = 0;
