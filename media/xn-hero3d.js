@@ -49,14 +49,17 @@ async function start() {
   sheet.position.y = -0.015; sheet.receiveShadow = true; scene.add(sheet);
 
   // ---- parts, planned outlines, kerf lines
-  const partMat = new THREE.MeshStandardMaterial({ color: 0xd5dde8, metalness: 1, roughness: 0.28 });
+  const partMat = sheetMat;                              // a part is the sheet itself until it is cut out
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x0a1222, transparent: true, opacity: 0 });
   const doneMat = new THREE.MeshStandardMaterial({ color: 0x1f6bff, metalness: 0.55, roughness: 0.35, emissive: 0x0a2a7a, emissiveIntensity: 0.35 });
   const parts = P.map((d, i) => {
     const w = pts(d).map(toW);
     const shape = new THREE.Shape(w.map(([x, y]) => new THREE.Vector2(x, y)));
     const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false });
-    geo.rotateX(-Math.PI / 2);                            // lie flat on the sheet
-    const m = new THREE.Mesh(geo, partMat); m.castShadow = true; m.visible = false; scene.add(m);
+    geo.rotateX(-Math.PI / 2); geo.translate(0, -0.0288, 0);   // flush with the sheet top: part of the sheet until it is cut
+    const m = new THREE.Mesh(geo, partMat); m.castShadow = true; scene.add(m);
+    const hg = new THREE.ShapeGeometry(shape); hg.rotateX(-Math.PI / 2);
+    const hole = new THREE.Mesh(hg, holeMat.clone()); hole.position.y = 0.0005; scene.add(hole);
     const line = (color, dashed) => {
       const g = new THREE.BufferGeometry().setFromPoints(w.concat([w[0]]).map(([x, z]) => new THREE.Vector3(x, 0.004, -z)));
       const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize: 0.05, gapSize: 0.035, transparent: true, opacity: 0 })
@@ -67,7 +70,7 @@ async function start() {
     kerf.geometry.setDrawRange(0, 0);
     const path = w.concat([w[0]]).map(([x, z]) => new THREE.Vector3(x, 0, -z));
     const len = path.reduce((a, p, k) => (k ? a + p.distanceTo(path[k - 1]) : 0), 0);
-    return { m, plan, kerf, path, len, n: path.length, phase: i * 0.7 };
+    return { m, hole, plan, kerf, path, len, n: path.length, phase: i * 0.7 };
   });
 
   // ---- laser head with a hot spot
@@ -82,6 +85,27 @@ async function start() {
   glow.scale.set(0.16, 0.16, 1); glow.position.y = 0.01; head.add(glow);
   const hot = new THREE.PointLight(0xff8a3a, 0, 1.2, 2); hot.position.y = 0.05; head.add(hot);
   head.visible = false; scene.add(head);
+  const NS = 60, sp = new Float32Array(NS * 3), sv = [], sl = new Float32Array(NS);
+  for (let i = 0; i < NS; i++) sv.push(new THREE.Vector3());
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffb060, size: 0.022, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(sparks);
+  let lastNow = 0;
+  const stepSparks = (now, on) => {
+    const dt = Math.min(0.05, (now - lastNow) / 1000 || 0.016); lastNow = now;
+    for (let i = 0; i < NS; i++) {
+      sl[i] -= dt;
+      if (sl[i] <= 0) {
+        if (!on) { sp[i * 3 + 1] = -9; continue; }
+        sl[i] = 0.15 + Math.random() * 0.35; const a2 = Math.random() * Math.PI * 2, v = 0.6 + Math.random() * 1.4;
+        sp[i * 3] = head.position.x; sp[i * 3 + 1] = 0.01; sp[i * 3 + 2] = head.position.z;
+        sv[i].set(Math.cos(a2) * v, 0.4 + Math.random() * 0.9, Math.sin(a2) * v);
+      }
+      sv[i].y -= 6 * dt;
+      sp[i * 3] += sv[i].x * dt; sp[i * 3 + 1] = Math.max(0.002, sp[i * 3 + 1] + sv[i].y * dt); sp[i * 3 + 2] += sv[i].z * dt;
+    }
+    sg.attributes.position.needsUpdate = true;
+  };
 
   // ---- the card: numbers count up when the cutting is done
   const money = [...document.querySelectorAll('.qcard .mono')].filter(e => /\$[\d,]+\.\d\d/.test(e.textContent));
@@ -118,6 +142,7 @@ async function start() {
     const ci = Math.floor((t - T_CUT) / CUT), ct = ((t - T_CUT) % CUT) / CUT;
     head.visible = t >= T_CUT && ci < 6;
     hot.intensity = head.visible ? 2.2 + Math.random() * 0.8 : 0;
+    stepSparks(now, head.visible);
     parts.forEach((p, i) => {
       const done = t >= T_CUT + (i + 1) * CUT, cutting = i === ci && t >= T_CUT;
       const frac = done ? 1 : cutting ? ct : 0;
@@ -129,10 +154,10 @@ async function start() {
       p.kerf.geometry.setDrawRange(0, frac ? (done ? p.n : k + 1) : 0);
       p.kerf.material.color.setHex(done ? 0x2a2f38 : 0xff8a2a);
       // 3. cut parts lift out together as the Xeronest mark, then float
-      p.m.visible = done;
       const lift = ease((t - T_LIFT - i * 0.06) / 1.0);
-      p.m.position.y = lift * (0.55 + Math.sin(now / 900 + p.phase) * 0.03 * lift);
-      p.m.material = lift > 0.5 ? doneMat : partMat;
+      p.m.position.y = lift * (0.58 + Math.sin(now / 900 + p.phase) * 0.03 * lift);
+      p.m.material = lift > 0.6 ? doneMat : partMat;
+      p.hole.material.opacity = Math.min(1, lift * 4) * 0.92;   // the hole the part leaves in the sheet
     });
     // 4. the quote card counts up as the parts lift
     if (!counted && t >= T_LIFT) { setMoney(ease((t - T_LIFT) / 1.2)); if (t >= T_LIFT + 1.2) { setMoney(1); counted = true; } }   // once, on the first run; the real figures show before and after
