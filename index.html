@@ -448,7 +448,15 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 #rp{width:100%;font-size:16px;padding:10px 12px;border:1px solid #D3DBE8;border-radius:10px;background:#FFFFFF;color:#011E5D;min-height:46px}
 .cs ul{margin:0;padding-left:18px;font-size:15px;line-height:1.7;color:#1B2B4B}
 </style>
-</head>
+<style>
+.x3d .stage{position:relative;min-height:600px}
+.x3d .x3d-host{position:absolute;left:-30px;right:-120px;top:-60px;height:470px;z-index:0;pointer-events:none}
+.x3d .x3d-host canvas{width:100%!important;height:100%!important;display:block}
+.x3d .stage .float{position:relative;z-index:1;margin:330px 0 0 auto;max-width:440px;animation:none}
+.x3d .stage .tilt{transform:none!important}
+.x3d .qcard svg,.x3d .ply,.x3d .chipA{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"/media/vendor/three-0.170.0/three.module.min.js","three/addons/":"/media/vendor/three-0.170.0/addons/"}}</script></head>
 <body>
 <div style="background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;overflow-x:clip">
 
@@ -836,5 +844,6 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
 })();
 })();
 </script>
-</body>
+<script type="module" src="media/xn-hero3d.js?v=t5"></script>
+<script type="module" src="media/xn-fx.js?v=f10"></script></body>
 </html>
