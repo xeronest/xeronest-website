@@ -56,7 +56,7 @@ css.textContent = `
 .fm{position:relative;background:#FFFFFF;border:1px solid #DCE3EE;border-radius:22px;padding:34px 30px 24px}
 .fm-row{display:grid;gap:34px;position:relative;align-items:stretch}
 .fm-r1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-.fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr) minmax(0,1fr);margin-top:70px}
+.fm-r2{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1.1fr);margin-top:70px}
 .fm-lab{position:absolute;top:-24px;right:2px;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA6}
 .fm-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 18px;border:1.5px solid #CCD6E4;border-radius:14px;background:#FFFFFF;min-height:150px}
 .fm-c.plan{border-style:dashed;background:#FBFCFE}
@@ -75,6 +75,9 @@ css.textContent = `
 .fm-c.half svg.i{width:32px;height:32px;margin:0}
 .fm-c.half h4{font-size:15.5px}.fm-c.half p{display:none}
 .fm-c.half .t{display:block;margin-top:4px}
+.fm-q .fm-c.half{align-items:flex-start}
+.fm-q .fm-c.half p{display:block;margin-top:6px;font-size:12.5px}
+.fm-q .fm-c.core p{color:#C9D6EE}
 /* right-pointing arrow after any element with .arw */
 .arw::after{content:"";position:absolute;right:-28px;top:50%;width:20px;height:2px;background:#0066E6}
 .arw::before{content:"";position:absolute;right:-29px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #0066E6;border-right:0;z-index:1}
@@ -220,7 +223,7 @@ d.head.appendChild(css);
 // ---------- 3. factory map (drawn, job order) ----------
 // The modules drawn in the order a job really moves through a shop: an RFQ arrives, it is quoted, the order becomes a
 // job card, material is checked (and bought only if short), it is cut, bent and welded as needed, enclosures are
-// assembled, then it is dispatched and invoiced. Readable without hovering. Phones keep the original card carousel.
+// then it is dispatched and invoiced. Panel quotes enclosures and boards, so it sits beside Quote. Readable without hovering. Phones keep the original card carousel.
 (function factory() {
   const sec = d.getElementById('modules'), cards = sec ? [...sec.querySelectorAll('.mcard')] : [];
   if (cards.length !== 9 || !wide(980)) return;
@@ -251,7 +254,7 @@ d.head.appendChild(css);
     <div class="fm-row fm-r1"><span class="fm-lab">Office</span>
       <div class="fm-stack">${box({ n: 'Leads', mod: 'Leads', i: 'leads', half: true, arw: true })}${box({ n: 'Marketplace', mod: 'Marketplace', i: 'market', half: true, arw: true })}</div>
       ${box({ n: 'RFQ arrives', tag: 'EMAIL · CORE AND UP', i: 'mail', p: 'Drawings and the request land in your inbox and are picked up.', arw: true })}
-      ${box({ n: 'Quote', tag: 'EVERY PLAN', core: true, i: 'quote', p: 'Read, nested on your machines, costed. You approve.', arw: true })}
+      <div class="fm-stack fm-q">${box({ n: 'Quote', tag: 'EVERY PLAN', core: true, i: 'quote', p: 'Sheet-metal parts: read, nested, costed. You approve.', half: true, arw: true })}${box({ n: 'Panel', mod: 'Panel', i: 'panel', p: 'Enclosures and boards with hardware and electrical parts.', half: true, arw: true })}</div>
       ${box({ n: 'Order & job card', mod: 'Production', i: 'job', p: 'The customer accepts; the job card is made.' })}
     </div>
     <div class="fm-row fm-r2"><span class="fm-lab">Shop floor</span>
@@ -260,7 +263,6 @@ d.head.appendChild(css);
         ${box({ n: 'Laser', tag: 'EVERY PLAN', core: true, i: 'laser', p: 'Cut time and cost from your real nests.', arw: true })}
         ${box({ n: 'Bend', mod: 'Bend', i: 'bend', p: 'Bends read from the drawing and costed.', opt: 'when the part has bends', arw: true })}
         ${box({ n: 'Weld', mod: 'Weld', i: 'weld', p: 'Welding and assembly time on the job.', opt: 'when the job needs it' })}</div>
-      ${box({ n: 'Panel', mod: 'Panel', i: 'panel', p: 'Enclosures with hardware and electrical parts.', opt: 'enclosure jobs only', arw: true })}
       ${box({ n: 'Dispatch & invoice', mod: 'Production', i: 'ship', p: 'Delivered, invoiced, job closed.' })}
     </div>
     <svg class="fm-turn" aria-hidden="true"><path/></svg>
