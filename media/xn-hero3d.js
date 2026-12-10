@@ -256,6 +256,7 @@ async function start() {
 
     if (!counted && t >= T_LIFT) { setMoney(ease((t - T_LIFT) / 1.2)); if (t >= T_LIFT + 1.2) { setMoney(1); counted = true; } }
     renderer.render(scene, cam);
+    if (!host.classList.contains('ready')) host.classList.add('ready');   // fade the machine in once the first frame is drawn
   }
   requestAnimationFrame(frame);
 }

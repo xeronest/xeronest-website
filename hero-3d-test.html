@@ -449,9 +449,12 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 #rp{width:100%;font-size:16px;padding:10px 12px;border:1px solid #D3DBE8;border-radius:10px;background:#FFFFFF;color:#011E5D;min-height:46px}
 .cs ul{margin:0;padding-left:18px;font-size:15px;line-height:1.7;color:#1B2B4B}
 </style>
+<script>/* choose the hero layout before the first paint, so the old card never flashes first (3D only on desktop, WebGL, no reduced motion) */
+(function(){try{if(matchMedia('(min-width: 980px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))document.documentElement.classList.add('x3d')}}catch(e){}})();</script>
 <style>
 .x3d .stage{position:relative;min-height:600px}
-.x3d .x3d-host{position:absolute;left:-30px;right:-120px;top:-60px;height:470px;z-index:0;pointer-events:none}
+.x3d .x3d-host{position:absolute;left:-30px;right:-120px;top:-60px;height:470px;z-index:0;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.x3d .x3d-host.ready{opacity:1}
 .x3d .x3d-host canvas{width:100%!important;height:100%!important;display:block}
 .x3d .stage .float{position:relative;z-index:1;margin:330px 0 0 auto;max-width:440px;animation:none}
 .x3d .stage .tilt{transform:none!important}
@@ -846,7 +849,7 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
 })();
 })();
 </script>
-<script type="module" src="media/xn-hero3d.js?v=t5"></script>
+<script type="module" src="media/xn-hero3d.js?v=t6"></script>
 <script type="module" src="media/xn-fx.js?v=f10"></script>
 </body>
 </html>
