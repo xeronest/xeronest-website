@@ -2,7 +2,6 @@
 //  1. Step tour: "One RFQ email" shows its three real app screens one at a time under three step tabs.
 //  2. Live savings calculator: sliders, numbers that roll to the new value, a today-vs-Xeronest time bar.
 //     The maths is NOT here: the page's own calculator still does every sum; this file only animates what it writes.
-//  3. Factory map: the modules shown on one floor plan; hover or tab to a zone to see that module.
 // Phones, small screens and "reduce motion" keep the page exactly as it was (the calculator sliders and the map
 // still work there only where noted).
 const d = document;
@@ -47,32 +46,6 @@ css.textContent = `
 .rfx-track{height:8px;border-radius:4px;background:rgba(191,211,255,.14);overflow:hidden}
 .rfx-track i{display:block;height:100%;border-radius:4px;transform-origin:left;transition:transform .5s cubic-bezier(.2,.75,.2,1)}
 .rfx-today i{background:#8DA2C6}.rfx-xn i{background:#4D9BFF}
-/* 3. factory map */
-#modules.fm-on .mwrap{display:none}
-.fm{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
-.fm-plan{background:#FFFFFF;border:1px solid #DCE3EE;border-radius:20px;padding:18px;position:relative}
-.fm-plan svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
-.fm-z{cursor:pointer;outline:none}
-.fm-z rect.b{fill:#FFFFFF;stroke:#CCD6E4;stroke-width:1.2;transition:fill .3s,stroke .3s}
-.fm-z.plan rect.b{stroke-dasharray:6 5}
-.fm-z text{fill:#33415C;font-size:19px;font-weight:600;pointer-events:none}
-.fm-z text.t{font:500 12.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;fill:#7A8AA6}
-.fm-z .g{stroke:#B8C4D6;fill:none;stroke-width:1.2;transition:stroke .3s}
-.fm-z.on rect.b,.fm-z:hover rect.b,.fm-z:focus-visible rect.b{fill:#EEF4FF;stroke:#0066E6;stroke-width:2}
-.fm-z.on text,.fm-z:hover text{fill:#011E5D}.fm-z.on text.t{fill:#0060D9}
-.fm-z.on .g,.fm-z:hover .g{stroke:#4D8FEA}
-.fm-z:focus-visible rect.b{stroke-width:3}
-.fm-fixed rect{fill:#011E5D}.fm-fixed text{fill:#FFFFFF;font-size:19px;font-weight:600}.fm-fixed text.t{fill:#9CC3FF;font:500 12.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em}
-.fm-flow{fill:none;stroke:#0066E6;stroke-width:1.6;stroke-dasharray:4 7;opacity:.55}
-.fm-flow.run{animation:fmflow 1.6s linear infinite}@keyframes fmflow{to{stroke-dashoffset:-22}}
-.fm-key{display:flex;gap:18px;margin:12px 4px 0;font-size:12px;color:#6B7A93}
-.fm-key span{display:flex;align-items:center;gap:6px}.fm-key i{width:18px;height:10px;border-radius:3px;border:1.4px solid #9AA9C0;background:#FFF}.fm-key i.p{border-style:dashed}
-.fm-card{padding:0!important;overflow:hidden;display:flex;flex-direction:column;border-radius:20px}
-.fm-card .mpic{aspect-ratio:16/10;overflow:hidden}
-.fm-card .mpic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
-.fm-card .mtxt{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px}
-.fm-card h3{margin:0}
-.fm-card .fm-n{font:12px/1 'JetBrains Mono',ui-monospace,monospace;color:#7A8AA6}
 `;
 d.head.appendChild(css);
 
@@ -181,83 +154,4 @@ d.head.appendChild(css);
     o.el.textContent = fmt(target, from); o.raf = requestAnimationFrame(step);
   });
   ['rq', 'rm', 'rr', 'rh', 'rd', 'rp'].forEach(id => { g(id).addEventListener('input', roll); g(id).addEventListener('change', roll); });
-})();
-
-// ---------- 3. factory map ----------
-(function factory() {
-  const sec = d.getElementById('modules'), cards = sec ? [...sec.querySelectorAll('.mcard')] : [];
-  if (cards.length !== 9 || !wide(980)) return;
-  const info = cards.map(c => ({
-    name: c.querySelector('h3').firstChild.textContent.trim(),
-    tag: c.querySelector('h3 .mono')?.textContent.trim() || '',
-    text: c.querySelector('.mtxt p')?.textContent.trim() || '',
-    img: c.querySelector('img'), planned: c.style.borderStyle === 'dashed'
-  }));
-  const by = n => info.findIndex(i => i.name === n);
-  // zones on a simple shop floor plan (SVG units, 900 x 430)
-  const Z = [
-    ['Leads', 20, 20, 196, 104, 'office'], ['Marketplace', 232, 20, 196, 104, 'office'], ['Purchasing', 684, 20, 196, 104, 'office'],
-    ['Stock', 20, 148, 160, 262, 'racks'], ['Assets', 196, 148, 468, 262, 'floor'],
-    ['Panel', 680, 148, 200, 120, 'panel'], ['Production', 680, 284, 200, 126, 'dispatch'],
-  ];
-  const IN = [['Bend', 370, 204, 136, 176, 'brake'], ['Weld', 518, 204, 132, 176, 'weld']];
-  if ([...Z, ...IN].some(z => by(z[0]) < 0)) return;
-  const glyph = (k, x, y, w, h) => {
-    const cx = x + w / 2, cy = y + h / 2 + 14;
-    if (k === 'racks') return [0, 1, 2, 3, 4].map(i => `<path class="g" d="M${x + 24} ${y + 70 + i * 34}h${w - 48}"/>`).join('');
-    if (k === 'office') return `<path class="g" d="M${x + 18} ${y + 78}h${w - 36}M${x + 18} ${y + 90}h${(w - 36) * 0.6}"/>`;
-    if (k === 'brake') return `<path class="g" d="M${cx - 44} ${cy - 20}h88M${cx - 34} ${cy - 20}l34 24 34-24M${cx - 50} ${cy + 26}h100"/>`;
-    if (k === 'weld') return `<path class="g" d="M${cx - 30} ${cy + 20}h60M${cx} ${cy + 20}v-30l22-22M${cx + 18} ${cy - 36}l8 8"/>`;
-    if (k === 'panel') return `<rect class="g" x="${x + w - 62}" y="${y + 60}" width="44" height="46" rx="3"/><path class="g" d="M${x + w - 52} ${y + 72}h24M${x + w - 52} ${y + 82}h24M${x + w - 52} ${y + 92}h14"/>`;
-    if (k === 'dispatch') return `<path class="g" d="M${cx - 50} ${y + 98}h100M${cx - 40} ${y + 98}v-26h36v26M${cx + 6} ${y + 98}v-34h34v34"/>`;
-    return '';
-  };
-  const zone = ([n, x, y, w, h, k]) => {
-    const i = by(n), it = info[i];
-    return `<g class="fm-z${it.planned ? ' plan' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${n}: ${it.tag.toLowerCase()}">
-      <rect class="b" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${glyph(k, x, y, w, h)}
-      <text x="${x + 14}" y="${y + 30}">${n}</text><text class="t" x="${x + 14}" y="${y + 50}">${it.tag}</text></g>`;
-  };
-  const laser = `<g class="fm-fixed" aria-hidden="true"><rect x="212" y="204" width="146" height="176" rx="10"/>
-    <text x="226" y="234">Laser</text><text class="t" x="226" y="254">EVERY PLAN</text>
-    <path d="M232 340h106M240 340v-56M330 340v-56M236 284h98M285 284v26" stroke="#4D8FEA" stroke-width="1.4" fill="none"/></g>`;
-  const quote = `<g class="fm-fixed" aria-hidden="true"><rect x="444" y="20" width="224" height="104" rx="12"/>
-    <text x="458" y="50">Quote</text><text class="t" x="458" y="70">EVERY PLAN · START HERE</text></g>`;
-  const flow = `<path class="fm-flow" d="M556 124V136H782V148M782 268V284M680 347H664M556 136H100V148M180 290H212"/>`;
-  const box = d.createElement('div'); box.className = 'fm';
-  box.innerHTML = `<div class="fm-plan"><svg viewBox="0 0 900 430" role="group" aria-label="Xeronest modules on a factory floor plan">
-      ${Z.filter(z => z[0] !== 'Assets').map(zone).join('')}${zone(Z[4])}${laser}${IN.map(zone).join('')}${quote}${flow}</svg>
-      <div class="fm-key"><span><i></i>Available now</span><span><i class="p"></i>In development or planned</span><span style="margin-left:auto">Hover or tab to a zone</span></div></div>
-    <div class="card fm-card" aria-live="polite"><div class="mpic"><img alt="" width="640" height="480"></div>
-      <div class="mtxt"><p class="fm-n"></p><h3></h3><p></p></div></div>`;
-  // the Assets zone sits under Laser, Bend and Weld: draw it first so the machines are on top
-  const svg = box.querySelector('svg'), assets = svg.querySelector(`.fm-z[data-i="${by('Assets')}"]`);
-  svg.insertBefore(assets, svg.firstChild);
-  sec.querySelector('.mwrap').before(box); sec.classList.add('fm-on');
-  const zones = [...svg.querySelectorAll('.fm-z')], card = box.querySelector('.fm-card'), img = card.querySelector('img');
-  const order = ['Leads', 'Marketplace', 'Purchasing', 'Stock', 'Assets', 'Bend', 'Weld', 'Panel', 'Production'].map(by);
-  let cur = -1;
-  const show = i => {
-    if (i === cur) return; cur = i; const it = info[i];
-    zones.forEach(z => z.classList.toggle('on', +z.dataset.i === i));
-    img.src = it.img.currentSrc || it.img.src; img.alt = it.img.alt; img.style.objectPosition = it.img.style.objectPosition || '50% 50%';
-    card.querySelector('.fm-n').textContent = `${order.indexOf(i) + 1} of ${order.length}`;
-    card.querySelector('h3').innerHTML = `${it.name} <span class="mono" style="font-size:11px;letter-spacing:.1em;color:#0060D9;margin-left:6px">${it.tag}</span>`;
-    card.querySelector('.mtxt p:last-child').textContent = it.text;
-    card.style.borderStyle = it.planned ? 'dashed' : '';
-  };
-  let held = false, timer = 0, k = 0;
-  const hold = i => { held = true; clearInterval(timer); show(i); };
-  zones.forEach(z => {
-    const i = +z.dataset.i;
-    z.addEventListener('mouseenter', () => hold(i)); z.addEventListener('focus', () => hold(i)); z.addEventListener('click', () => hold(i));
-    z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hold(i); } });
-  });
-  show(order[0]);
-  if (reduce) return;
-  svg.querySelector('.fm-flow').classList.add('run');
-  new IntersectionObserver(([e]) => {
-    clearInterval(timer);
-    if (e.isIntersecting && !held) timer = setInterval(() => { k = (k + 1) % order.length; show(order[k]); }, 2600);
-  }, { threshold: 0.35 }).observe(box);
 })();
