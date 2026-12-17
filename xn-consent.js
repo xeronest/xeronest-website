@@ -1,3 +1,19 @@
+/* Xeronest visit count (added 2026-12-14). Separate from the consent code below: it sets no cookie and stores nothing
+   personal, so it runs whatever the visitor chooses. One beacon per page view to Xeronest's own server.
+   Not counted: Do Not Track, Global Privacy Control, and browsers opened once with xeronest.com/?xn_ignore=1 (our own). */
+(function () {
+  try {
+    var q = location.search;
+    if (/[?&]xn_ignore=1/.test(q)) localStorage.setItem('xn_ignore', '1');
+    if (/[?&]xn_ignore=0/.test(q)) localStorage.removeItem('xn_ignore');
+    if (localStorage.getItem('xn_ignore') === '1' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl || !navigator.sendBeacon) return;
+    var m = q.match(/[?&]utm_source=([^&#]*)/);
+    navigator.sendBeacon('https://app.xeronest.com/forge-api/hq-hit', new Blob([JSON.stringify({
+      p: location.pathname, r: document.referrer, u: m ? decodeURIComponent(m[1]) : '', w: window.innerWidth
+    })], { type: 'text/plain' }));
+  } catch (e) {}
+})();
+
 /* Xeronest: cookie consent + one tracking helper for Google Analytics 4 / Google Ads, Meta Pixel and LinkedIn Insight Tag.
    Nothing loads until the visitor chooses. Placeholders (..._HERE) switch that platform off, so the site works before every ID exists.
    Added 2026-12-10. Edit the IDs in XN_TAGS only. */
