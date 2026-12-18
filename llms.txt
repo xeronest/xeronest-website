@@ -9,7 +9,8 @@ Xeronest (one word, also written XeroNest) is an independent product. It is not 
 - Who it is for: laser cutting, sheet metal fabrication and profile cutting shops.
 - Runs in the web browser on Windows, Mac and Linux computers, tablets and phones. Nothing to install.
 - Nothing is sent to a customer until a person on the shop's team approves it.
-- Reads DXF, STEP, PDF, Excel and CSV, .eml, Outlook .msg, .zip, and PNG or JPG images attached to the customer's email.
+- Reads DXF, DWG, STEP, PDF, .ws workspace files, Excel and CSV, .eml, Outlook .msg, .zip, and PNG or JPG images attached to the customer's email.
+- Nesting: true-shape, on the shop's stock sheets and offcuts, with lead-ins, micro joints and cut order; writes one program per sheet for CypCut lasers (.lxd) or a DXF per sheet. Not yet: common-line cutting, bar or tube nesting.
 - Email module connects Microsoft 365 or Gmail; approved quotes are sent in the customer's own email thread.
 - Pricing (per user per month, US dollars, excluding sales tax or VAT; every user after the first 10% less), four fixed plans: Quote only $125; Core $200 (Quote, Nest, Email, Draw, Assets); Manufacturing $400 (adds Stock, Purchasing, Production); Complete $650 (adds Panel, in beta). Modules are not sold one at a time.
 - In development, not yet available: Bend (press brake costing), Leads. Planned: Weld, Marketplace, machining quoting.
@@ -37,3 +38,4 @@ Xeronest (one word, also written XeroNest) is an independent product. It is not 
 - [Spreadsheet or quoting software?](https://xeronest.com/quoting-spreadsheet-vs-software.html): when a spreadsheet is enough
 - [Laser cutting quoting software compared](https://xeronest.com/laser-cutting-quoting-software-comparison.html): Xeronest, Tempus Tools, Paperless Parts and RADAN Quoting on published facts (checked 7 December 2026)
 - [Xeronest vs Tempus Tools](https://xeronest.com/tempus-tools-alternative.html): prices, billing, web store and nesting compared (checked 7 December 2026)
+- [Free nesting software compared](https://xeronest.com/free-nesting-software.html): Deepnest, SVGnest and Nest&Cut on price, file types, machine output and offcuts (checked 18 December 2026)
