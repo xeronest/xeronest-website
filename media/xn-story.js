@@ -39,7 +39,7 @@ async function start() {
 
   // one key light that follows the action (so its shadow stays sharp), a cool rim, the floor and a faint workshop grid
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -5, near: 1, far: 34 });
+  key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);   // lighter on phones Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -5, near: 1, far: 34 });
   key.shadow.radius = 5; key.shadow.bias = -0.0004; scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0x9cc3ff, 0.8); rim.position.set(6, 4, -8); scene.add(rim);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShadowMaterial({ opacity: 0.42 }));
@@ -137,6 +137,23 @@ async function start() {
   const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffb35a, size: phone ? 0.03 : 0.022, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(sparks);
+  // details that make it read as a real machine: a cable chain that follows the gantry, the operator console, the extraction duct
+  const CZ = -RZ - 0.2, chainMat = M({ color: 0x151b25, metalness: 0.4, roughness: 0.6 });
+  box(LX, 0.05, 0.16, paint, 0, Y0 - 0.1, CZ, laser);                                // chain tray
+  const chainRun = box(1, 0.06, 0.12, chainMat, 0, Y0 - 0.045, CZ, laser);           // lower run, stretched to the gantry
+  const chainTop = box(1, 0.06, 0.12, chainMat, 0, Y0 + 0.19, CZ, laser);            // upper run, riding with the gantry
+  const chainLoop = new THREE.Mesh(new THREE.TorusGeometry(0.117, 0.03, 8, 20, Math.PI), chainMat); chainLoop.rotation.y = 0; laser.add(chainLoop);
+  box(0.06, 0.24, 0.06, paint, 0, Y0 + 0.07, CZ, bridge);                             // bracket from the leg to the chain
+  const updChain = x => {          // fixed end at the left, moving end on the gantry; constant length, so the loop travels at half speed
+    const x0 = -LX / 2 + 0.1, Lc = LX * 0.92, xl = Math.min(LX / 2 - 0.15, (Lc + x0 + x) / 2);
+    chainRun.scale.x = Math.max(0.05, xl - x0); chainRun.position.x = (x0 + xl) / 2;
+    chainTop.scale.x = Math.max(0.05, xl - x); chainTop.position.x = (x + xl) / 2;
+    chainLoop.position.set(xl, Y0 + 0.0725, CZ); chainLoop.rotation.set(0, 0, -Math.PI / 2);
+  };
+  const con = new THREE.Group(); con.position.set(-LX / 2 - 0.6, 0, RZ + 0.5); con.rotation.y = 0.5; laser.add(con);
+  box(0.12, 1.2, 0.12, paint, 0, 0.6, 0, con); box(0.62, 0.42, 0.08, black, 0, 1.38, 0, con);
+  const conScr = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), new THREE.MeshBasicMaterial({ color: 0x123a7a, toneMapped: false })); conScr.position.set(0, 1.38, 0.042); con.add(conScr);
+  const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, LX, 20), dark); duct.rotation.z = Math.PI / 2; duct.position.set(0, 0.16, -RZ - 0.32); duct.castShadow = true; laser.add(duct);
 
   // press brake: C-frame housings, lower beam and die, ram with punch, cylinders, back gauge, pendant
   const pb = new THREE.Group(); pb.position.set(XP, 0, 0); scene.add(pb);
@@ -168,6 +185,12 @@ async function start() {
   box(0.5, 0.36, 0.06, black, PBW / 2 + 0.55, 2.0, 0.6, pb);
   const pend = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.3), new THREE.MeshBasicMaterial({ color: 0x0f2a5c, toneMapped: false }));
   pend.position.set(PBW / 2 + 0.55, 2.0, 0.632); pb.add(pend);
+  box(PBW - 0.3, 0.05, 0.06, chrome, 0, YD - 0.16, 0.24, pb);                       // rail for the front support arms
+  [-1.25, 1.25].forEach(x => { box(0.06, 0.04, 0.62, tool, x, YD - 0.015, 0.5, pb); box(0.05, 0.14, 0.05, tool, x, YD - 0.1, 0.24, pb); });
+  box(0.42, 0.08, 0.3, black, 0.6, 0.04, 1.35, pb); box(0.36, 0.03, 0.2, M({ color: 0x2c3442, metalness: 0.5, roughness: 0.4 }), 0.6, 0.11, 1.33, pb);   // foot pedal
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.6, 0.05, 1.2), V(0.9, 0.02, 0.8), V(1.4, 0.02, 0.5), V(1.9, 0.3, 0.3)]), 24, 0.015, 6, false), black);
+  pb.add(cable);
+  [-1, 1].forEach(sx => box(0.05, 1.5, 0.05, M({ color: 0x2a3342, metalness: 0.4, roughness: 0.5 }), sx * (PBW / 2 + 0.35), 0.75, 0.55, pb));   // light-guard posts
 
   // ---- parts: the box blank and the lid, each a base plate with four flanges on hinges
   const withEdges = mesh => { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), edgeMat)); return mesh; };
@@ -308,7 +331,7 @@ async function start() {
       g.m.material.color.copy(age < 0.02 ? HOT.clone().lerp(WARM, age / 0.02) : WARM.clone().lerp(COLD, clamp01((age - 0.02) / 0.12)));
     });
     if (kC >= 1) headAt = [lerp(outLid[0][0], PARK[0], easeIO(clamp01((s - 0.47) / 0.04))), 0];
-    bridge.position.x = headAt[0] - 0.2; carriage.position.z = headAt[1];     // the gantry runs on its rails; it never leaves the machine
+    bridge.position.x = headAt[0] - 0.2; carriage.position.z = headAt[1]; updChain(bridge.position.x);     // the gantry runs on its rails; it never leaves the machine
     const burning = cutting && onCut;
     halo.visible = burning; hotLight.intensity = burning ? 2.6 : 0; sparks.visible = burning;
     if (burning) {
