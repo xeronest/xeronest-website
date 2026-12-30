@@ -12,8 +12,12 @@
   var vid = sec.querySelector('.as-film'); if (!vid) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = matchMedia('(max-width: 760px)').matches;
-  var base = 'media/film/' + (phone ? 'phone' : 'desk');
-  vid.poster = base + '-poster.jpg';
+  // the film fills the first screen under the site header, so its captions and buttons are never below the fold
+  var hdr = document.querySelector('body > header, header.c');
+  var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
+  setHdr(); addEventListener('resize', setHdr);
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f7';   // bump with every re-render so no browser keeps the old film
+  vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { sec.classList.add('as-still'); return; }
 
   var pin = sec.querySelector('.as-pin');
@@ -30,9 +34,9 @@
     bigs.forEach(function (el) { el.style.fontSize = ''; var w = el.scrollWidth; if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px'; });
   }
 
-  fetch(base + '.json').then(function (r) { if (!r.ok) throw new Error('table'); return r.json(); }).then(function (T) {
+  fetch(base + '.json' + FV).then(function (r) { if (!r.ok) throw new Error('table'); return r.json(); }).then(function (T) {
     vid.muted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
-    vid.src = base + '.mp4';
+    vid.src = base + '.mp4' + FV;
     vid.addEventListener('loadeddata', function () { ready(T); }, { once: true });
     vid.addEventListener('error', function () { console.warn('film off'); }, { once: true });
     vid.load();
@@ -54,7 +58,7 @@
       if (bigBox) bigBox.style.opacity = String(kIn);
       sec.style.setProperty('--as-k', k.toFixed(3));
       var on = row[0];
-      steps.forEach(function (el, i) { el.classList.toggle('on', i === on); var a = el.querySelector('a'); if (a) a.tabIndex = i === on && k > 0.5 ? 0 : -1; });
+      steps.forEach(function (el, i) { el.classList.toggle('on', i === on); el.querySelectorAll('a').forEach(function (a) { a.tabIndex = i === on && k > 0.5 ? 0 : -1; }); });
       bigs.forEach(function (el, i) { el.classList.toggle('on', i === on); });
       if (bar) bar.style.transform = 'scaleX(' + (f / (N - 1)).toFixed(4) + ')';
       setText(ro.parts, row[1]); setText(ro.cut, row[2]); setText(ro.pierce, row[3]); setText(ro.bends, row[4]);

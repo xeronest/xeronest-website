@@ -75,7 +75,7 @@ async function start() {
   const copper = M({ color: 0xc8834a, metalness: 1, roughness: 0.28 });
   const tool = M({ color: 0x6d7785, metalness: 0.95, roughness: 0.3 });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b1b3f, transparent: true, opacity: 0.35 });
-  const nestMat = new THREE.LineDashedMaterial({ color: 0x4d9bff, dashSize: 0.05, gapSize: 0.035, transparent: true, opacity: 0 });
+  const nestMatUnused = new THREE.LineDashedMaterial({ color: 0x4d9bff, dashSize: 0.05, gapSize: 0.035, transparent: true, opacity: 0 });
   const box = (w, h, d, mat, x, y, z, parent) => { const r = Math.min(0.025, Math.min(w, h, d) * 0.22); const m = new THREE.Mesh(X && r > 0.004 ? new X.RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const cyl = (rt, rb, h, mat, x, y, z, parent, seg = 32) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
 
@@ -105,6 +105,13 @@ async function start() {
   const cardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-4-price.jpg'), toneMapped: false, transparent: true });
   card.add(new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), cardMat));
   const cardFrame = card.children[0];
+  // the nest card: the real demo-shop nest screen (1600 x 712: EN-118 x 120 on 2 sheets, sheet 1 86.3% used)
+  const ncard = new THREE.Group(); scene.add(ncard);
+  const NW = 1.9, NH = NW * 712 / 1600;
+  box(NW + 0.06, NH + 0.06, 0.02, black, 0, 0, -0.012, ncard);
+  const ncardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-3-nest.jpg'), toneMapped: false, transparent: true });
+  ncard.add(new THREE.Mesh(new THREE.PlaneGeometry(NW, NH), ncardMat));
+  const ncardFrame = ncard.children[0];
 
   // laser: frame, slats, rails, gantry bridge on legs, carriage, fibre cutting head
   const laser = new THREE.Group(); scene.add(laser);
@@ -270,9 +277,20 @@ async function start() {
   [outBox, outLid].forEach(o => shape.holes.push(new THREE.Path(o.map(([x, z]) => new THREE.Vector2(x, -z)))));
   const sgeo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false }); sgeo.rotateX(-Math.PI / 2);
   const sheet = withEdges(new THREE.Mesh(sgeo, skel)); sheet.castShadow = sheet.receiveShadow = true; sheet.position.y = Y0; laser.add(sheet);
-  const nest = [outBox, outLid].map(o => {
-    const g = new THREE.BufferGeometry().setFromPoints([...o, o[0]].map(([x, z]) => V(x, Y0 + T + 0.004, z)));
-    const l = new THREE.Line(g, nestMat); l.computeLineDistances(); laser.add(l); return l;
+  // nested parts as the nest screen draws them: a blue fill with a bright edge, built around each part's centre so they can
+  // glide and turn into their places on the sheet
+  const nestFill = new THREE.MeshBasicMaterial({ color: 0x2f6fd6, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const nestEdge = new THREE.MeshBasicMaterial({ color: 0x8cc0ff, transparent: true, opacity: 0, toneMapped: false });
+  const nest = [[outBox, BC, V(-1.3, 0, -1.0), 0.9], [outLid, LC, V(1.2, 0, 0.9), -1.2]].map(([o, c, off, rot]) => {
+    const g = new THREE.Group(); g.position.set(c[0], Y0 + T + 0.006, c[1]); laser.add(g);
+    const sh = new THREE.Shape(o.map(([x, z]) => new THREE.Vector2(x - c[0], -(z - c[1]))));
+    const f = new THREE.Mesh(new THREE.ShapeGeometry(sh), nestFill); f.rotation.x = -Math.PI / 2; g.add(f);
+    o.forEach((pt, i) => {
+      const q = o[(i + 1) % o.length], len = Math.hypot(q[0] - pt[0], q[1] - pt[1]);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(len + 0.02, 0.006, 0.02), nestEdge);
+      b.position.set((pt[0] + q[0]) / 2 - c[0], 0.003, (pt[1] + q[1]) / 2 - c[1]); b.rotation.y = -Math.atan2(q[1] - pt[1], q[0] - pt[0]); g.add(b);
+    });
+    return { g, c, off, rot };
   });
 
   // the cut path: box outline, a rapid move (no cut), lid outline; kerf bars only where it cuts
@@ -322,7 +340,8 @@ async function start() {
   const KEYS = [
     [0.00, [XPC + 4.4, 3.5, 8.2], [XPC, 2.05, 0]],
     [0.15, [XPC + 2.9, 2.9, 6.0], [XPC + 0.35, 2.35, 0.9]],
-    [0.21, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
+    [0.19, [XPC + 2.6, 2.95, 6.4], [XPC + 0.1, 2.35, 0.9]],          // hold at the PC while the nest comes out
+    [0.225, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
     [0.26, [4.4, 6.6, 9.6], [0, 0.6, 0]],
     [0.45, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
     [0.53, [5.0, 6.8, 11.5], [5.5, 1.0, 0]],
@@ -340,7 +359,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.08, 0.25, 0.32, 0.46, 0.55, 0.88];   // each caption at least 2.5 s in the 30 s film
+  const STOPS = [0, 0.08, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, quote, nest, cut, x-ray, offcut, brake, finished: each at least 2.5 s in the film
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1, lastLabels = [];
@@ -357,22 +376,35 @@ async function start() {
 
     // 1 quote out of the PC (0..0.12), 2 card flies to the laser (0.12..0.25)
     const scr = V(XPC, 2.55, -0.12);
-    const kQ = easeIO(clamp01((s - 0.08) / 0.09)), kF = easeIO(clamp01((s - 0.18) / 0.065));   // the RFQ shows first; the quote comes out in its own chapter
+    const kQ = easeIO(clamp01((s - 0.08) / 0.065)), kF = easeIO(clamp01((s - 0.19) / 0.045));   // the RFQ shows first; the quote comes out in its own chapter; both cards fly once the nest is out
     const out = V(XPC + 0.55, 2.75, 1.5), into = V(-0.4, Y0 + 0.9, 0.2);
     card.position.copy(scr.clone().lerp(out, kQ).lerp(into, kF)).add(V(0, Math.sin(Math.PI * kF) * 1.6, 0));
     card.scale.setScalar((0.55 + 0.45 * kQ) * (1 - 0.82 * kF));
     card.rotation.set(-0.08 * kQ - 1.2 * kF, -0.18 * kQ + 0.35 * kF, 0);
     cardMat.opacity = kF > 0.85 ? 1 - (kF - 0.85) / 0.15 : 1; cardFrame.visible = cardMat.opacity > 0.05;
     card.visible = s > 0.078 && cardMat.opacity > 0.01;
+    // the nest comes out beside the quote (0.15..0.19), flies to the laser with it and lies down on the sheet
+    const kN = easeIO(clamp01((s - 0.15) / 0.035));
+    const nOut = V(XPC - 0.15, 2.4, 1.85), nOn = V(0, Y0 + T + 0.02, 0);
+    ncard.position.copy(scr.clone().lerp(nOut, kN).lerp(nOn, kF)).add(V(0, Math.sin(Math.PI * kF) * 1.9, 0));
+    ncard.scale.setScalar((0.45 + 0.65 * kN) * (1 + 0.75 * kF));
+    ncard.rotation.set(-0.05 * kN - (Math.PI / 2 - 0.05) * kF, 0.12 * kN * (1 - kF), 0);
+    ncardMat.opacity = kF > 0.7 ? 1 - (kF - 0.7) / 0.3 : 1; ncardFrame.visible = ncardMat.opacity > 0.3;
+    ncard.visible = s > 0.148 && ncardMat.opacity > 0.01;
+    card.position.add(V(1.15, 0.25, -0.7).multiplyScalar(kN * (1 - kF))); card.scale.multiplyScalar(1 - 0.25 * kN * (1 - kF));   // the quote steps back for the nest
     screenMat.color.setScalar(1 - 0.35 * kQ);                        // the screen dims a little as the quote leaves it
 
     // nest outlines appear as the job reaches the laser, fade once cutting is under way
-    nestMat.opacity = 0.9 * clamp01((s - 0.2) / 0.04) * (1 - clamp01((s - 0.32) / 0.06));
+    // the screen lies down on the sheet; the job's parts glide and turn into their nested places
+    const kNest = clamp01((s - 0.222) / 0.008) * (1 - clamp01((s - 0.262) / 0.03));
+    nestFill.opacity = 0.42 * kNest; nestEdge.opacity = 0.95 * kNest;
+    const kG = easeIO(clamp01((s - 0.224) / 0.022));
+    nest.forEach(n => { n.g.visible = kNest > 0.005; n.g.position.set(n.c[0] + n.off.x * (1 - kG), Y0 + T + 0.006 + 0.25 * (1 - kG), n.c[1] + n.off.z * (1 - kG)); n.g.rotation.y = n.rot * (1 - kG); });
 
     // 3 cut (0.25..0.47)
     const kC = clamp01((s - 0.25) / 0.2), d = kC * L, cutting = kC > 0 && kC < 1;
     let headAt = PARK, onCut = false, cutDone = 0;
-    if (kC <= 0) headAt = [lerp(PARK[0], outBox[0][0], easeIO(clamp01((s - 0.22) / 0.03))), lerp(PARK[1], outBox[0][1], easeIO(clamp01((s - 0.22) / 0.03)))];
+    if (kC <= 0) headAt = [lerp(PARK[0], outBox[0][0], easeIO(clamp01((s - 0.242) / 0.008))), lerp(PARK[1], outBox[0][1], easeIO(clamp01((s - 0.242) / 0.008)))];
     path.forEach(g => {
       const f = clamp01((d - g.at) / g.len);
       const x = g.p[0] + (g.q[0] - g.p[0]) * f, z = g.p[1] + (g.q[1] - g.p[1]) * f;
