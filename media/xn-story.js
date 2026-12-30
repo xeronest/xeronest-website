@@ -23,7 +23,9 @@ async function start() {
 
   const stage = sec.querySelector('.as-stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
+  const lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  let dprCap = phone || lowEnd ? 1.25 : 2;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -159,25 +161,36 @@ async function start() {
   const pb = new THREE.Group(); pb.position.set(XP, 0, 0); scene.add(pb);
   const YD = 1.05, PBW = 3.9;
   box(PBW, YD - 0.12, 0.36, paint, 0, (YD - 0.12) / 2, 0, pb);
-  box(PBW - 0.2, 0.12, 0.18, tool, 0, YD - 0.06, 0, pb);                 // die
-  box(PBW - 0.2, 0.012, 0.035, black, 0, YD + 0.001, 0, pb);             // V opening
+  box(PBW - 0.2, 0.12, 0.3, tool, 0, YD - 0.06, 0, pb);                  // die
+  box(PBW - 0.2, 0.012, 8 * T, black, 0, YD + 0.001, 0, pb);             // V opening: about 8 x the sheet thickness
   box(PBW + 0.02, 0.04, 0.03, blueM, 0, YD - 0.35, 0.2, pb);
   [-1, 1].forEach(sx => {
     const x = sx * (PBW / 2 + 0.12);
-    box(0.2, 3.0, 0.5, paint, x, 1.5, -0.62, pb);                        // back column
+    box(0.2, 3.4, 0.5, paint, x, 1.7, -0.62, pb);                        // back column
     box(0.2, 0.95, 1.15, paint, x, 0.475, -0.15, pb);                    // foot
-    box(0.2, 0.8, 1.15, paint, x, 2.6, -0.15, pb);                       // upper arm (the C throat sits between)
-    cyl(0.12, 0.12, 0.55, chrome, sx * 1.55, 2.75, 0, pb);               // hydraulic cylinder
+    box(0.2, 0.8, 1.15, paint, x, 3.0, -0.15, pb);                       // upper arm (the C throat sits between)
+    cyl(0.12, 0.12, 0.55, chrome, sx * 1.55, 3.2, 0, pb);                // hydraulic cylinder
   });
-  box(PBW + 0.44, 0.14, 1.2, paint, 0, 3.07, -0.15, pb);                 // top tie
+  box(PBW + 0.44, 0.14, 1.2, paint, 0, 3.47, -0.15, pb);                 // top tie
   const ram = new THREE.Group(); pb.add(ram);
-  const punchShape = new THREE.Shape([new THREE.Vector2(-0.07, 0.34), new THREE.Vector2(0.07, 0.34), new THREE.Vector2(0.012, 0.02), new THREE.Vector2(0, 0), new THREE.Vector2(-0.012, 0.02)]);
-  const pg = new THREE.ExtrudeGeometry(punchShape, { depth: PBW - 0.2, bevelEnabled: false }); pg.rotateY(Math.PI / 2); pg.translate(-(PBW - 0.2) / 2, 0, 0);
+  // tall box punch: taller than the box walls (Hh), so the bent walls clear the ram; segmented, so its length is set per bend
+  const PH = Hh + 0.14;
+  const punchShape = new THREE.Shape([new THREE.Vector2(-0.06, PH), new THREE.Vector2(0.06, PH), new THREE.Vector2(0.03, PH - 0.12), new THREE.Vector2(0.012, 0.03), new THREE.Vector2(0, 0), new THREE.Vector2(-0.012, 0.03), new THREE.Vector2(-0.03, PH - 0.12)]);
+  const pg = new THREE.ExtrudeGeometry(punchShape, { depth: 1, bevelEnabled: false }); pg.rotateY(Math.PI / 2); pg.translate(-0.5, 0, 0);
   const punch = new THREE.Mesh(pg, tool); punch.castShadow = true; ram.add(punch);
-  box(PBW, 0.7, 0.32, dark, 0, 0.34 + 0.35, 0, ram);
-  box(PBW - 0.1, 0.04, 0.02, blueM, 0, 0.6, 0.17, ram);
-  cyl(0.07, 0.07, 0.75, chrome, 1.55, 1.08, 0, ram); cyl(0.07, 0.07, 0.75, chrome, -1.55, 1.08, 0, ram);   // piston rods up into the cylinders
-  const RAM_OPEN = YD + T + 0.55, RAM_SHUT = YD + T - 0.004;
+  const segLines = new THREE.Group(); ram.add(segLines);                    // joints between punch segments
+  const segMat = new THREE.MeshBasicMaterial({ color: 0x2a313c });
+  const setPunch = len => {                                                // the punch is built from segments to this length
+    punch.scale.x = len;
+    while (segLines.children.length) segLines.remove(segLines.children[0]);
+    const n = Math.max(1, Math.round(len / 0.2));
+    for (let i = 1; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.006, PH * 0.6, 0.125), segMat); m.position.set(-len / 2 + (len * i) / n, PH * 0.62, 0); segLines.add(m); }
+  };
+  setPunch(A);
+  box(PBW, 0.7, 0.34, dark, 0, PH + 0.35, 0, ram);
+  box(PBW - 0.1, 0.04, 0.02, blueM, 0, PH + 0.26, 0.18, ram);
+  cyl(0.07, 0.07, 0.6, chrome, 1.55, PH + 0.7 + 0.3, 0, ram); cyl(0.07, 0.07, 0.6, chrome, -1.55, PH + 0.7 + 0.3, 0, ram);   // piston rods up into the cylinders
+  const RAM_OPEN = YD + T + 0.32, RAM_SHUT = YD + T - 0.004;
   ram.position.y = RAM_OPEN;
   box(3.0, 0.05, 0.05, chrome, 0, YD + 0.06, -1.05, pb);                 // back gauge bar
   [-0.95, 0.95].forEach(x => box(0.05, 0.1, 0.12, dark, x, YD + 0.08, -0.98, pb));
@@ -191,6 +204,8 @@ async function start() {
   const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.6, 0.05, 1.2), V(0.9, 0.02, 0.8), V(1.4, 0.02, 0.5), V(1.9, 0.3, 0.3)]), 24, 0.015, 6, false), black);
   pb.add(cable);
   [-1, 1].forEach(sx => box(0.05, 1.5, 0.05, M({ color: 0x2a3342, metalness: 0.4, roughness: 0.5 }), sx * (PBW / 2 + 0.35), 0.75, 0.55, pb));   // light-guard posts
+  const CART = V(XP + 3.7, 0.9, 0.35);                                     // parts table: the part waiting, or the part done
+  box(2.0, 0.05, 1.5, dark, 0, 0.875, 0, (() => { const g = new THREE.Group(); g.position.set(CART.x, 0, CART.z); scene.add(g); [[-0.9, -0.65], [0.9, -0.65], [-0.9, 0.65], [0.9, 0.65]].forEach(([x, z]) => box(0.05, 0.85, 0.05, paint, x, 0.425, z, g)); return g; })());
 
   // ---- parts: the box blank and the lid, each a base plate with four flanges on hinges
   const withEdges = mesh => { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), edgeMat)); return mesh; };
@@ -239,9 +254,11 @@ async function start() {
   const HOT = new THREE.Color(0xfff1c2), WARM = new THREE.Color(0xff7a1a), COLD = new THREE.Color(0x1a2233);
   const PARK = [-SW / 2 - 0.3, 0];
 
-  // ---- press brake poses: both parts side by side on the die, the bend edge on the die line, flange towards the operator.
-  // Box order: front, right, back, left. The lid lies upside down (its lips fold "down", which is up on the brake).
-  const BEND_ORDER = [0, 2, 1, 3];
+  // ---- press brake poses: one part at a time, centred on the die, the bend edge on the die line, flange towards the operator.
+  // Order for a box: the two long sides first (full-length punch), then the two short sides with the punch cut down to fit
+  // between the walls already bent. The lid lies upside down (its lips fold "down", which is up on the brake).
+  const BEND_ORDER = [0, 1, 2, 3];
+  const AX = V(1, 0, 0), qAx = new THREE.Quaternion();
   const qTmp = new THREE.Quaternion(), eTmp = new THREE.Euler(0, 0, 0, 'YXZ');
   function brakePose(part, flip, j, xOff) {
     const h = part.userData.fl[j].h.clone(); if (flip) { h.y = -h.y; h.z = -h.z; }
@@ -253,11 +270,14 @@ async function start() {
   const unwrap = (prev, a) => { while (a - prev > Math.PI) a -= 2 * Math.PI; while (a - prev < -Math.PI) a += 2 * Math.PI; return a; };
   const posesB = [], posesL = [];
   BEND_ORDER.forEach((j, i) => {
-    const pB = brakePose(bx, false, j, -0.95), pL = brakePose(ld, true, j, 0.95);
+    const pB = brakePose(bx, false, j, 0), pL = brakePose(ld, true, j, 0);
     if (i) { pB.ry = unwrap(posesB[i - 1].ry, pB.ry); pL.ry = unwrap(posesL[i - 1].ry, pL.ry); }
     posesB.push(pB); posesL.push(pL);
   });
   const LASER_B = { pos: V(BC[0], Y0 + T / 2, BC[1]), rx: 0, ry: 0 }, LASER_L = { pos: V(LC[0], Y0 + T / 2, LC[1]), rx: 0, ry: 0 };
+  const CART_B = { pos: V(CART.x, CART.y + 0.025 + T / 2, CART.z), rx: 0, ry: 0 }, CART_L = { pos: V(CART.x, CART.y + 0.025 + T / 2, CART.z), rx: 0, ry: 0 };
+  // punch length for each bend: long sides = the full edge; short sides = the inside width between the bent walls, less clearance
+  const punchFor = (w, d, i) => (i < 2 ? w + 0.04 : d - 2 * T - 0.05);
   const FINAL = V(XP + 0.2, 1.2, 2.6);             // in front of the brake, below the big words
   const setPose = (o, P) => { o.position.copy(P.pos); o.rotation.set(P.rx, P.ry, 0, 'YXZ'); };
   const lerpPose = (a, b, t, arc = 0) => ({ pos: a.pos.clone().lerp(b.pos, t).add(V(0, Math.sin(Math.PI * t) * arc, 0)), rx: a.rx + (b.rx - a.rx) * t, ry: a.ry + (b.ry - a.ry) * t });
@@ -268,10 +288,10 @@ async function start() {
     [0.11, [XPC + 2.9, 2.9, 6.0], [XPC + 0.35, 2.35, 0.9]],
     [0.18, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
     [0.26, [4.4, 6.6, 9.6], [0, 0.6, 0]],
-    [0.47, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
-    [0.56, [5.0, 6.8, 11.5], [5.5, 1.0, 0]],
-    [0.62, [XP + 6.4, 6.6, 8.4], [XP, 1.75, 0.25]],             // high and to the side: you see into the die, past the ram
-    [0.84, [XP - 6.2, 6.4, 8.6], [XP, 1.75, 0.25]],
+    [0.45, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
+    [0.53, [5.0, 6.8, 11.5], [5.5, 1.0, 0]],
+    [0.58, [XP + 6.2, 2.9, 5.0], [XP + 0.6, 1.55, 0]],               // low three-quarter view through the open C-frame: the V and both rising legs read clearly
+    [0.84, [XP + 4.4, 2.6, 6.6], [XP + 0.6, 1.55, 0]],
     [0.93, [XP + 2.8, 2.3, 6.9], [XP + 0.2, 1.3, 2.6]],         // product shot: the box large, the brake behind it
     [1.00, [XP - 2.0, 2.1, 7.1], [XP + 0.2, 1.3, 2.6]],
   ].map(([s, p, t]) => ({ s, p: V(...p), t: V(...t) }));
@@ -284,7 +304,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.12, 0.25, 0.48, 0.58, 0.88];
+  const STOPS = [0, 0.12, 0.25, 0.46, 0.55, 0.88];
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1;
@@ -314,7 +334,7 @@ async function start() {
     nestMat.opacity = 0.9 * clamp01((s - 0.2) / 0.04) * (1 - clamp01((s - 0.32) / 0.06));
 
     // 3 cut (0.25..0.47)
-    const kC = clamp01((s - 0.25) / 0.22), d = kC * L, cutting = kC > 0 && kC < 1;
+    const kC = clamp01((s - 0.25) / 0.2), d = kC * L, cutting = kC > 0 && kC < 1;
     let headAt = PARK, onCut = false, cutDone = 0;
     if (kC <= 0) headAt = [lerp(PARK[0], outBox[0][0], easeIO(clamp01((s - 0.22) / 0.03))), lerp(PARK[1], outBox[0][1], easeIO(clamp01((s - 0.22) / 0.03)))];
     path.forEach(g => {
@@ -323,14 +343,14 @@ async function start() {
       if (f > 0 && f < 1) { headAt = [x, z]; onCut = g.cut; }
       if (!g.cut) return;
       cutDone += g.len * f;
-      g.m.visible = f > 0 && s < 0.52;
+      g.m.visible = f > 0 && s < 0.5;
       if (!g.m.visible) return;
       g.m.scale.x = Math.max(0.001, g.len * f);
       g.m.position.set((g.p[0] + x) / 2, Y0 + T + 0.003, (g.p[1] + z) / 2);
       const age = (d - (g.at + g.len * f)) / L;
       g.m.material.color.copy(age < 0.02 ? HOT.clone().lerp(WARM, age / 0.02) : WARM.clone().lerp(COLD, clamp01((age - 0.02) / 0.12)));
     });
-    if (kC >= 1) headAt = [lerp(outLid[0][0], PARK[0], easeIO(clamp01((s - 0.47) / 0.04))), 0];
+    if (kC >= 1) headAt = [lerp(outLid[0][0], PARK[0], easeIO(clamp01((s - 0.45) / 0.03))), 0];
     bridge.position.x = headAt[0] - 0.2; carriage.position.z = headAt[1]; updChain(bridge.position.x);     // the gantry runs on its rails; it never leaves the machine
     const burning = cutting && onCut;
     halo.visible = burning; hotLight.intensity = burning ? 2.6 : 0; sparks.visible = burning;
@@ -344,39 +364,62 @@ async function start() {
       sparkGeo.attributes.position.needsUpdate = true;
     }
 
-    // 4 lift and fly (0.48..0.58): the skeleton drops away, both parts rise and arc over to the press brake
-    const kL = ease(clamp01((s - 0.48) / 0.035)), kFly = easeIO(clamp01((s - 0.51) / 0.07));
+    // 4 lift and fly (0.46..0.55): the skeleton drops away; the box flies to the press brake, the lid to the parts table
+    const kL = ease(clamp01((s - 0.46) / 0.03)), kFly = easeIO(clamp01((s - 0.49) / 0.06));
     sheet.position.y = Y0 - 0.25 * kL; skel.opacity = 1 - kL; sheet.visible = kL < 0.999;
     const upB = { pos: LASER_B.pos.clone().add(V(0, 0.45 * kL, 0)), rx: 0, ry: 0 }, upL = { pos: LASER_L.pos.clone().add(V(0, 0.45 * kL, 0)), rx: 0, ry: 0 };
 
-    // 5 bend (0.58..0.88): four strokes, both parts at once; 6 finish (0.88..1): off the brake, lid closes the box
-    const kB = clamp01((s - 0.58) / 0.3), stroke = Math.min(3, Math.floor(kB * 4)), u = kB * 4 - stroke;
+    // 5 bend one part at a time: box 0.55..0.72 (4 strokes), swap 0.72..0.75, lid 0.75..0.88 (4 strokes); 6 finish 0.88..1
     const foldsB = [0, 0, 0, 0], foldsL = [0, 0, 0, 0];
-    let ramDown = 0;
-    if (s < 0.58) {
+    let ramDown = 0, bends = 0, active = null;
+    const strokes = (k0, k1) => { const kk = clamp01((s - k0) / (k1 - k0)), st = Math.min(3, Math.floor(kk * 4)); return { kk, st, u: kk * 4 - st }; };
+    const runPart = (part, poses, folds, w, d, S) => {
+      for (let i = 0; i < 4; i++) folds[BEND_ORDER[i]] = i < S.st ? 1 : i === S.st ? ease(clamp01((S.u - 0.3) / 0.4)) : 0;
+      if (S.kk >= 1) folds.fill(1);
+      const rep2 = easeIO(clamp01(S.u / 0.3)), from = Math.max(0, S.st - 1);
+      setPose(part, S.st === 0 || S.kk >= 1 ? poses[S.kk >= 1 ? 3 : S.st] : lerpPose(poses[from], poses[S.st], rep2));
+      // re-tool between bend 2 and bend 3: the punch is cut down to fit between the bent walls
+      setPunch(S.st === 2 && S.kk < 1 ? lerp(punchFor(w, d, 1), punchFor(w, d, 2), rep2) : punchFor(w, d, S.kk >= 1 ? 3 : S.st));
+      ramDown = S.kk >= 1 ? 0 : S.u < 0.3 ? 0 : S.u < 0.7 ? ease((S.u - 0.3) / 0.4) : 1 - ease((S.u - 0.7) / 0.3);
+      active = part;
+      return S.kk >= 1 ? 4 : S.st + (S.u > 0.55 ? 1 : 0);
+    };
+    if (s < 0.55) {
       setPose(bx, kFly > 0 ? lerpPose(upB, posesB[0], kFly, 1.6) : upB);
-      setPose(ld, kFly > 0 ? lerpPose(upL, posesL[0], kFly, 1.9) : upL);
+      setPose(ld, kFly > 0 ? lerpPose(upL, CART_L, kFly, 1.9) : upL);
+      setPunch(punchFor(A, B, 0));
+    } else if (s < 0.72) {
+      setPose(ld, CART_L);
+      bends = runPart(bx, posesB, foldsB, A, B, strokes(0.55, 0.72));
+    } else if (s < 0.75) {
+      foldsB.fill(1); bends = 4;
+      const kS = easeIO(clamp01((s - 0.72) / 0.03));
+      setPose(bx, lerpPose(posesB[3], CART_B, clamp01(kS * 1.6 - 0.6), 0.9));       // box to the table once the lid has left it
+      setPose(ld, lerpPose(CART_L, posesL[0], clamp01(kS * 1.6), 0.9));
+      setPunch(lerp(punchFor(A, B, 3), punchFor(LA, LB, 0), kS));
     } else {
-      for (let i = 0; i < 4; i++) {
-        const done = i < stroke ? 1 : i === stroke ? ease(clamp01((u - 0.3) / 0.4)) : 0;
-        foldsB[BEND_ORDER[i]] = done; foldsL[BEND_ORDER[i]] = done;
-      }
-      if (kB >= 1) { foldsB.fill(1); foldsL.fill(1); }
-      const reposition = clamp01(u / 0.3);
-      const from = Math.max(0, stroke - 1);
-      setPose(bx, stroke === 0 || kB >= 1 ? posesB[stroke] : lerpPose(posesB[from], posesB[stroke], easeIO(reposition)));
-      setPose(ld, stroke === 0 || kB >= 1 ? posesL[stroke] : lerpPose(posesL[from], posesL[stroke], easeIO(reposition)));
-      ramDown = kB >= 1 ? 0 : u < 0.3 ? 0 : u < 0.7 ? ease((u - 0.3) / 0.4) : 1 - ease((u - 0.7) / 0.3);
+      foldsB.fill(1);
+      bends = 4 + runPart(ld, posesL, foldsL, LA, LB, strokes(0.75, 0.88));
+      if (s < 0.88) setPose(bx, CART_B);
     }
     bx.userData.fold(foldsB); ld.userData.fold(foldsL);
+    // air bending: as the punch goes into the V both legs rise (the part tilts up behind the die line by half the bend);
+    // when the ram opens the operator lays the part flat again for the next bend
+    if (active && ramDown > 0) {
+      const a = ramDown * Math.PI / 4, piv = V(XP, YD + T / 2, 0);
+      active.position.sub(piv).applyAxisAngle(AX, a).add(piv);
+      active.quaternion.premultiply(qAx.setFromAxisAngle(AX, a));
+    }
     ram.position.y = lerp(RAM_OPEN, RAM_SHUT, ramDown);
     if (s >= 0.88) {
       const kO = easeIO(clamp01((s - 0.88) / 0.06)), kLid = easeIO(clamp01((s - 0.93) / 0.06));
-      const boxFinal = { pos: FINAL.clone(), rx: 0, ry: posesB[3].ry + 0.45 };
-      setPose(bx, lerpPose(posesB[3], boxFinal, kO, 0.5));
-      const lidAbove = { pos: FINAL.clone().add(V(0, Hh + 0.9, 0)), rx: 2 * Math.PI, ry: boxFinal.ry };
-      const lidOn = { pos: FINAL.clone().add(V(0, Hh + T, 0)), rx: 2 * Math.PI, ry: boxFinal.ry };
+      const boxFinal = { pos: FINAL.clone(), rx: 0, ry: 0.45 };
+      setPose(bx, lerpPose(CART_B, boxFinal, kO, 0.5));
+      // the lid lines up with the box: long side over long side (the box yaw, or the box yaw plus a half turn, whichever is nearer)
+      const lidAbove = { pos: FINAL.clone().add(V(0, Hh + 0.9, 0)), rx: 2 * Math.PI, ry: boxFinal.ry + Math.round((posesL[3].ry - boxFinal.ry) / Math.PI) * Math.PI };
+      const lidOn = { pos: FINAL.clone().add(V(0, Hh + T, 0)), rx: 2 * Math.PI, ry: lidAbove.ry };
       setPose(ld, kLid > 0 ? lerpPose(lidAbove, lidOn, kLid) : lerpPose(posesL[3], lidAbove, kO, 0.6));
+      bends = 8;
     }
 
     // camera: keyframes, with the PC to the right of the headline on the hero screen
@@ -399,7 +442,7 @@ async function start() {
     setRo('parts', s >= 0.2 ? '2' : '0');
     setRo('cut', (cutDone * MM / 1000).toFixed(1) + ' m');
     setRo('pierce', String(kC <= 0 ? 0 : d < boxEnd ? 1 : 2));
-    setRo('bends', String(s < 0.58 ? 0 : kB >= 1 ? 8 : stroke * 2 + (u > 0.55 ? 2 : 0)));
+    setRo('bends', String(bends));
   }
 
   // big words: each one shrinks to fit the width, so nothing is ever cut off
@@ -412,13 +455,19 @@ async function start() {
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight; VW = w; VH = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fitBig(); dirty = true; };
   const progress = () => { if (reduce) return 0; const r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp01(-r.top / span) : 1; };
   sec.classList.add('as-ready');
-  let cur = progress(), dirty = true, live = false, raf = 0, last = 0;
+  let cur = progress(), dirty = true, live = false, raf = 0, last = 0, stepped = false, prevNow = 0;
+  const slow = [];
   const frame = now => {
     raf = 0; const tgt = progress(), diff = tgt - cur;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     cur = Math.abs(diff) < 0.0004 ? tgt : cur + diff * (1 - Math.exp(-dt * 9));
-    if (dirty || diff !== 0) { pose(cur); renderer.render(scene, cam); dirty = false; }
-    if (live && Math.abs(tgt - cur) > 0) raf = requestAnimationFrame(frame); else last = 0;
+    if (dirty || diff !== 0) {
+      const t0 = performance.now(); pose(cur); renderer.render(scene, cam); dirty = false;
+      // if frames are slow on this device, step down once: lower resolution and no shadows (looks nearly the same, runs much lighter)
+      if (!stepped) { slow.push(now - (prevNow || now)); prevNow = now; if (slow.length > 40) slow.shift();
+        if (slow.length >= 40) { const m = slow.slice().sort((a, b) => a - b)[20]; if (m > 30) { stepped = true; dprCap = 1; renderer.setPixelRatio(1); key.castShadow = false; size(); } } }
+    }
+    if (live && Math.abs(tgt - cur) > 0) raf = requestAnimationFrame(frame); else { last = 0; prevNow = 0; }
   };
   function kick() { if (live && !raf) raf = requestAnimationFrame(frame); }
   new IntersectionObserver(es => { live = es[0].isIntersecting; if (live) { dirty = true; kick(); } }, { rootMargin: '100px' }).observe(sec);
@@ -427,7 +476,7 @@ async function start() {
   new ResizeObserver(() => { size(); kick(); }).observe(stage);
   if (document.fonts) document.fonts.ready.then(() => { fitBig(); });
   size(); pose(cur); renderer.render(scene, cam);
-  window.__xnStory = { pose: S => { cur = S; pose(S); renderer.render(scene, cam); } };   // for the page's own tests
+  window.__xnStory = { pose: S => { cur = S; pose(S); renderer.render(scene, cam); }, q: () => ({ dpr: renderer.getPixelRatio(), shadows: key.castShadow, stepped }) };   // for the page's own tests
 }
 
 function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
