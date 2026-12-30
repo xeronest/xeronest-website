@@ -561,6 +561,52 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 </section>
 </div>
 
+<style>
+#assemble{position:relative;height:100vh;height:100svh;background:#060C18;color:#fff}
+#assemble .as-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%)}
+#assemble .as-stage{position:absolute;inset:0}
+#assemble .as-gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
+#assemble .as-big{position:absolute;left:0;right:0;top:50%;z-index:1;margin:0;transform:translate3d(2%,-50%,0);white-space:nowrap;text-align:center;
+  font:750 clamp(72px,12vw,230px)/.86 Archivo,Inter,system-ui,sans-serif!important;font-stretch:118%;letter-spacing:0!important;color:#E8EEF7!important;opacity:.95;will-change:transform}
+#assemble h2.as-big{font-size:clamp(72px,12vw,230px)!important;line-height:.86!important;font-weight:750!important;color:#E8EEF7!important}
+#assemble .as-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-bottom:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;pointer-events:none}
+#assemble .as-steps{list-style:none;margin:0;padding:0;position:relative;width:min(420px,100%);min-height:96px}
+#assemble .as-step{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+#assemble .as-step.on{opacity:1;transform:none}
+#assemble .as-step b{display:block;font:650 22px/1.2 Archivo,Inter,system-ui,sans-serif;font-stretch:112%;color:#fff;margin-bottom:8px}
+#assemble .as-step span{display:block;font:400 15.5px/1.5 Inter,system-ui,sans-serif;color:#B9C6DB}
+#assemble .as-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#assemble .as-bar{width:180px;height:2px;background:rgba(255,255,255,.16)}
+#assemble .as-bar i{display:block;height:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
+#assemble .as-note{margin:0;font:500 12px/1 Inter,system-ui,sans-serif;color:#7F8FAA}
+#assemble:not(.as-ready) .as-gl{opacity:0}
+#assemble.as-ready{height:520vh}
+#assemble.as-ready.as-still{height:100vh;height:100svh}
+@media (max-width:760px){
+  #assemble.as-ready{height:430vh}
+  #assemble .as-big,#assemble h2.as-big{top:24%;font-size:21vw!important;line-height:.92!important;white-space:normal;padding:0 16px}
+  #assemble .as-copy{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:28px}
+  #assemble .as-side{align-items:flex-start}
+  #assemble .as-step b{font-size:19px}#assemble .as-step span{font-size:14.5px}
+}
+</style>
+<section id="assemble" aria-label="Illustration: a steel sheet is nested, cut and folded into an enclosure as you scroll">
+<div class="as-pin">
+<div class="as-stage"><h2 class="as-big">From one sheet</h2></div>
+<div class="as-copy c">
+<ol class="as-steps">
+<li class="as-step on"><b>Nested on the sheets you stock</b><span>Xeronest places the parts on your stock sheets and offcuts, and shows any sheets to buy.</span></li>
+<li class="as-step"><b>Cut time from the real path</b><span>Cut length, pierces and laser time come from the nest itself, not from a guess.</span></li>
+<li class="as-step"><b>The offcut is kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
+<li class="as-step"><b>Bent and welded in your shop</b><span>Bend and weld costing is in development. Today you add them as quote lines.</span></li>
+<li class="as-step"><b>Quoted before it is made</b><span>Material, cutting and your rates priced into one quote, ready for you to approve.</span></li>
+</ol>
+<div class="as-side"><div class="as-bar" aria-hidden="true"><i></i></div><p class="as-note">Illustration, drawn live as you scroll</p></div>
+</div>
+</div>
+</section>
+<script type="module" src="media/xn-assemble.js?v=a5"></script>
+
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>
 <figure class="wv"><video id="xn-film" controls muted playsinline preload="metadata" poster="media/xeronest-film-v2-poster.jpg" width="1920" height="1080" aria-label="Xeronest walkthrough: an RFQ email for 120 side panels in 10 gauge mild steel becomes a quote, is approved and sent, accepted online with a PO, nested on sheets and posted to the laser, where the operator starts cutting"><source src="https://app.xeronest.com/hq-media/xeronest-film-v4.mp4" type="video/mp4"></video><figcaption>Filmed on the Xeronest demo shop: sample customer and drawing, amounts in US dollars. Starts muted; turn the sound on for the voice-over. <a href="tour.html">Step through the walkthrough &rarr;</a></figcaption></figure>
