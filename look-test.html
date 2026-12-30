@@ -514,7 +514,7 @@ html.xi-lock{overflow:hidden}
    plain dark hero with the same headline, price and buttons. */
 #assemble{position:relative;background:#060C18;color:#fff}
 #assemble .as-pin{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%)}
-#assemble.as-ready{height:300vh}
+#assemble.as-ready{height:380vh}
 #assemble.as-ready .as-pin{position:sticky;top:0;height:100vh;height:100svh}
 #assemble.as-ready.as-still{height:auto}
 #assemble .as-stage{position:absolute;inset:0}
@@ -536,13 +536,15 @@ html.xi-lock{overflow:hidden}
 #assemble .as-offer{margin:0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#93A3BE}
 #assemble .as-offer a{color:#fff}
 /* story */
-#assemble .as-big{position:absolute;left:0;right:0;top:calc(76px + 3vh);z-index:1;margin:0;transform:translate3d(2%,0,0);white-space:nowrap;text-align:center;opacity:0;
-  font:750 clamp(64px,10.5vw,210px)/.86 Archivo,Inter,system-ui,sans-serif!important;font-stretch:118%;letter-spacing:0!important;color:#E8EEF7!important;will-change:transform,opacity}
+#assemble .as-big{position:absolute;left:0;right:0;top:calc(76px + 3vh);z-index:3;margin:0;opacity:0;pointer-events:none;
+  font:750 clamp(60px,10vw,200px)/.9 Archivo,Inter,system-ui,sans-serif!important;font-stretch:118%;letter-spacing:0!important;color:#E8EEF7!important}
+#assemble .as-big span{position:absolute;left:50%;top:0;white-space:nowrap;opacity:0;transform:translate(-50%,14px);transition:opacity .3s,transform .3s}
+#assemble .as-big span.on{opacity:.95;transform:translate(-50%,0);transition:opacity .4s .3s,transform .4s .3s}
 #assemble .as-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-bottom:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;pointer-events:none;opacity:0}
 #assemble:not(.as-ready) .as-copy,#assemble:not(.as-ready) .as-big{display:none}
 #assemble .as-steps{list-style:none;margin:0;padding:0;position:relative;width:min(440px,100%);min-height:118px}
 #assemble .as-step{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
-#assemble .as-step.on{opacity:1;transform:none;transition:opacity .35s .2s,transform .35s .2s}
+#assemble .as-step.on{opacity:1;transform:none;transition:opacity .35s .25s,transform .35s .25s}
 #assemble .as-step b{display:block;font:650 22px/1.2 Archivo,Inter,system-ui,sans-serif;font-stretch:112%;color:#fff;margin-bottom:8px}
 #assemble .as-step span{display:block;font:400 15.5px/1.5 Inter,system-ui,sans-serif;color:#B9C6DB}
 #assemble .as-step .btn{margin-top:16px;pointer-events:auto}
@@ -556,12 +558,12 @@ html.xi-lock{overflow:hidden}
 #assemble .as-bar i{display:block;height:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
 #assemble .as-note{margin:0;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#7F8FAA}
 @media (max-width:760px){
-  #assemble.as-ready{height:270vh}
+  #assemble.as-ready{height:340vh}
   #assemble .as-pin::before{background:linear-gradient(180deg,rgba(6,12,24,.9) 0,rgba(6,12,24,.75) 62%,rgba(6,12,24,0) 82%)}
   #assemble .as-intro{padding-top:92px;gap:16px}
   #assemble h1{font-size:34px!important}
   #assemble .as-lead{font-size:16px}
-  #assemble .as-big{top:calc(66px + 2vh);font-size:21vw!important;line-height:.92!important;white-space:normal;padding:0 16px}
+  #assemble .as-big{top:calc(66px + 2vh);font-size:17vw!important}
   #assemble .as-copy{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:28px}
   #assemble .as-side{align-items:flex-start;width:100%}
   #assemble .as-ro{grid-template-columns:repeat(4,1fr);gap:0 12px;width:100%}#assemble .as-ro dd{font-size:18px}#assemble .as-ro dt{font-size:11px}
@@ -571,7 +573,8 @@ html.xi-lock{overflow:hidden}
 <section id="assemble" aria-labelledby="as-h1">
 <span id="top"></span>
 <div class="as-pin">
-<div class="as-stage"><p class="as-big" aria-hidden="true">From one sheet</p></div>
+<div class="as-stage"></div>
+<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Offcut kept</span><span>Press brake</span><span>Quoted</span></p>
 <div class="as-intro c">
 <h1 id="as-h1">Your next customer quotation could be ready before you open the email</h1>
 <p class="as-lead">Xeronest reads the RFQ email and drawings, nests the parts on your sheets and prices the job at your machine rates, ready for you to approve.</p>
@@ -581,17 +584,18 @@ html.xi-lock{overflow:hidden}
 </div>
 <div class="as-copy c">
 <ol class="as-steps">
-<li class="as-step on"><b>Nested on the sheets you stock</b><span>Xeronest places the parts on your stock sheets and offcuts, and shows any sheets to buy.</span></li>
-<li class="as-step"><b>Cut time from the real path</b><span>Cut length, pierces and laser time come from the nest itself, not from a guess.</span></li>
-<li class="as-step"><b>The offcut is kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
-<li class="as-step"><b>Bent and welded in your shop</b><span>Bend and weld costing is in development. Today you add them as quote lines.</span></li>
+<li class="as-step on"><b>The RFQ email arrives</b><span>Drawings and a parts list land in your sales mailbox, as they do today. Real screen, demo shop.</span></li>
+<li class="as-step"><b>The quote comes out ready</b><span>Xeronest reads the email and drawings and prices the job at your rates. Real screen, demo shop.</span></li>
+<li class="as-step"><b>Nested and cut on your laser</b><span>Cut length, pierces and laser time come from the real nest, not from a guess.</span></li>
+<li class="as-step"><b>Parts off, offcut kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
+<li class="as-step"><b>To the press brake</b><span>The operator's screen shows the next job and its bending drawing. Bend costing is in development; today bends go on the quote as lines.</span></li>
 <li class="as-step"><b>Quoted before it is made</b><span>Material, cutting and your rates priced into one quote, ready for you to approve.</span><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make Xeronest yours</a></li>
 </ol>
-<div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Sheet used</dt><dd data-ro="use">0%</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">Illustration on a 2500 x 1250 mm sheet. The numbers come from the drawn parts.</p></div>
+<div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Bends</dt><dd data-ro="bends">0</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">Illustration on a 2500 x 1250 mm sheet. The numbers come from the drawn parts; the two screens are real.</p></div>
 </div>
 </div>
 </section>
-<script type="module" src="media/xn-assemble.js?v=b3"></script>
+<script type="module" src="media/xn-story.js?v=s5"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>
