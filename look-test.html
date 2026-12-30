@@ -569,6 +569,23 @@ html.xi-lock{overflow:hidden}
 #assemble .as-ro dd{margin:0;font:650 24px/1 Archivo,Inter,system-ui,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;color:#fff;min-width:4.2ch}
 #assemble .as-bar{width:100%;height:2px;background:rgba(255,255,255,.16)}
 #assemble .as-bar i{display:block;height:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
+#assemble .as-bar.as-chaps{display:flex;gap:3px;height:auto;background:none}
+#assemble .as-chap{flex:1 1 0;min-width:6px;height:14px;padding:6px 0;margin:0;border:0;background:none;cursor:pointer;position:relative}
+#assemble .as-chap::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.18);transition:height .15s,top .15s}
+#assemble .as-chap:hover::before,#assemble .as-chap:focus-visible::before{top:5px;height:4px}
+#assemble .as-chap i{position:absolute;left:0;top:6px;height:2px;width:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
+#assemble .as-chap:hover i,#assemble .as-chap:focus-visible i{top:5px;height:4px}
+#assemble .as-chap:focus-visible{outline:2px solid #4D9BFF;outline-offset:2px}
+/* the big ending: the offer, centred over the finished part */
+#assemble .as-endcard{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:0 24px;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(6,12,26,.78),rgba(6,12,26,.35) 70%,rgba(6,12,26,0))}
+#assemble.as-endon .as-endcard{opacity:1;visibility:visible;transition:opacity .6s}
+#assemble.as-endon .as-copy,#assemble.as-endon .as-big,#assemble.as-endon .as-labels{opacity:0!important;visibility:hidden}
+#assemble .as-endcard h2{margin:0;max-width:16ch;font:750 clamp(40px,5.4vw,86px)/1.02 Archivo,Inter,system-ui,sans-serif!important;font-size:clamp(40px,5.4vw,86px)!important;font-stretch:112%;color:#fff!important;text-wrap:balance}
+#assemble .as-endcard .as-end-l{margin:0;font:600 clamp(19px,1.7vw,26px)/1.35 Inter,system-ui,sans-serif;color:#fff}
+#assemble .as-endcard .as-end-s{margin:0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#A9B7CE}
+#assemble .as-endcard .as-end-b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+#assemble .as-endcard .btn{pointer-events:auto;font-size:17px!important;min-height:54px!important;padding:0 28px!important;display:inline-flex;align-items:center}
+#assemble:not(.as-endon) .as-endcard .btn{pointer-events:none}
 #assemble .as-note{margin:0;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#7F8FAA}
 @media (max-width:760px){
   #assemble .as-pin::before{background:linear-gradient(180deg,rgba(6,12,24,.9) 0,rgba(6,12,24,.75) 62%,rgba(6,12,24,0) 82%)}
@@ -587,7 +604,7 @@ html.xi-lock{overflow:hidden}
 <div class="as-pin">
 <div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div>
 <div class="as-labels" aria-hidden="true"><span data-l="fibre">Fibre in</span><span data-l="collimator">Collimating lens</span><span data-l="focus">Focusing lens</span><span data-l="cover">Cover glass</span><span data-l="nozzle">Nozzle and height sensor</span></div>
-<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Nested</span><span>Laser cut</span><span>Inside the head</span><span>Offcut kept</span><span>Press brake</span><span>Finished</span><span>It&rsquo;s yours</span></p>
+<p class="as-big" aria-hidden="true"><span>Email in</span><span>Drawings read</span><span>Xero Draw</span><span>Quote out</span><span>Approved</span><span>Nested</span><span>Laser cut</span><span>Inside the head</span><span>Offcut kept</span><span>Press brake</span><span>Finished</span><span></span></p>
 <div class="as-ctl-wrap"><button class="as-ctl" type="button" aria-label="Pause the film">Pause</button></div>
 <div class="as-intro c">
 <h1 id="as-h1">Your next customer quotation could be ready before you open the email</h1>
@@ -596,23 +613,27 @@ html.xi-lock{overflow:hidden}
 <div class="as-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Make it mine today</a><a class="btn s" href="demo.html">Open the demo workspace</a></div>
 <p class="as-offer"><b>Yours for 60 days</b> on the Core plan. Card needed, nothing to pay today. Not happy? Give it back and you pay nothing. Prefer to buy now? <a href="pricing.html#build">Choose your plan</a>.</p>
 </div>
+<div class="as-endcard" aria-hidden="true"><h2>We give it to you for 60 days.</h2><p class="as-end-l">Not happy? Give it back and you pay nothing.</p><p class="as-end-s">Core plan. Card needed, nothing to pay today.</p><div class="as-end-b"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make it mine today</a><a class="btn s" href="pricing.html#build" tabindex="-1">Buy now</a></div></div>
 <div class="as-copy c">
 <ol class="as-steps">
 <li class="as-step on"><b>The RFQ email arrives</b><span>Drawings and a parts list land in your sales mailbox, as they do today. Real screen, demo shop.</span></li>
-<li class="as-step"><b>The quote comes out ready</b><span>Xeronest reads the email and drawings and prices the job at your rates. Real screen, demo shop.</span></li>
+<li class="as-step"><b>The drawings are read</b><span>DXF, DWG, STEP, PDF and .ws workspace files. Material, thickness and quantity are taken from the email and the file, each showing where it came from. Real screen, demo shop.</span></li>
+<li class="as-step"><b>Fix or draw it in Xero Draw</b><span>Open contours and doubled lines are flagged before anything is priced. Fix the drawing, or draw a part from a standard shape. Real screen, demo shop.</span></li>
+<li class="as-step"><b>The quote comes out ready</b><span>Priced at your machine rates and material prices, ready for you to approve. Real screen, demo shop.</span></li>
+<li class="as-step"><b>Approved, sent, job card made</b><span>The quote goes out as a reply in the customer's own email thread. When they accept, the price is locked and the order and job cards are made. Real screens, demo shop.</span></li>
 <li class="as-step"><b>Nested on your sheets</b><span>Every part is placed on your real sheet sizes, with your part gap, before the laser is booked. Real screen, demo shop: 120 parts on 2 sheets, sheet 1 86.3% used.</span></li>
-<li class="as-step"><b>Cut on your laser</b><span>Cut length, pierces and laser time come from the real nest, not from a guess.</span></li>
+<li class="as-step"><b>Cut on your laser</b><span>The operator's screen shows the program, the sheets and what's up next. Cut length, pierces and laser time come from the real nest. Real screen, demo shop.</span></li>
 <li class="as-step"><b>Inside the cutting head</b><span>The beam leaves the fibre, is made parallel, then focused to a point on the sheet. Cut time uses the cutting speed for your laser, material and thickness.</span></li>
-<li class="as-step"><b>Parts off, offcut kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
-<li class="as-step"><b>To the press brake</b><span>The operator's screen shows the next job and its bending drawing. Bend costing is in development; today bends go on the quote as lines.</span></li>
-<li class="as-step"><b>Finished, as quoted</b><span>Made to the quote you approved. Email, quote, nest, cut and production in one system.</span></li>
-<li class="as-step"><b>Now make it yours</b><span>Yours for 60 days on the Core plan. Card needed, nothing to pay today. Not happy? Give it back and you pay nothing.</span><span class="as-end"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make it mine today</a><a class="btn s" href="pricing.html#build" tabindex="-1">Buy now</a></span></li>
+<li class="as-step"><b>Offcut kept, stock up to date</b><span>What is left of the sheet is saved as an offcut, with its size and value. Replenishment shows what is running low, and your buyer raises the order to the supplier.</span></li>
+<li class="as-step"><b>To the press brake</b><span>One part at a time, long sides first. The operator's screen shows the next job and its bending drawing, and bends are priced per bend on the quote.</span></li>
+<li class="as-step"><b>Finished, as quoted</b><span>Made to the quote you approved. Email, quote, nest, cut, stock and production in one system.</span></li>
+<li class="as-step as-step-end" aria-hidden="true"><b></b><span></span></li>
 </ol>
 <div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Bends</dt><dd data-ro="bends">0</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">Illustration on a 2500 x 1250 mm sheet. The numbers come from the drawn parts; the three app screens are real (demo shop).</p></div>
 </div>
 </div>
 </section>
-<script defer src="media/xn-film.js?v=v7"></script>
+<script defer src="media/xn-film.js?v=v8"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>

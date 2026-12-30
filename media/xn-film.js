@@ -1,4 +1,5 @@
-// Xeronest opening film (test page only, 30 Dec 2026).
+// Xeronest opening film (test page only, 30 Dec 2026). v8 (18:28 "make the video longer, tell the whole story, the end big"):
+// about 55 s, 11 chapters plus a big offer ending that stays on screen, and a chapter bar to jump to any chapter.
 // Bryan 14:45 "rather an animated video", 16:04 "still only moves when a scroll": the film now plays by itself.
 // The approved 3D story (xn-story.js) is rendered offline into a film: wide for computers, tall for phones, about 30 s,
 // paced so every caption stays on screen at least 2.5 s. It plays once, muted, when the hero is on screen (after the
@@ -16,7 +17,7 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f7';   // bump with every re-render so no browser keeps the old film
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f8';   // bump with every re-render so no browser keeps the old film
   vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { sec.classList.add('as-still'); return; }
 
@@ -25,6 +26,8 @@
   var labs = [].slice.call(sec.querySelectorAll('.as-labels span'));
   var intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big'), bar = sec.querySelector('.as-bar i');
   var btn = sec.querySelector('.as-ctl');
+  var endcard = sec.querySelector('.as-endcard'), endBtns = endcard ? [].slice.call(endcard.querySelectorAll('a')) : [];
+  var END = steps.length - 1;   // the last step is the offer ending
   var ro = {}; ['parts', 'cut', 'pierce', 'bends'].forEach(function (k) { ro[k] = sec.querySelector('[data-ro=' + k + ']'); });
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -48,6 +51,25 @@
     fitBig(); if (document.fonts) document.fonts.ready.then(fitBig);
     addEventListener('resize', function () { fitBig(); shown = -1; draw(); });
 
+    // chapter bar: one segment per chapter, sized by its length in the film; click or tap to jump there
+    var chaps = null, barEl = sec.querySelector('.as-bar');
+    if (barEl) {
+      var starts = []; T.rows.forEach(function (r, i) { if (starts[r[0]] === undefined) starts[r[0]] = i; });
+      starts[0] = 0;
+      barEl.classList.add('as-chaps'); barEl.textContent = ''; barEl.setAttribute('role', 'group'); barEl.setAttribute('aria-label', 'Chapters');
+      chaps = [];
+      for (var c = 0; c < starts.length; c++) {
+        if (starts[c] === undefined) continue;
+        var nx = N; for (var d = c + 1; d < starts.length; d++) if (starts[d] !== undefined) { nx = starts[d]; break; }
+        var name = c === END ? 'The offer' : (bigs[c] ? bigs[c].textContent : 'Chapter ' + (c + 1));
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'as-chap'; b.title = name; b.setAttribute('aria-label', 'Jump to: ' + name);
+        b.style.flexGrow = String(nx - starts[c]);
+        var fill = document.createElement('i'); b.appendChild(fill); barEl.appendChild(b);
+        (function (at) { b.addEventListener('click', function () { vid.currentTime = (at + 0.5) / fps; shown = -1; draw(); play(); }); })(starts[c]);
+        chaps.push({ a: starts[c], b: nx, fill: fill, u: -1 });
+      }
+    }
+
     function draw() {
       var f = Math.min(N - 1, Math.max(0, Math.round(vid.currentTime * fps)));
       if (f === shown) return; shown = f;
@@ -59,8 +81,14 @@
       sec.style.setProperty('--as-k', k.toFixed(3));
       var on = row[0];
       steps.forEach(function (el, i) { el.classList.toggle('on', i === on); el.querySelectorAll('a').forEach(function (a) { a.tabIndex = i === on && k > 0.5 ? 0 : -1; }); });
+      var endOn = endcard && on === END;
+      if (sec.classList.contains('as-endon') !== endOn) {
+        sec.classList.toggle('as-endon', endOn); endcard.setAttribute('aria-hidden', endOn ? 'false' : 'true');
+        endBtns.forEach(function (a) { a.tabIndex = endOn ? 0 : -1; });
+      }
       bigs.forEach(function (el, i) { el.classList.toggle('on', i === on); });
-      if (bar) bar.style.transform = 'scaleX(' + (f / (N - 1)).toFixed(4) + ')';
+      if (chaps) chaps.forEach(function (c) { var u = clamp01((f - c.a) / Math.max(1, c.b - c.a)); if (c.u !== u) { c.u = u; c.fill.style.transform = 'scaleX(' + u.toFixed(4) + ')'; } });
+      else if (bar) bar.style.transform = 'scaleX(' + (f / (N - 1)).toFixed(4) + ')';
       setText(ro.parts, row[1]); setText(ro.cut, row[2]); setText(ro.pierce, row[3]); setText(ro.bends, row[4]);
       var L = row[5];
       if (!L) labs.forEach(function (el) { el.style.opacity = '0'; });
@@ -90,12 +118,8 @@
       if (p && p.catch) p.catch(function () { wantPlay = false; setBtn(); });   // autoplay refused (e.g. low-power mode): wait for the button
       setBtn();
     }
-    // at the end: fade back to the first frame (headline and buttons), stay there with Replay
-    vid.addEventListener('ended', function () {
-      ended = true; wantPlay = false;
-      sec.classList.add('as-fading');
-      setTimeout(function () { vid.currentTime = 0; shown = -1; draw(); sec.classList.remove('as-fading'); setBtn(); }, 450);
-    });
+    // at the end: stay on the offer with Replay (Bryan 18:28: "the end big")
+    vid.addEventListener('ended', function () { ended = true; wantPlay = false; shown = -1; draw(); setBtn(); });
     if (btn) btn.addEventListener('click', function () {
       if (ended) { vid.currentTime = 0; play(); }
       else if (vid.paused) play();

@@ -95,7 +95,21 @@ async function start() {
   box(0.16, 0.7, 0.08, black, 0, 1.75, -0.28, pc); box(0.9, 0.03, 0.5, black, 0, 1.455, -0.2, pc);
   box(1.5, 0.035, 0.42, dark, 0, 1.46, 0.55, pc); box(0.14, 0.04, 0.22, dark, 1.0, 1.46, 0.6, pc);
   const tex = (url) => { const t = new THREE.TextureLoader().load(url, () => { dirty = true; kick(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-  const screenMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-1-rfq.jpg'), toneMapped: false });
+  const fitTex = (url) => {                                          // a real screen fitted (never stretched) to the monitor
+    const c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(2048 * SCH / SCW);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const im = new Image(); im.onload = () => {
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, 1, 1); const px = g.getImageData(0, 0, 1, 1).data;
+      g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; g.fillRect(0, 0, c.width, c.height);
+      const sc = Math.min(c.width / im.width, c.height / im.height), w = im.width * sc, h = im.height * sc;
+      g.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h); t.needsUpdate = true; dirty = true; kick();
+    }; im.src = url; return t;
+  };
+  // the monitor follows the job: RFQ email, drawings read, Xero Draw, back to the RFQ for the quote, send, order and job card
+  const SCREENS = [[0, tex('media/tour-1-rfq.jpg')], [0.02, fitTex('media/tour-2-read.jpg')], [0.04, fitTex('media/feat-standard-shapes.jpg')],
+    [0.075, null], [0.12, fitTex('media/tour-5-send.jpg')], [0.136, fitTex('media/tour-6-order.jpg')]];
+  SCREENS[3][1] = SCREENS[0][1];
+  const screenMat = new THREE.MeshBasicMaterial({ map: SCREENS[0][1], toneMapped: false });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCW, SCH), screenMat); screen.position.set(0, 2.55, -0.16); pc.add(screen);
   const screenGlow = new THREE.PointLight(0x5a9bff, 0.8, 4, 2); screenGlow.position.set(0, 2.5, 0.6); pc.add(screenGlow);
   // the quote card: a real demo-shop price screen (580 x 492), with a thin dark frame
@@ -112,6 +126,13 @@ async function start() {
   const ncardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-3-nest.jpg'), toneMapped: false, transparent: true });
   ncard.add(new THREE.Mesh(new THREE.PlaneGeometry(NW, NH), ncardMat));
   const ncardFrame = ncard.children[0];
+  // the laser operator's screen: the real demo-shop program screen (1600 x 508: NEST-0001, MS 3.416 mm, all 2 sheets cut)
+  const ocard = new THREE.Group(); scene.add(ocard);
+  const OW = 3.0, OH = OW * 508 / 1600;
+  box(OW + 0.06, OH + 0.06, 0.02, black, 0, 0, -0.012, ocard);
+  const ocardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-7-cut.jpg'), toneMapped: false, transparent: true });
+  ocard.add(new THREE.Mesh(new THREE.PlaneGeometry(OW, OH), ocardMat));
+  const ocardFrame = ocard.children[0];
 
   // laser: frame, slats, rails, gantry bridge on legs, carriage, fibre cutting head
   const laser = new THREE.Group(); scene.add(laser);
@@ -339,6 +360,10 @@ async function start() {
   // ---- camera keyframes (story progress -> position, target)
   const KEYS = [
     [0.00, [XPC + 4.4, 3.5, 8.2], [XPC, 2.05, 0]],
+    [0.018, [XPC + 1.1, 2.75, 4.3], [XPC + 0.05, 2.5, -0.1]],        // close on the monitor: the drawings, Xero Draw
+    [0.07, [XPC + 0.8, 2.7, 4.0], [XPC + 0.05, 2.5, -0.1]],
+    [0.122, [XPC + 1.5, 2.75, 4.8], [XPC + 0.3, 2.45, 0.1]],          // the send and order screens stay readable
+    [0.14, [XPC + 1.7, 2.8, 5.0], [XPC + 0.3, 2.42, 0.2]],
     [0.15, [XPC + 2.9, 2.9, 6.0], [XPC + 0.35, 2.35, 0.9]],
     [0.19, [XPC + 2.6, 2.95, 6.4], [XPC + 0.1, 2.35, 0.9]],          // hold at the PC while the nest comes out
     [0.225, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
@@ -359,7 +384,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.08, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, quote, nest, cut, x-ray, offcut, brake, finished: each at least 2.5 s in the film
+  const STOPS = [0, 0.02, 0.04, 0.08, 0.12, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, drawings, Xero Draw, quote, approved, nest, cut, x-ray, offcut, brake, finished
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1, lastLabels = [];
@@ -376,7 +401,7 @@ async function start() {
 
     // 1 quote out of the PC (0..0.12), 2 card flies to the laser (0.12..0.25)
     const scr = V(XPC, 2.55, -0.12);
-    const kQ = easeIO(clamp01((s - 0.08) / 0.065)), kF = easeIO(clamp01((s - 0.19) / 0.045));   // the RFQ shows first; the quote comes out in its own chapter; both cards fly once the nest is out
+    const kQ = easeIO(clamp01((s - 0.08) / 0.035)), kF = easeIO(clamp01((s - 0.19) / 0.045));   // the RFQ shows first; the quote comes out in its own chapter; both cards fly once the nest is out
     const out = V(XPC + 0.55, 2.75, 1.5), into = V(-0.4, Y0 + 0.9, 0.2);
     card.position.copy(scr.clone().lerp(out, kQ).lerp(into, kF)).add(V(0, Math.sin(Math.PI * kF) * 1.6, 0));
     card.scale.setScalar((0.55 + 0.45 * kQ) * (1 - 0.82 * kF));
@@ -391,8 +416,17 @@ async function start() {
     ncard.rotation.set(-0.05 * kN - (Math.PI / 2 - 0.05) * kF, 0.12 * kN * (1 - kF), 0);
     ncardMat.opacity = kF > 0.7 ? 1 - (kF - 0.7) / 0.3 : 1; ncardFrame.visible = ncardMat.opacity > 0.3;
     ncard.visible = s > 0.148 && ncardMat.opacity > 0.01;
-    card.position.add(V(1.15, 0.25, -0.7).multiplyScalar(kN * (1 - kF))); card.scale.multiplyScalar(1 - 0.25 * kN * (1 - kF));   // the quote steps back for the nest
-    screenMat.color.setScalar(1 - 0.35 * kQ);                        // the screen dims a little as the quote leaves it
+    const kA = Math.max(easeIO(clamp01((s - 0.117) / 0.01)), kN) * (1 - kF);   // the quote steps aside for the send and order screens, then the nest
+    card.position.add(V(1.25, 0.25, -0.75).multiplyScalar(kA)); card.scale.multiplyScalar(1 - 0.28 * kA);
+    let scrMap = SCREENS[0][1], dip = 1;
+    SCREENS.forEach(([at, t]) => { if (s >= at) scrMap = t; const d = Math.abs(s - at); if (at > 0 && d < 0.004) dip = Math.min(dip, 0.35 + 0.65 * d / 0.004); });
+    if (screenMat.map !== scrMap) { screenMat.map = scrMap; screenMat.needsUpdate = true; }
+    screenMat.color.setScalar(dip * (1 - 0.3 * kQ * (s < 0.12 ? 1 : 0.3)));   // a short blink between screens; dims a little while the quote is out
+    // the operator's screen rises beside the laser while it cuts
+    const kO = easeIO(clamp01((s - 0.255) / 0.012)) * (1 - easeIO(clamp01((s - 0.305) / 0.012)));
+    ocard.visible = kO > 0.01; ocardMat.opacity = kO; ocardFrame.visible = kO > 0.4;
+    ocard.position.set(phone ? 0.6 : 2.9, (phone ? 3.1 : 2.2) + 0.3 * kO, phone ? -0.5 : 0.4); ocard.scale.setScalar(0.85 + 0.15 * kO);
+    { const cp = camAt(s).p; ocard.lookAt(cp.x, ocard.position.y + 0.6, cp.z); }   // faces the camera's planned spot, not last frame's
 
     // nest outlines appear as the job reaches the laser, fade once cutting is under way
     // the screen lies down on the sheet; the job's parts glide and turn into their nested places
