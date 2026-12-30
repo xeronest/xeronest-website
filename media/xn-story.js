@@ -23,9 +23,11 @@ async function start() {
 
   const stage = sec.querySelector('.as-stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // ?render=<pixel ratio>: offline frame rendering for the film (best quality, no automatic step-down)
+  const RENDER = (location.search.match(/[?&]render=([\d.]+)/) || [])[1];
   const lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-  let dprCap = phone || lowEnd ? 1.25 : 2;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
+  let dprCap = RENDER ? Number(RENDER) : phone || lowEnd ? 1.25 : 2;
+  renderer.setPixelRatio(RENDER ? dprCap : Math.min(devicePixelRatio || 1, dprCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -41,7 +43,7 @@ async function start() {
 
   // one key light that follows the action (so its shadow stays sharp), a cool rim, the floor and a faint workshop grid
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true;
-  key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);   // lighter on phones Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -5, near: 1, far: 34 });
+  key.shadow.mapSize.set(RENDER ? 4096 : phone ? 1024 : 2048, RENDER ? 4096 : phone ? 1024 : 2048);   // lighter on phones Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -5, near: 1, far: 34 });
   key.shadow.radius = 5; key.shadow.bias = -0.0004; scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0x9cc3ff, 0.8); rim.position.set(6, 4, -8); scene.add(rim);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShadowMaterial({ opacity: 0.42 }));
@@ -455,7 +457,7 @@ async function start() {
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight; VW = w; VH = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fitBig(); dirty = true; };
   const progress = () => { if (reduce) return 0; const r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp01(-r.top / span) : 1; };
   sec.classList.add('as-ready');
-  let cur = progress(), dirty = true, live = false, raf = 0, last = 0, stepped = false, prevNow = 0;
+  let cur = progress(), dirty = true, live = false, raf = 0, last = 0, stepped = !!RENDER, prevNow = 0;
   const slow = [];
   const frame = now => {
     raf = 0; const tgt = progress(), diff = tgt - cur;

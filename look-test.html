@@ -518,8 +518,7 @@ html.xi-lock{overflow:hidden}
 #assemble.as-ready .as-pin{position:sticky;top:0;height:100vh;height:100svh}
 #assemble.as-ready.as-still{height:auto}
 #assemble .as-stage{position:absolute;inset:0}
-#assemble .as-gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
-#assemble:not(.as-ready) .as-gl{opacity:0}
+#assemble .as-film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:1;background:#060C18}
 /* scrim behind the headline on the hero screen, so the sheet never fights the text */
 #assemble .as-pin::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(6,12,24,.86) 0,rgba(6,12,24,.6) 30%,rgba(6,12,24,0) 50%);opacity:calc(1 - var(--as-k,0))}
 #assemble .as-pin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(rgba(6,12,24,0),rgba(6,12,24,.78) 62%,rgba(6,12,24,.92));opacity:var(--as-k,0)}
@@ -573,7 +572,7 @@ html.xi-lock{overflow:hidden}
 <section id="assemble" aria-labelledby="as-h1">
 <span id="top"></span>
 <div class="as-pin">
-<div class="as-stage"></div>
+<div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div>
 <p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Offcut kept</span><span>Press brake</span><span>Quoted</span></p>
 <div class="as-intro c">
 <h1 id="as-h1">Your next customer quotation could be ready before you open the email</h1>
@@ -595,7 +594,7 @@ html.xi-lock{overflow:hidden}
 </div>
 </div>
 </section>
-<script type="module" src="media/xn-story.js?v=s12"></script>
+<script defer src="media/xn-film.js?v=v1"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>
