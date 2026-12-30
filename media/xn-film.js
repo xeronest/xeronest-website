@@ -16,6 +16,7 @@
 
   var steps = [].slice.call(sec.querySelectorAll('.as-step')), bigs = [].slice.call(sec.querySelectorAll('.as-big span'));
   var intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big'), bar = sec.querySelector('.as-bar i');
+  var labs = [].slice.call(sec.querySelectorAll('.as-labels span'));
   var ro = {}; ['parts', 'cut', 'pierce', 'bends'].forEach(function (k) { ro[k] = sec.querySelector('[data-ro=' + k + ']'); });
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -46,7 +47,26 @@
 
     function progress() { var r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp01(-r.top / span) : 0; }
     var cur = progress(), raf = 0, last = 0, wantT = -1, shown = -1;
-    vid.addEventListener('seeked', function () { if (wantT >= 0 && Math.abs(vid.currentTime - wantT) > 0.5 / fps) vid.currentTime = wantT; });
+    // Some phones (older iPhones especially) seek slowly. If the first seeks take long, switch to "chase": the film plays
+    // forward at up to 4x towards the scroll position instead of jumping, and only jumps when you scroll back up.
+    var seekAt = 0, seekTimes = [], chase = false, chaseRaf = 0;
+    function seekTo(t) { seekAt = performance.now(); vid.currentTime = t; }
+    vid.addEventListener('seeked', function () {
+      if (seekAt && !chase) { seekTimes.push(performance.now() - seekAt);
+        if (seekTimes.length >= 5) { var m = seekTimes.slice().sort(function (a, b) { return a - b; })[2]; if (m > 220) { chase = true; chaseLoop(); } } }
+      seekAt = 0;
+      if (!chase && wantT >= 0 && Math.abs(vid.currentTime - wantT) > 0.5 / fps) seekTo(wantT);
+    });
+    function chaseLoop() {
+      if (chaseRaf) return;
+      chaseRaf = requestAnimationFrame(function step() {
+        chaseRaf = 0; var d = wantT - vid.currentTime;
+        if (d > 0.06) { vid.playbackRate = Math.min(4, Math.max(1, d * 1.5)); if (vid.paused) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } }
+        else if (d < -0.3) { vid.pause(); if (!vid.seeking) vid.currentTime = wantT; }
+        else if (!vid.paused) vid.pause();
+        if (Math.abs(d) > 0.06 || !vid.paused) chaseRaf = requestAnimationFrame(step);
+      });
+    }
 
     function draw(S) {
       var k = ease(clamp01((S - 0.02) / 0.07)), s = clamp01((S - 0.09) / 0.89);
@@ -58,13 +78,23 @@
       var f = Math.round(S * (N - 1)), row = T.rows[f];
       if (f !== shown) {
         shown = f; wantT = f / fps;
-        if (!vid.seeking) vid.currentTime = wantT;
+        if (chase) chaseLoop(); else if (!vid.seeking) seekTo(wantT);
       }
       var on = row[0];
       steps.forEach(function (el, i) { el.classList.toggle('on', i === on); var a = el.querySelector('a'); if (a) a.tabIndex = i === on && k > 0.5 ? 0 : -1; });
       bigs.forEach(function (el, i) { el.classList.toggle('on', i === on); });
       if (bar) bar.style.transform = 'scaleX(' + s + ')';
       setText(ro.parts, row[1]); setText(ro.cut, row[2]); setText(ro.pierce, row[3]); setText(ro.bends, row[4]);
+      // X-ray labels: anchored to the optics in the frame (positions recorded at render time, as fractions of the frame).
+      // The film is shown with object-fit: cover, so map the frame fractions through the same crop.
+      var L = row[5];
+      if (!L) labs.forEach(function (el) { el.style.opacity = '0'; });
+      if (L && labs.length) {
+        var pin = sec.querySelector('.as-pin'), W = pin.clientWidth, H = pin.clientHeight, ar = T.aspect || (phone ? 720 / 1558 : 16 / 9);
+        var dw = Math.max(W, H * ar), dh = dw / ar, ox = (W - dw) / 2, oy = (H - dh) / 2;
+        var limit = (copy ? copy.offsetTop : H) - 14;                  // a label never sits over the captions or the readout
+        labs.forEach(function (el, i) { var p = L[i]; if (!p) return; var y = oy + p[1] * dh; el.style.opacity = y < limit ? String(p[2]) : '0'; if (p[2] > 0) el.style.transform = 'translate(' + (ox + p[0] * dw).toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateY(-50%)'; });
+      }
     }
     function frame(now) {
       raf = 0; var tgt = progress(), diff = tgt - cur;
@@ -76,6 +106,6 @@
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     addEventListener('scroll', kick, { passive: true });
     draw(cur);
-    window.__xnFilm = { draw: function (S) { cur = S; draw(S); }, frames: N };   // for the page's own tests
+    window.__xnFilm = { draw: function (S) { cur = S; draw(S); }, frames: N, mode: function () { return { chase: chase, seeks: seekTimes.slice() }; }, forceChase: function () { chase = true; chaseLoop(); } };   // for the page's own tests
   }
 })();

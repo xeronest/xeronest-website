@@ -539,6 +539,11 @@ html.xi-lock{overflow:hidden}
   font:750 clamp(60px,10vw,200px)/.9 Archivo,Inter,system-ui,sans-serif!important;font-stretch:118%;letter-spacing:0!important;color:#E8EEF7!important}
 #assemble .as-big span{position:absolute;left:50%;top:0;white-space:nowrap;opacity:0;transform:translate(-50%,14px);transition:opacity .3s,transform .3s}
 #assemble .as-big span.on{opacity:.95;transform:translate(-50%,0);transition:opacity .4s .3s,transform .4s .3s}
+#assemble .as-labels{position:absolute;inset:0;z-index:3;pointer-events:none}
+#assemble .as-labels span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:600 13px/1 Inter,system-ui,sans-serif;color:#E8F1FF;padding-left:96px;transform:translate(0,-50%);text-shadow:0 1px 8px rgba(6,12,24,.9)}
+#assemble .as-labels span::before{content:"";position:absolute;left:0;top:50%;width:88px;height:1px;background:rgba(156,202,255,.85)}
+#assemble .as-labels span::after{content:"";position:absolute;left:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#9CCAFF}
+@media (max-width:760px){#assemble .as-labels span{font-size:11px;padding-left:52px}#assemble .as-labels span::before{width:46px}}
 #assemble .as-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-bottom:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;pointer-events:none;opacity:0}
 #assemble:not(.as-ready) .as-copy,#assemble:not(.as-ready) .as-big{display:none}
 #assemble .as-steps{list-style:none;margin:0;padding:0;position:relative;width:min(440px,100%);min-height:118px}
@@ -573,7 +578,8 @@ html.xi-lock{overflow:hidden}
 <span id="top"></span>
 <div class="as-pin">
 <div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div>
-<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Offcut kept</span><span>Press brake</span><span>Quoted</span></p>
+<div class="as-labels" aria-hidden="true"><span data-l="fibre">Fibre in</span><span data-l="collimator">Collimating lens</span><span data-l="focus">Focusing lens</span><span data-l="cover">Cover glass</span><span data-l="nozzle">Nozzle and height sensor</span></div>
+<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Inside the head</span><span>Offcut kept</span><span>Press brake</span><span>Quoted</span></p>
 <div class="as-intro c">
 <h1 id="as-h1">Your next customer quotation could be ready before you open the email</h1>
 <p class="as-lead">Xeronest reads the RFQ email and drawings, nests the parts on your sheets and prices the job at your machine rates, ready for you to approve.</p>
@@ -586,6 +592,7 @@ html.xi-lock{overflow:hidden}
 <li class="as-step on"><b>The RFQ email arrives</b><span>Drawings and a parts list land in your sales mailbox, as they do today. Real screen, demo shop.</span></li>
 <li class="as-step"><b>The quote comes out ready</b><span>Xeronest reads the email and drawings and prices the job at your rates. Real screen, demo shop.</span></li>
 <li class="as-step"><b>Nested and cut on your laser</b><span>Cut length, pierces and laser time come from the real nest, not from a guess.</span></li>
+<li class="as-step"><b>Inside the cutting head</b><span>The beam leaves the fibre, is made parallel, then focused to a point on the sheet. Cut time uses the cutting speed for your laser, material and thickness.</span></li>
 <li class="as-step"><b>Parts off, offcut kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
 <li class="as-step"><b>To the press brake</b><span>The operator's screen shows the next job and its bending drawing. Bend costing is in development; today bends go on the quote as lines.</span></li>
 <li class="as-step"><b>Quoted before it is made</b><span>Material, cutting and your rates priced into one quote, ready for you to approve.</span><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make Xeronest yours</a></li>
@@ -594,7 +601,7 @@ html.xi-lock{overflow:hidden}
 </div>
 </div>
 </section>
-<script defer src="media/xn-film.js?v=v1"></script>
+<script defer src="media/xn-film.js?v=v5"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>

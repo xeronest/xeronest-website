@@ -20,6 +20,8 @@ async function start() {
   const phone = matchMedia('(max-width: 760px)').matches;
   if (reduce) sec.classList.add('as-still');
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const RENDER_Q = /[?&]render=/.test(location.search);
+  const X = RENDER_Q ? await import('three/addons/geometries/RoundedBoxGeometry.js') : null;   // film only: radiused machine edges
 
   const stage = sec.querySelector('.as-stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -40,6 +42,7 @@ async function start() {
   scene.environmentIntensity = 0.8;
   scene.fog = new THREE.Fog(0x0a1730, phone ? 16 : 12, phone ? 34 : 28);
   const cam = new THREE.PerspectiveCamera(phone ? 40 : 30, 1, 0.1, 90);
+  const draw = () => renderer.render(scene, cam);
 
   // one key light that follows the action (so its shadow stays sharp), a cool rim, the floor and a faint workshop grid
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true;
@@ -73,7 +76,7 @@ async function start() {
   const tool = M({ color: 0x6d7785, metalness: 0.95, roughness: 0.3 });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b1b3f, transparent: true, opacity: 0.35 });
   const nestMat = new THREE.LineDashedMaterial({ color: 0x4d9bff, dashSize: 0.05, gapSize: 0.035, transparent: true, opacity: 0 });
-  const box = (w, h, d, mat, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, parent) => { const r = Math.min(0.025, Math.min(w, h, d) * 0.22); const m = new THREE.Mesh(X && r > 0.004 ? new X.RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const cyl = (rt, rb, h, mat, x, y, z, parent, seg = 32) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
 
   // ---- the three stations along x: PC, laser, press brake
@@ -117,16 +120,47 @@ async function start() {
   box(0.014, 0.06, 2 * RZ - 0.2, blueM, 0.125, Y0 + 0.88, 0, bridge);
   box(0.26, 0.82, 0.16, paint, 0, Y0 + 0.46, RZ, bridge); box(0.26, 0.82, 0.16, paint, 0, Y0 + 0.46, -RZ, bridge);
   const carriage = new THREE.Group(); carriage.position.x = 0.2; bridge.add(carriage);   // carriage hangs in front of the beam
-  box(0.3, 0.3, 0.26, paint, 0, Y0 + 0.78, 0, carriage);
+  const cPaint = paint.clone(); cPaint.transparent = true;                 // its own paint, so it can turn see-through for the X-ray
+  box(0.3, 0.3, 0.26, cPaint, 0, Y0 + 0.78, 0, carriage);
   // the cutting head (19 Dec rule): tall body, fibre cable in at the top, collimator block, sensor ring, taper, copper nozzle
   const head = new THREE.Group(); head.position.y = Y0 + T; carriage.add(head);
-  cyl(0.075, 0.075, 0.36, dark, 0, 0.44, 0, head);                       // main body
-  box(0.18, 0.12, 0.17, dark, 0, 0.66, 0, head);                         // collimator housing
-  cyl(0.078, 0.078, 0.03, blueM, 0, 0.56, 0, head);                      // accent band
-  cyl(0.02, 0.02, 0.22, black, 0, 0.82, 0, head, 12);                    // fibre cable going up into the carriage
-  cyl(0.075, 0.045, 0.12, chrome, 0, 0.2, 0, head);                      // taper
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 12, 32), chrome); ring.rotation.x = Math.PI / 2; ring.position.y = 0.135; head.add(ring);
-  const noz = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.1, 32), copper); noz.rotation.x = Math.PI; noz.position.y = 0.075; head.add(noz);
+  // the head has its own materials so it can turn into an X-ray (shell fades, glass outline and the optics inside show)
+  const hm = { dark: dark.clone(), chrome: chrome.clone(), copper: copper.clone(), blue: blueM.clone(), black: black.clone() };
+  Object.values(hm).forEach(m => { m.transparent = true; });
+  const xrayMat = new THREE.MeshBasicMaterial({ color: 0x6fb2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const xrayLine = new THREE.LineBasicMaterial({ color: 0x9ccaff, transparent: true, opacity: 0, depthWrite: false });
+  const shell = (m) => {                                                    // glass twin of a shell part, for the X-ray
+    const g = new THREE.Mesh(m.geometry, xrayMat); g.position.copy(m.position); g.rotation.copy(m.rotation); g.scale.setScalar(1.002); g.renderOrder = 3;
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), xrayLine)); head.add(g); return m;
+  };
+  shell(cyl(0.075, 0.075, 0.36, hm.dark, 0, 0.44, 0, head));                // main body
+  shell(box(0.18, 0.12, 0.17, hm.dark, 0, 0.66, 0, head));                  // collimator housing
+  cyl(0.078, 0.078, 0.03, hm.blue, 0, 0.56, 0, head);                       // accent band
+  cyl(0.02, 0.02, 0.22, hm.black, 0, 0.82, 0, head, 12);                    // fibre cable going up into the carriage
+  shell(cyl(0.075, 0.045, 0.12, hm.chrome, 0, 0.2, 0, head));               // taper
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 12, 32), hm.chrome); ring.rotation.x = Math.PI / 2; ring.position.y = 0.135; head.add(ring); shell(ring);
+  const noz = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.1, 32), hm.copper); noz.rotation.x = Math.PI; noz.position.y = 0.075; head.add(noz); shell(noz);
+  // the optics inside (visible only in the X-ray): fibre end, collimating lens, focusing lens, cover glass, and the beam
+  // (a fibre laser's beam is infrared and invisible; it is drawn here so you can follow it)
+  const inside = new THREE.Group(); inside.visible = false; head.add(inside);
+  const glass = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const beamM = new THREE.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const lens = (r, th, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 12), glass); m.scale.set(1, th / r, 1); m.position.y = y; inside.add(m); return m; };
+  const fibreEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 16), glass); fibreEnd.position.y = 0.72; inside.add(fibreEnd);
+  lens(0.052, 0.012, 0.6); lens(0.052, 0.014, 0.37); const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.006, 32), glass); cover.position.y = 0.235; inside.add(cover);
+  const cone = (r0, r1, y0, y1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 32, 1, true), beamM); m.position.y = (y0 + y1) / 2; inside.add(m); };
+  cone(0.001, 0.036, 0.6, 0.695);                                           // diverging from the fibre end to the collimator
+  cone(0.036, 0.036, 0.37, 0.6);                                            // parallel between the lenses
+  cone(0.036, 0.0015, 0.0, 0.37);                                           // focused down to a point on the sheet
+  const LABELS = [['fibre', V(0, 0.72, 0)], ['collimator', V(0, 0.6, 0)], ['focus', V(0, 0.37, 0)], ['cover', V(0, 0.235, 0)], ['nozzle', V(0, 0.07, 0)]];
+  let kXray = 0;
+  const setXray = k => {
+    kXray = k;
+    Object.values(hm).forEach(m => { m.opacity = 1 - 0.92 * k; m.depthWrite = k < 0.5; });
+    cPaint.opacity = 1 - 0.85 * k; cPaint.depthWrite = k < 0.5;
+    xrayMat.opacity = 0.16 * k; xrayLine.opacity = 0.85 * k; glass.opacity = 0.4 * k; beamM.opacity = 0.32 * k;
+    inside.visible = k > 0.01;
+  };
   const halo = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -306,10 +340,10 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.12, 0.25, 0.46, 0.55, 0.88];
+  const STOPS = [0, 0.12, 0.25, 0.30, 0.46, 0.55, 0.88];
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
-  let VW = 1, VH = 1;
+  let VW = 1, VH = 1, lastLabels = [];
 
   // ---- the whole story as a pure function of S (0..1 through the section)
   function pose(S) {
@@ -426,12 +460,23 @@ async function start() {
 
     // camera: keyframes, with the PC to the right of the headline on the hero screen
     const c = camAt(s), dm = phone ? 1.38 : 1;
+    // X-ray (0.29..0.43): the camera moves in on the cutting head and follows it; the shell turns to glass and the optics show
+    const kx = easeIO(clamp01((s - 0.29) / 0.035)) * (1 - easeIO(clamp01((s - 0.395) / 0.035)));
+    setXray(kx);
+    if (kx > 0) {
+      laser.updateMatrixWorld(true);
+      const hp = head.localToWorld(V(0, 0.4, 0));
+      c.t.lerp(hp, kx); c.p.lerp(hp.clone().add(phone ? V(1.25, 0.3, 1.65) : V(1.55, 0.32, 1.95)), kx);
+    }
     cam.position.copy(c.t.clone().add(c.p.clone().sub(c.t).multiplyScalar(dm)));
     if (k < 1) { const h0 = KEYS[0]; cam.position.lerp(h0.t.clone().add(h0.p.clone().sub(h0.t).multiplyScalar(dm * 0.9)), 1 - k); }
     cam.lookAt(c.t);
     cam.setViewOffset(VW, VH, phone ? 0 : Math.round(-0.25 * VW * (1 - k)), Math.round(VH * (phone ? lerp(-0.34, -0.1, k) : lerp(-0.02, -0.1, k))), VW, VH);
     cam.updateProjectionMatrix();
     key.target.position.copy(c.t); key.position.copy(c.t).add(V(-4, 8, 4));
+    // label anchors on screen (fractions of the frame), for the page's text labels during the X-ray
+    cam.updateMatrixWorld(true);
+    lastLabels = LABELS.map(([n, pt]) => { const q = head.localToWorld(pt.clone()).project(cam); return [n, +((q.x + 1) / 2).toFixed(4), +((1 - q.y) / 2).toFixed(4), +clamp01((kXray - 0.55) / 0.3).toFixed(3)]; });
     // product shot: the machine sinks into the dark so the finished box is the one thing to look at
     const kFin = easeIO(clamp01((s - 0.88) / 0.08));
     scene.fog.near = lerp(phone ? 16 : 12, phone ? 6.5 : 4.8, kFin); scene.fog.far = lerp(phone ? 34 : 28, phone ? 12 : 9, kFin);
@@ -464,7 +509,7 @@ async function start() {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     cur = Math.abs(diff) < 0.0004 ? tgt : cur + diff * (1 - Math.exp(-dt * 9));
     if (dirty || diff !== 0) {
-      const t0 = performance.now(); pose(cur); renderer.render(scene, cam); dirty = false;
+      const t0 = performance.now(); pose(cur); draw(); dirty = false;
       // if frames are slow on this device, step down once: lower resolution and no shadows (looks nearly the same, runs much lighter)
       if (!stepped) { slow.push(now - (prevNow || now)); prevNow = now; if (slow.length > 40) slow.shift();
         if (slow.length >= 40) { const m = slow.slice().sort((a, b) => a - b)[20]; if (m > 30) { stepped = true; dprCap = 1; renderer.setPixelRatio(1); key.castShadow = false; size(); } } }
@@ -477,8 +522,8 @@ async function start() {
   addEventListener('resize', () => { size(); kick(); });
   new ResizeObserver(() => { size(); kick(); }).observe(stage);
   if (document.fonts) document.fonts.ready.then(() => { fitBig(); });
-  size(); pose(cur); renderer.render(scene, cam);
-  window.__xnStory = { pose: S => { cur = S; pose(S); renderer.render(scene, cam); }, q: () => ({ dpr: renderer.getPixelRatio(), shadows: key.castShadow, stepped }) };   // for the page's own tests
+  size(); pose(cur); draw();
+  window.__xnStory = { pose: S => { cur = S; pose(S); draw(); }, q: () => ({ dpr: renderer.getPixelRatio(), shadows: key.castShadow, stepped }), labels: () => lastLabels };   // for the page's own tests
 }
 
 function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
