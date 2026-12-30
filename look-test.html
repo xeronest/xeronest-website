@@ -476,8 +476,20 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 @keyframes xnPgIn{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
 <link rel="stylesheet" href="media/xn-look.css?v=l8">
+<style>
+/* intro: laser cuts the X (test page) */
+html.xi-lock{overflow:hidden}
+#xi{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%);opacity:calc(1 - var(--xi-out,0));animation:xi-fail .01s 4s forwards;cursor:pointer}
+#xi.xi-run{animation:none}
+#xi .xi-svg{width:min(64vw,440px);height:auto;overflow:visible;opacity:var(--xi-in,0);transform:scale(calc(1 + var(--xi-out,0) * .06))}
+#xi .xi-word{width:min(38vw,220px);height:auto;filter:brightness(0) invert(1);opacity:var(--xi-word,0);transform:translateY(calc((1 - var(--xi-word,0)) * 8px))}
+#xi .xi-skip{position:absolute;bottom:26px;left:0;right:0;margin:0;text-align:center;font:500 12px/1 Inter,system-ui,sans-serif;color:#6F7F9B;opacity:calc(var(--xi-in,0) * (1 - var(--xi-word,0)))}
+@keyframes xi-fail{to{opacity:0;visibility:hidden}}
+</style>
 </head>
 <body>
+<script>(function(){try{var f=/[?&]intro\b/.test(location.search);if(!f&&(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('xn-intro')))return;sessionStorage.setItem('xn-intro','1');var d=document.createElement('div');d.id='xi';d.setAttribute('aria-hidden','true');document.body.insertBefore(d,document.body.firstChild)}catch(e){}})()</script>
 <div style="background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;overflow-x:clip">
 
 <div class="prog" aria-hidden="true"></div>
@@ -897,5 +909,6 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
 <script type="module" src="media/xn-hero3d.js?v=t6"></script>
 <script type="module" src="media/xn-fx.js?v=f10"></script><script defer src="media/xn-motion.js?v=m2"></script>
 <script defer src="media/xn-look-motion.js?v=x1"></script>
+<script defer src="media/xn-intro.js?v=i2"></script>
 </body>
 </html>
