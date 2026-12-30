@@ -1,12 +1,13 @@
 // Xeronest "sheet to enclosure" scroll scene (test page only until approved, 30 Dec 2026).
-// One pinned, full-screen dark section. Scroll drives the story: the parts are nested on a steel sheet, the laser cuts
-// them (glowing kerf that cools), the parts lift out of the skeleton, the flanges fold up and the lid closes the box.
-// The scene is drawn live in WebGL, so it follows the scroll both ways. It is an illustration, labelled as one.
-// No WebGL: the section is removed. Reduce motion: the finished enclosure, no scrubbing.
+// The scene is the page's hero (one opening). First screen: the headline, price and buttons over the steel sheet.
+// Scrolling (about two screens) plays the story: nested, cut (glowing kerf that cools), lifted out of the skeleton,
+// folded, closed. Drawn live in WebGL, so it follows the scroll both ways. It is an illustration, labelled as one.
+// No WebGL or a failed start: the section stays a plain dark hero with the same text. Reduce motion: the first
+// screen only, no scrubbing.
 const sec = document.getElementById('assemble');
 if (sec) {
   const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
-  if (!gl) sec.remove(); else start().catch(e => { console.warn('assemble off:', e); sec.remove(); });
+  if (gl) start().catch(e => { console.warn('assemble off:', e); sec.classList.remove('as-ready'); const c = sec.querySelector('.as-gl'); if (c) c.remove(); });
 }
 
 async function start() {
@@ -146,6 +147,8 @@ async function start() {
 
   // ---- captions and the big type behind the scene
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), big = sec.querySelector('.as-big');
+  const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy');
+  let VW = 1, VH = 1;
   const STOPS = [0, 0.14, 0.44, 0.58, 0.8]; // where each caption starts
   const MM = 2500 / SW;
   const area = o => Math.abs(o.reduce((a, p, i) => { const q = o[(i + 1) % o.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
@@ -154,9 +157,21 @@ async function start() {
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
 
   // ---- the timeline: everything is a pure function of s (0..1), so scrolling back plays it backwards
-  function pose(s) {
+  function pose(S) {
+    // S: progress through the whole section. The first 10% is the hero screen handing over to the story.
+    const k = ease(clamp01((S - 0.02) / 0.09));         // 0 = hero text fully shown, 1 = story view
+    const s = clamp01((S - 0.1) / 0.88);                 // story progress
+    // hand-over in sequence, never on top of each other: the headline leaves first, then the big words and captions arrive
+    const kOut = clamp01(k / 0.5), kIn = clamp01((k - 0.5) / 0.5);
+    if (intro) { intro.style.opacity = String(1 - kOut); intro.style.transform = `translate3d(0,${(-40 * kOut).toFixed(1)}px,0)`; intro.style.visibility = kOut > 0.995 ? 'hidden' : 'visible'; }
+    if (copy) copy.style.opacity = String(kIn);
+    if (big) big.style.opacity = String(kIn * 0.95);
+    sec.style.setProperty('--as-k', k.toFixed(3));
+    // framing: on the hero screen the sheet sits right of the headline (desktop) or below it (phone)
+    cam.setViewOffset(VW, VH, phone ? 0 : Math.round(-0.25 * VW * (1 - k)), Math.round(VH * (phone ? lerp(-0.36, -0.11, k) : lerp(-0.02, -0.07, k))), VW, VH);
+    cam.updateProjectionMatrix();
     // 1 nest (0..0.14): dashed outlines draw in
-    const kN = clamp01(s / 0.12);
+    const kN = 1;                                        // the nest is already laid out on the hero screen
     nestMat.opacity = 0.9 * kN * (1 - clamp01((s - 0.16) / 0.06));
     nest.forEach(l => { l.geometry.setDrawRange(0, Math.ceil(kN * l.geometry.attributes.position.count)); });
 
@@ -201,8 +216,9 @@ async function start() {
     lid.rotation.y = (1 - kM) * 0 + kM * (1 - kD) * 0.35;
 
     // camera: a slow move from a high plan view to a low three-quarter hero angle, turning as you scroll
-    const az = lerp(-0.55, 0.75, ease(s)), el = lerp(1.08, 0.36, ease(clamp01(s / 0.9)));
-    const dist = (phone ? 19.5 : 14.2) * lerp(1, 0.56, ease(clamp01((s - 0.5) / 0.4)));
+    // hero screen: a lower, closer three-quarter view of the sheet; it rises to the plan view as the story starts
+    const az = lerp(-0.55, 0.75, ease(s)) - 0.35 * (1 - k), el = lerp(0.62, lerp(1.08, 0.36, ease(clamp01(s / 0.9))), k);
+    const dist = (phone ? 19.5 : 14.2) * lerp(1, 0.56, ease(clamp01((s - 0.5) / 0.4))) * lerp(0.94, 1, k);
     const tgt = new THREE.Vector3(lerp(0.1, 0, s), lerp(0, 0.3, ease(clamp01((s - 0.5) / 0.4))), 0);
     cam.position.set(tgt.x + dist * Math.cos(el) * Math.sin(az), tgt.y + dist * Math.sin(el), tgt.z + dist * Math.cos(el) * Math.cos(az));
     cam.lookAt(tgt);
@@ -216,17 +232,16 @@ async function start() {
     setRo('cut', (L * MM * kC / 1000).toFixed(1) + ' m');
     setRo('pierce', String(kC <= 0 ? 0 : d < outBoxLen ? 1 : 2));
     if (big) big.style.transform = `translate3d(${lerp(2, -2, s)}%,0,0)`;
+    steps.forEach((el, i) => { const a = el.querySelector('a'); if (a) a.tabIndex = i === on && k > 0.5 ? 0 : -1; });
   }
 
   // ---- size, scroll and render loop (renders only while the section is on screen and moving)
   const size = () => {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false); cam.aspect = w / h;
-    // frame the object below the big words and above the captions, so the words are never covered
-    cam.setViewOffset(w, h, 0, Math.round(h * (phone ? -0.11 : -0.07)), w, h); cam.updateProjectionMatrix(); dirty = true;
+    const w = stage.clientWidth, h = stage.clientHeight; VW = w; VH = h;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true;  // framing is set per pose
   };
   const progress = () => {
-    if (reduce) return 1;
+    if (reduce) return 0;
     const r = sec.getBoundingClientRect(), span = r.height - innerHeight;
     return span > 0 ? clamp01(-r.top / span) : 1;
   };
