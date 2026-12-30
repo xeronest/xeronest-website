@@ -10,6 +10,13 @@
 <link rel="icon" href="favicon.png">
 <script>location.replace('laser-cutting-quoting-software-comparison.html#goldilocks');</script>
 <style>body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1B2B4B;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}a{color:#0060D9;font-weight:600}</style>
+<style>/* page transitions: Chrome and Edge 126+ fade and lift between Xeronest pages; other browsers navigate normally */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.2s cubic-bezier(.4,0,1,1) both xnPgOut}
+::view-transition-new(root){animation:.42s cubic-bezier(.2,.75,.2,1) both xnPgIn}
+@keyframes xnPgOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes xnPgIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
 </head>
 <body><p>This page has moved. <a href="laser-cutting-quoting-software-comparison.html#goldilocks">See how Xeronest compares</a>.</p></body>
 </html>

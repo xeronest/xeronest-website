@@ -88,10 +88,14 @@
   var shots = [].slice.call(d.querySelectorAll('.wft-frame, .wf-shot'));
   var steps = d.querySelector('.wf6'), lis = steps ? [].slice.call(steps.children) : [], rail = null;
   if (steps && !reduce) { rail = d.createElement('span'); rail.className = 'xm-rail'; rail.setAttribute('aria-hidden', 'true'); rail.appendChild(d.createElement('i')); steps.appendChild(rail); }
+  var heads = [].slice.call(d.querySelectorAll('section .h2'));
   var ticking = false;
   function frame() {
     ticking = false;
     var vh = W.innerHeight;
+    heads.forEach(function (h) {   // safety net: a heading on screen is always shown, even if the page's own reveal missed it
+      if (h.classList.contains('in')) return; var r = h.getBoundingClientRect(); if (r.top < vh * 0.92 && r.bottom > 0) h.classList.add('in');
+    });
     if (band) {   // the grey band opens from a rounded inset card to full width as it comes into view
       var r = band.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.6)));
       var inset = Math.round((1 - p) * Math.min(48, W.innerWidth * 0.04));

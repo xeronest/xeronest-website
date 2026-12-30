@@ -461,7 +461,14 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 .x3d .stage .tilt{transform:none!important}
 .x3d .qcard svg,.x3d .ply,.x3d .chipA{display:none!important}
 </style>
-<script type="importmap">{"imports":{"three":"/media/vendor/three-0.170.0/three.module.min.js","three/addons/":"/media/vendor/three-0.170.0/addons/"}}</script></head>
+<script type="importmap">{"imports":{"three":"/media/vendor/three-0.170.0/three.module.min.js","three/addons/":"/media/vendor/three-0.170.0/addons/"}}</script><style>/* page transitions: Chrome and Edge 126+ fade and lift between Xeronest pages; other browsers navigate normally */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.2s cubic-bezier(.4,0,1,1) both xnPgOut}
+::view-transition-new(root){animation:.42s cubic-bezier(.2,.75,.2,1) both xnPgIn}
+@keyframes xnPgOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes xnPgIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+</head>
 <body>
 <div style="background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;overflow-x:clip">
 
@@ -860,5 +867,6 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
 })();
 </script>
 <script type="module" src="media/xn-hero3d.js?v=t6"></script>
-<script type="module" src="media/xn-fx.js?v=f10"></script></body>
+<script type="module" src="media/xn-fx.js?v=f10"></script><script defer src="media/xn-motion.js?v=m2"></script>
+</body>
 </html>

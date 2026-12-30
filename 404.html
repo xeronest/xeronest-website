@@ -59,6 +59,13 @@ a{color:#0060D9}a:hover{color:#004AAD}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* page transitions: Chrome and Edge 126+ fade and lift between Xeronest pages; other browsers navigate normally */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.2s cubic-bezier(.4,0,1,1) both xnPgOut}
+::view-transition-new(root){animation:.42s cubic-bezier(.2,.75,.2,1) both xnPgIn}
+@keyframes xnPgOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes xnPgIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
 </head>
 <body>
 <div class="root" style="min-height:100vh;background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
