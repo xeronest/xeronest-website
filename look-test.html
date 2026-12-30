@@ -566,9 +566,10 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 #assemble .as-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%)}
 #assemble .as-stage{position:absolute;inset:0}
 #assemble .as-gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
-#assemble .as-big{position:absolute;left:0;right:0;top:50%;z-index:1;margin:0;transform:translate3d(2%,-50%,0);white-space:nowrap;text-align:center;
+#assemble .as-big{position:absolute;left:0;right:0;top:calc(76px + 3vh);z-index:1;margin:0;transform:translate3d(2%,0,0);white-space:nowrap;text-align:center;
   font:750 clamp(64px,10.5vw,210px)/.86 Archivo,Inter,system-ui,sans-serif!important;font-stretch:118%;letter-spacing:0!important;color:#E8EEF7!important;opacity:.95;will-change:transform}
 #assemble h2.as-big{font-size:clamp(64px,10.5vw,210px)!important;line-height:.86!important;font-weight:750!important;color:#E8EEF7!important}
+#assemble .as-pin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(rgba(6,12,24,0),rgba(6,12,24,.78) 62%,rgba(6,12,24,.92))}
 #assemble .as-copy{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-bottom:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;pointer-events:none}
 #assemble .as-steps{list-style:none;margin:0;padding:0;position:relative;width:min(420px,100%);min-height:96px}
 #assemble .as-step{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
@@ -588,7 +589,7 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 #assemble.as-ready.as-still{height:100vh;height:100svh}
 @media (max-width:760px){
   #assemble.as-ready{height:430vh}
-  #assemble .as-big,#assemble h2.as-big{top:24%;font-size:21vw!important;line-height:.92!important;white-space:normal;padding:0 16px}
+  #assemble .as-big,#assemble h2.as-big{top:calc(66px + 2vh);font-size:21vw!important;line-height:.92!important;white-space:normal;padding:0 16px}
   #assemble .as-copy{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:28px}
   #assemble .as-side{align-items:flex-start;width:100%}
   #assemble .as-ro{grid-template-columns:repeat(4,1fr);gap:0 12px;width:100%}#assemble .as-ro dd{font-size:18px}#assemble .as-ro dt{font-size:11px}
@@ -610,7 +611,7 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 </div>
 </div>
 </section>
-<script type="module" src="media/xn-assemble.js?v=a7"></script>
+<script type="module" src="media/xn-assemble.js?v=a9"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>

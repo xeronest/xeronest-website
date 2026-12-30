@@ -202,7 +202,7 @@ async function start() {
 
     // camera: a slow move from a high plan view to a low three-quarter hero angle, turning as you scroll
     const az = lerp(-0.55, 0.75, ease(s)), el = lerp(1.08, 0.36, ease(clamp01(s / 0.9)));
-    const dist = (phone ? 15.5 : 10.4) * lerp(1, 0.66, ease(clamp01((s - 0.5) / 0.4)));
+    const dist = (phone ? 19.5 : 14.2) * lerp(1, 0.56, ease(clamp01((s - 0.5) / 0.4)));
     const tgt = new THREE.Vector3(lerp(0.1, 0, s), lerp(0, 0.3, ease(clamp01((s - 0.5) / 0.4))), 0);
     cam.position.set(tgt.x + dist * Math.cos(el) * Math.sin(az), tgt.y + dist * Math.sin(el), tgt.z + dist * Math.cos(el) * Math.cos(az));
     cam.lookAt(tgt);
@@ -215,15 +215,15 @@ async function start() {
     setRo('use', kN > 0.99 ? Math.round(used * 100) + '%' : '0%');
     setRo('cut', (L * MM * kC / 1000).toFixed(1) + ' m');
     setRo('pierce', String(kC <= 0 ? 0 : d < outBoxLen ? 1 : 2));
-    if (big) big.style.transform = `translate3d(${lerp(2, -2, s)}%,-50%,0)`;
+    if (big) big.style.transform = `translate3d(${lerp(2, -2, s)}%,0,0)`;
   }
 
   // ---- size, scroll and render loop (renders only while the section is on screen and moving)
   const size = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false); cam.aspect = w / h;
-    // frame the object above the captions: desktop a little high, phone between the big type and the captions
-    cam.setViewOffset(w, h, 0, Math.round(h * (phone ? 0.04 : 0.07)), w, h); cam.updateProjectionMatrix(); dirty = true;
+    // frame the object below the big words and above the captions, so the words are never covered
+    cam.setViewOffset(w, h, 0, Math.round(h * (phone ? -0.11 : -0.07)), w, h); cam.updateProjectionMatrix(); dirty = true;
   };
   const progress = () => {
     if (reduce) return 1;
