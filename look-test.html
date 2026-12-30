@@ -475,7 +475,7 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 @keyframes xnPgOut{to{opacity:0;transform:translateY(-10px)}}
 @keyframes xnPgIn{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
-<link rel="stylesheet" href="media/xn-look.css?v=l7">
+<link rel="stylesheet" href="media/xn-look.css?v=l8">
 </head>
 <body>
 <div style="background:#FFFFFF;color:#1B2B4B;font-family:Inter,system-ui,sans-serif;overflow-x:clip">
@@ -576,7 +576,11 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 #assemble .as-step b{display:block;font:650 22px/1.2 Archivo,Inter,system-ui,sans-serif;font-stretch:112%;color:#fff;margin-bottom:8px}
 #assemble .as-step span{display:block;font:400 15.5px/1.5 Inter,system-ui,sans-serif;color:#B9C6DB}
 #assemble .as-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-#assemble .as-bar{width:180px;height:2px;background:rgba(255,255,255,.16)}
+#assemble .as-ro{display:grid;grid-template-columns:repeat(4,auto);gap:0 28px;margin:0}
+#assemble .as-ro div{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}
+#assemble .as-ro dt{font:500 12px/1 Inter,system-ui,sans-serif;color:#8FA0BC}
+#assemble .as-ro dd{margin:0;font:650 24px/1 Archivo,Inter,system-ui,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;color:#fff;min-width:4.2ch}
+#assemble .as-bar{width:100%;height:2px;background:rgba(255,255,255,.16)}
 #assemble .as-bar i{display:block;height:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
 #assemble .as-note{margin:0;font:500 12px/1 Inter,system-ui,sans-serif;color:#7F8FAA}
 #assemble:not(.as-ready) .as-gl{opacity:0}
@@ -586,7 +590,8 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
   #assemble.as-ready{height:430vh}
   #assemble .as-big,#assemble h2.as-big{top:24%;font-size:21vw!important;line-height:.92!important;white-space:normal;padding:0 16px}
   #assemble .as-copy{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:28px}
-  #assemble .as-side{align-items:flex-start}
+  #assemble .as-side{align-items:flex-start;width:100%}
+  #assemble .as-ro{grid-template-columns:repeat(4,1fr);gap:0 12px;width:100%}#assemble .as-ro dd{font-size:18px}#assemble .as-ro dt{font-size:11px}
   #assemble .as-step b{font-size:19px}#assemble .as-step span{font-size:14.5px}
 }
 </style>
@@ -601,11 +606,11 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
 <li class="as-step"><b>Bent and welded in your shop</b><span>Bend and weld costing is in development. Today you add them as quote lines.</span></li>
 <li class="as-step"><b>Quoted before it is made</b><span>Material, cutting and your rates priced into one quote, ready for you to approve.</span></li>
 </ol>
-<div class="as-side"><div class="as-bar" aria-hidden="true"><i></i></div><p class="as-note">Illustration, drawn live as you scroll</p></div>
+<div class="as-side"><dl class="as-ro" aria-label="Readout from the drawn parts"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Sheet used</dt><dd data-ro="use">0%</dd></div></dl><div class="as-bar" aria-hidden="true"><i></i></div><p class="as-note">Illustration on a 2500 x 1250 mm sheet. The numbers come from the drawn parts.</p></div>
 </div>
 </div>
 </section>
-<script type="module" src="media/xn-assemble.js?v=a5"></script>
+<script type="module" src="media/xn-assemble.js?v=a7"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>
@@ -922,5 +927,6 @@ if(stage&&tilt&&!reduce&&window.matchMedia('(hover:hover) and (min-width:761px)'
 </script>
 <script type="module" src="media/xn-hero3d.js?v=t6"></script>
 <script type="module" src="media/xn-fx.js?v=f10"></script><script defer src="media/xn-motion.js?v=m2"></script>
+<script defer src="media/xn-look-motion.js?v=x1"></script>
 </body>
 </html>

@@ -40,10 +40,23 @@ async function start() {
   // floor: catches the shadow only, so the page background shows through
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.45 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(30, 60, 0x2f5aa8, 0x1d3a70); grid.position.y = -0.004;
+  grid.material.transparent = true; grid.material.opacity = 0.26; grid.material.depthWrite = false; scene.add(grid);
+  scene.fog = new THREE.Fog(0x0a1730, phone ? 14 : 10, phone ? 26 : 20);
 
   // ---- materials
-  const steel = new THREE.MeshStandardMaterial({ color: 0xaeb6c2, metalness: 0.88, roughness: 0.36 });
-  const skel = new THREE.MeshStandardMaterial({ color: 0x8e98a6, metalness: 0.88, roughness: 0.42, transparent: true });
+  // brushed finish: fine horizontal streaks in a small canvas, used as roughness and bump (no image download)
+  const brush = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) {
+      const y = Math.random() * 512, l = 40 + Math.random() * 260, v = 110 + Math.random() * 60 | 0;
+      x.fillStyle = `rgba(${v},${v},${v},${0.18 + Math.random() * 0.3})`; x.fillRect(Math.random() * 512 - 40, y, l, Math.random() < 0.8 ? 1 : 2);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 8; return t;
+  })();
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb3bbc6, metalness: 0.9, roughness: 0.42, roughnessMap: brush, bumpMap: brush, bumpScale: 0.4 });
+  const skel = new THREE.MeshStandardMaterial({ color: 0x8e98a6, metalness: 0.9, roughness: 0.48, roughnessMap: brush, transparent: true });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b1b3f, transparent: true, opacity: 0.35 });
   const nestMat = new THREE.LineDashedMaterial({ color: 0x4d9bff, dashSize: 0.05, gapSize: 0.035, transparent: true, opacity: 0 });
 
@@ -108,11 +121,21 @@ async function start() {
     m.rotation.y = -Math.atan2(q[1] - p[1], q[0] - p[0]); m.visible = false; scene.add(m);
     segs.push({ p, q, len, at: L, m }); L += len;
   }));
+  const outBoxLen = outBox.reduce((a, p, i) => { const q = outBox[(i + 1) % outBox.length]; return a + Math.hypot(q[0] - p[0], q[1] - p[1]); }, 0);
   const hot = new THREE.Color(0xfff1c2), warm = new THREE.Color(0xff7a1a), cold = new THREE.Color(0x1a2233);
 
   // the cutting head's spot and a few sparks
   const spot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const glow = new THREE.PointLight(0x7fb2ff, 0, 1.6, 2); spot.add(glow); scene.add(spot);
+  const halo = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(190,220,255,.85)'); g.addColorStop(0.5, 'rgba(80,150,255,.22)'); g.addColorStop(1, 'rgba(40,110,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+    sp.scale.set(0.7, 0.7, 1); return sp;
+  })();
+  spot.add(halo);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 3, 8), new THREE.MeshBasicMaterial({ color: 0x9cc3ff, transparent: true, opacity: 0.55 }));
   beam.position.y = 1.5; spot.add(beam);
   const NS = 40, sp = new Float32Array(NS * 3), sv = [];
@@ -124,6 +147,11 @@ async function start() {
   // ---- captions and the big type behind the scene
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), big = sec.querySelector('.as-big');
   const STOPS = [0, 0.14, 0.44, 0.58, 0.8]; // where each caption starts
+  const MM = 2500 / SW;
+  const area = o => Math.abs(o.reduce((a, p, i) => { const q = o[(i + 1) % o.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+  const used = (area(outBox) + area(outLid)) / (SW * SD);
+  const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), use: sec.querySelector('[data-ro=use]') };
+  const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
 
   // ---- the timeline: everything is a pure function of s (0..1), so scrolling back plays it backwards
   function pose(s) {
@@ -183,6 +211,10 @@ async function start() {
     let on = 0; STOPS.forEach((v, i) => { if (s >= v) on = i; });
     steps.forEach((el, i) => el.classList.toggle('on', i === on));
     if (bar) bar.style.transform = `scaleX(${s})`;
+    setRo('parts', kN > 0.99 ? '2' : '0');
+    setRo('use', kN > 0.99 ? Math.round(used * 100) + '%' : '0%');
+    setRo('cut', (L * MM * kC / 1000).toFixed(1) + ' m');
+    setRo('pierce', String(kC <= 0 ? 0 : d < outBoxLen ? 1 : 2));
     if (big) big.style.transform = `translate3d(${lerp(2, -2, s)}%,-50%,0)`;
   }
 
