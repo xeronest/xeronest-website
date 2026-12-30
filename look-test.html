@@ -514,11 +514,16 @@ html.xi-lock{overflow:hidden}
    plain dark hero with the same headline, price and buttons. */
 #assemble{position:relative;background:#060C18;color:#fff}
 #assemble .as-pin{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%)}
-#assemble.as-ready{height:380vh}
-#assemble.as-ready .as-pin{position:sticky;top:0;height:100vh;height:100svh}
-#assemble.as-ready.as-still{height:auto}
+#assemble .as-pin{height:100vh;height:100svh;min-height:560px}   /* plays by itself: a normal-height hero, no pinned scrolling */
 #assemble .as-stage{position:absolute;inset:0}
-#assemble .as-film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:1;background:#060C18}
+#assemble .as-film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:1;background:#060C18;transition:opacity .45s}
+#assemble.as-fading .as-film{opacity:0}
+#assemble .as-ctl{pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(6,12,24,.45);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#assemble .as-ctl:hover{border-color:#fff}
+#assemble .as-ctl:focus-visible{outline:2px solid #4D9BFF;outline-offset:2px}
+#assemble:not(.as-ready) .as-ctl{display:none}
+#assemble .as-ctl-wrap{position:absolute;right:20px;top:calc(76px + 3vh);z-index:5}
+@media (max-width:760px){#assemble .as-ctl-wrap{top:auto;bottom:16px;right:12px}#assemble .as-note{padding-right:84px}#assemble .as-ctl{min-height:32px;padding:0 12px;font-size:12px}}
 /* scrim behind the headline on the hero screen, so the sheet never fights the text */
 #assemble .as-pin::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(6,12,24,.86) 0,rgba(6,12,24,.6) 30%,rgba(6,12,24,0) 50%);opacity:calc(1 - var(--as-k,0))}
 #assemble .as-pin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(rgba(6,12,24,0),rgba(6,12,24,.78) 62%,rgba(6,12,24,.92));opacity:var(--as-k,0)}
@@ -562,7 +567,6 @@ html.xi-lock{overflow:hidden}
 #assemble .as-bar i{display:block;height:100%;background:#4D9BFF;transform:scaleX(0);transform-origin:0 50%}
 #assemble .as-note{margin:0;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#7F8FAA}
 @media (max-width:760px){
-  #assemble.as-ready{height:340vh}
   #assemble .as-pin::before{background:linear-gradient(180deg,rgba(6,12,24,.9) 0,rgba(6,12,24,.75) 62%,rgba(6,12,24,0) 82%)}
   #assemble .as-intro{padding-top:92px;gap:16px}
   #assemble h1{font-size:34px!important}
@@ -579,7 +583,8 @@ html.xi-lock{overflow:hidden}
 <div class="as-pin">
 <div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div>
 <div class="as-labels" aria-hidden="true"><span data-l="fibre">Fibre in</span><span data-l="collimator">Collimating lens</span><span data-l="focus">Focusing lens</span><span data-l="cover">Cover glass</span><span data-l="nozzle">Nozzle and height sensor</span></div>
-<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Inside the head</span><span>Offcut kept</span><span>Press brake</span><span>Quoted</span></p>
+<p class="as-big" aria-hidden="true"><span>Email in</span><span>Quote out</span><span>Laser cut</span><span>Inside the head</span><span>Offcut kept</span><span>Press brake</span><span>Finished</span></p>
+<div class="as-ctl-wrap"><button class="as-ctl" type="button" aria-label="Pause the film">Pause</button></div>
 <div class="as-intro c">
 <h1 id="as-h1">Your next customer quotation could be ready before you open the email</h1>
 <p class="as-lead">Xeronest reads the RFQ email and drawings, nests the parts on your sheets and prices the job at your machine rates, ready for you to approve.</p>
@@ -595,13 +600,13 @@ html.xi-lock{overflow:hidden}
 <li class="as-step"><b>Inside the cutting head</b><span>The beam leaves the fibre, is made parallel, then focused to a point on the sheet. Cut time uses the cutting speed for your laser, material and thickness.</span></li>
 <li class="as-step"><b>Parts off, offcut kept</b><span>What is left of the sheet is saved as an offcut, with its size and value.</span></li>
 <li class="as-step"><b>To the press brake</b><span>The operator's screen shows the next job and its bending drawing. Bend costing is in development; today bends go on the quote as lines.</span></li>
-<li class="as-step"><b>Quoted before it is made</b><span>Material, cutting and your rates priced into one quote, ready for you to approve.</span><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make Xeronest yours</a></li>
+<li class="as-step"><b>Finished, as quoted</b><span>Made to the quote you approved. Email, quote, nest, cut and production in one system.</span><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Make Xeronest yours</a></li>
 </ol>
 <div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Bends</dt><dd data-ro="bends">0</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">Illustration on a 2500 x 1250 mm sheet. The numbers come from the drawn parts; the two screens are real.</p></div>
 </div>
 </div>
 </section>
-<script defer src="media/xn-film.js?v=v5"></script>
+<script defer src="media/xn-film.js?v=v6"></script>
 
 <section id="demo-film" class="c" style="padding-top:88px;display:flex;flex-direction:column;gap:28px">
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">See it working</p><h2 class="h2">From the customer&rsquo;s email to&nbsp;the&nbsp;laser</h2><p class="lead">One RFQ, start to finish: read, priced, approved and sent, accepted with a PO, nested and cut. 75 seconds, filmed on the real app.</p></div>

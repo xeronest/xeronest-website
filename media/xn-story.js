@@ -321,8 +321,8 @@ async function start() {
   // ---- camera keyframes (story progress -> position, target)
   const KEYS = [
     [0.00, [XPC + 4.4, 3.5, 8.2], [XPC, 2.05, 0]],
-    [0.11, [XPC + 2.9, 2.9, 6.0], [XPC + 0.35, 2.35, 0.9]],
-    [0.18, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
+    [0.15, [XPC + 2.9, 2.9, 6.0], [XPC + 0.35, 2.35, 0.9]],
+    [0.21, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
     [0.26, [4.4, 6.6, 9.6], [0, 0.6, 0]],
     [0.45, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
     [0.53, [5.0, 6.8, 11.5], [5.5, 1.0, 0]],
@@ -340,7 +340,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.12, 0.25, 0.30, 0.46, 0.55, 0.88];
+  const STOPS = [0, 0.08, 0.25, 0.32, 0.46, 0.55, 0.88];   // each caption at least 2.5 s in the 30 s film
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1, lastLabels = [];
@@ -357,13 +357,13 @@ async function start() {
 
     // 1 quote out of the PC (0..0.12), 2 card flies to the laser (0.12..0.25)
     const scr = V(XPC, 2.55, -0.12);
-    const kQ = easeIO(clamp01((s - 0.01) / 0.1)), kF = easeIO(clamp01((s - 0.13) / 0.11));
+    const kQ = easeIO(clamp01((s - 0.08) / 0.09)), kF = easeIO(clamp01((s - 0.18) / 0.065));   // the RFQ shows first; the quote comes out in its own chapter
     const out = V(XPC + 0.55, 2.75, 1.5), into = V(-0.4, Y0 + 0.9, 0.2);
     card.position.copy(scr.clone().lerp(out, kQ).lerp(into, kF)).add(V(0, Math.sin(Math.PI * kF) * 1.6, 0));
     card.scale.setScalar((0.55 + 0.45 * kQ) * (1 - 0.82 * kF));
     card.rotation.set(-0.08 * kQ - 1.2 * kF, -0.18 * kQ + 0.35 * kF, 0);
     cardMat.opacity = kF > 0.85 ? 1 - (kF - 0.85) / 0.15 : 1; cardFrame.visible = cardMat.opacity > 0.05;
-    card.visible = s > 0.008 && cardMat.opacity > 0.01;
+    card.visible = s > 0.078 && cardMat.opacity > 0.01;
     screenMat.color.setScalar(1 - 0.35 * kQ);                        // the screen dims a little as the quote leaves it
 
     // nest outlines appear as the job reaches the laser, fade once cutting is under way
