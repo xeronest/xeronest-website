@@ -17,7 +17,7 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f8';   // bump with every re-render so no browser keeps the old film
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f9';   // bump with every re-render so no browser keeps the old film
   vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { sec.classList.add('as-still'); return; }
 

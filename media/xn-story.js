@@ -1,12 +1,11 @@
-// Xeronest opening story (test page only until approved, 30 Dec 2026, Bryan 14:08: "quote jumping out the pc, add the
-// actual laser cutting and flying to a press brake").
-// One pinned hero. First screen: the headline, price and buttons beside a PC showing a real Xeronest RFQ screen.
-// Scrolling plays the job: the priced quote (a real demo-shop screen) comes out of the PC and flies to the laser; the
-// fibre laser cuts the box blank and the lid from the sheet (gantry on its rails, real cutting head, hot kerf that cools);
-// the parts lift out of the skeleton and fly to the press brake; four strokes bend both parts side by side; the box
-// comes off the brake and the lid closes it. Drawn live in WebGL so it follows the scroll both ways; labelled as an
-// illustration. No WebGL or a failed start: the section stays a plain dark hero with the same text. Reduce motion: the
-// first screen only. Nothing here changes any price or text on the page.
+// Xeronest opening story (test page only until approved). Film 3, 30 Dec 2026 (Bryan: "quote picture must be the cut
+// picture, make the flow make sense"; "something that makes a nest full and has bending").
+// One job from start to finish: an RFQ for 33 x MB-450 mounting channel (450 x 280 mm flat, 3.038 mm mild steel, two
+// 90 degree bends). The monitor shows the real demo-shop screens of that job (email, part read, Xero Draw, quote, send,
+// order); the real nest of 33 parts fills one 3000 x 1500 sheet, and the laser here cuts that exact layout in the app's
+// own cut order (holes first, then the outline); the parts are stacked, and each one is bent at the press brake in the
+// order the bend simulation found (bend 2 at back gauge X 220, then bend 1 at X 60). Drawn live in WebGL; labelled as
+// an illustration. No WebGL or a failed start: a plain dark hero with the same text. Reduce motion: the first screen.
 const sec = document.getElementById('assemble');
 if (sec) {
   const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) { return false; } })();
@@ -81,11 +80,14 @@ async function start() {
 
   // ---- the three stations along x: PC, laser, press brake
   const XPC = -10, XP = 9;
-  const T = 0.02, Y0 = 0.62;                          // sheet thickness, laser bed height (sheet underside)
+  const T = 0.011, Y0 = 0.62;                         // sheet thickness (drawn a little thick so it reads), laser bed height
   const SW = 5.2, SD = 2.6;
-  const A = 1.6, B = 1.0, Hh = 0.52, LA = A + 0.06, LB = B + 0.06, LH = 0.14;
-  const BC = [-1.05, 0], LC = [1.5, 0];
-  const MM = 2500 / SW;                               // 1 unit = 480.8 mm: a 2500 x 1250 mm sheet
+  const MM = 3000 / SW;                               // 1 unit = 577 mm: a 3000 x 1500 mm sheet
+  const u = mm => mm / MM;
+  const PL = u(450), PW = u(280), FW = u(60), WW = u(160);   // MB-450: 450 x 280 flat, 60 mm flanges on a 160 mm web
+  // the real nest from the demo shop (Xero Nest, sheet 1 of 1): part centre x, y in mm and rotation; and the cut order
+  const NEST = {"parts":[[145.0,684.0,90],[145.0,230.0,90],[429.0,230.0,90],[429.0,684.0,90],[713.0,684.0,90],[713.0,230.0,90],[997.1,230.0,90],[997.1,684.0,90],[1281.1,230.0,90],[1281.1,684.0,90],[1565.1,230.0,90],[1565.1,684.0,90],[2316.0,145.0,0],[2770.0,145.0,0],[230.0,1355.0,0],[230.0,1071.0,0],[684.0,1355.0,0],[684.0,1071.0,0],[1138.0,1071.0,0],[1138.0,1355.0,0],[1592.1,1071.0,0],[1592.1,1355.0,0],[2002.9,1270.0,90],[2002.9,816.0,90],[2286.9,816.0,90],[2286.9,1270.0,90],[2571.0,1270.0,90],[2571.0,816.0,90],[2855.0,816.0,90],[2855.0,1270.0,90],[2316.0,429.0,0],[2770.0,429.0,0],[1946.9,230.0,90]],"order":[1,2,5,6,8,10,32,12,30,24,23,22,25,26,29,28,27,31,13,11,9,7,4,3,0,15,14,16,17,18,19,21,20]};
+  const N = NEST.parts.length;
 
   // PC: desk, ultrawide monitor with a real Xeronest RFQ screen, keyboard
   const pc = new THREE.Group(); pc.position.set(XPC, 0, 0); scene.add(pc);
@@ -100,39 +102,47 @@ async function start() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const im = new Image(); im.onload = () => {
       const g = c.getContext('2d'); g.drawImage(im, 0, 0, 1, 1); const px = g.getImageData(0, 0, 1, 1).data;
-      g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#131b25'; g.fillRect(0, 0, c.width, c.height);
       const sc = Math.min(c.width / im.width, c.height / im.height), w = im.width * sc, h = im.height * sc;
       g.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h); t.needsUpdate = true; dirty = true; kick();
     }; im.src = url; return t;
   };
-  // the monitor follows the job: RFQ email, drawings read, Xero Draw, back to the RFQ for the quote, send, order and job card
-  const SCREENS = [[0, tex('media/tour-1-rfq.jpg')], [0.02, fitTex('media/tour-2-read.jpg')], [0.04, fitTex('media/feat-standard-shapes.jpg')],
-    [0.075, null], [0.12, fitTex('media/tour-5-send.jpg')], [0.136, fitTex('media/tour-6-order.jpg')]];
-  SCREENS[3][1] = SCREENS[0][1];
+  // the monitor follows the job: RFQ email, the part read, Xero Draw, the bends set, back to the email for the quote, send, order
+  const SCREENS = [[0, fitTex('media/f3/s1-rfq.jpg')], [0.02, fitTex('media/f3/s2-read.jpg')], [0.04, fitTex('media/f3/s3-draw.jpg')],
+    [0.058, fitTex('media/f3/s3b-bends.jpg')], [0.075, null], [0.12, fitTex('media/f3/s5-send.jpg')], [0.136, fitTex('media/f3/s6-order.jpg')]];
+  SCREENS[4][1] = SCREENS[0][1];
   const screenMat = new THREE.MeshBasicMaterial({ map: SCREENS[0][1], toneMapped: false });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCW, SCH), screenMat); screen.position.set(0, 2.55, -0.16); pc.add(screen);
   const screenGlow = new THREE.PointLight(0x5a9bff, 0.8, 4, 2); screenGlow.position.set(0, 2.5, 0.6); pc.add(screenGlow);
-  // the quote card: a real demo-shop price screen (580 x 492), with a thin dark frame
+  // the quote card: the real price panel of this quote, with a thin dark frame
+  const CARD_W = 580, CARD_H = 473, NEST_W = 1600, NEST_H = 778, OP_W = 1600, OP_H = 510, BS_W = 1600, BS_H = 989;   // sizes of the real screens (film 3 shoot)
   const card = new THREE.Group(); scene.add(card);
-  const CW = 1.45, CH = CW * 492 / 580;
+  const CW = 1.45, CH = CW * CARD_H / CARD_W;
   box(CW + 0.06, CH + 0.06, 0.02, black, 0, 0, -0.012, card);
-  const cardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-4-price.jpg'), toneMapped: false, transparent: true });
+  const cardMat = new THREE.MeshBasicMaterial({ map: tex('media/f3/s4-price.jpg'), toneMapped: false, transparent: true });
   card.add(new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), cardMat));
   const cardFrame = card.children[0];
-  // the nest card: the real demo-shop nest screen (1600 x 712: EN-118 x 120 on 2 sheets, sheet 1 86.3% used)
+  // the nest card: the real nest of this job (33 x MB-450 on one sheet)
   const ncard = new THREE.Group(); scene.add(ncard);
-  const NW = 1.9, NH = NW * 712 / 1600;
+  const NW = 1.9, NH = NW * NEST_H / NEST_W;
   box(NW + 0.06, NH + 0.06, 0.02, black, 0, 0, -0.012, ncard);
-  const ncardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-3-nest.jpg'), toneMapped: false, transparent: true });
+  const ncardMat = new THREE.MeshBasicMaterial({ map: tex('media/f3/s7-nest.jpg'), toneMapped: false, transparent: true });
   ncard.add(new THREE.Mesh(new THREE.PlaneGeometry(NW, NH), ncardMat));
   const ncardFrame = ncard.children[0];
-  // the laser operator's screen: the real demo-shop program screen (1600 x 508: NEST-0001, MS 3.416 mm, all 2 sheets cut)
+  // the laser operator's screen for this job's program
   const ocard = new THREE.Group(); scene.add(ocard);
-  const OW = 3.0, OH = OW * 508 / 1600;
+  const OW = 3.0, OH = OW * OP_H / OP_W;
   box(OW + 0.06, OH + 0.06, 0.02, black, 0, 0, -0.012, ocard);
-  const ocardMat = new THREE.MeshBasicMaterial({ map: tex('media/tour-7-cut.jpg'), toneMapped: false, transparent: true });
+  const ocardMat = new THREE.MeshBasicMaterial({ map: tex('media/f3/s8-laser.jpg'), toneMapped: false, transparent: true });
   ocard.add(new THREE.Mesh(new THREE.PlaneGeometry(OW, OH), ocardMat));
   const ocardFrame = ocard.children[0];
+  // the bend check for this part (Xero Bend: no crashes, bend 2 at X 220 then bend 1 at X 60, Rolleri 00402 on a V24 die)
+  const bcard = new THREE.Group(); scene.add(bcard);
+  const BW = 2.6, BH = BW * BS_H / BS_W;
+  box(BW + 0.06, BH + 0.06, 0.02, black, 0, 0, -0.012, bcard);
+  const bcardMat = new THREE.MeshBasicMaterial({ map: tex('media/f3/s9-bend.jpg'), toneMapped: false, transparent: true });
+  bcard.add(new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), bcardMat));
+  const bcardFrame = bcard.children[0];
 
   // laser: frame, slats, rails, gantry bridge on legs, carriage, fibre cutting head
   const laser = new THREE.Group(); scene.add(laser);
@@ -238,7 +248,7 @@ async function start() {
   box(PBW + 0.44, 0.14, 1.2, paint, 0, 3.47, -0.15, pb);                 // top tie
   const ram = new THREE.Group(); pb.add(ram);
   // tall box punch: taller than the box walls (Hh), so the bent walls clear the ram; segmented, so its length is set per bend
-  const PH = Hh + 0.14;
+  const PH = 0.34;
   const punchShape = new THREE.Shape([new THREE.Vector2(-0.06, PH), new THREE.Vector2(0.06, PH), new THREE.Vector2(0.03, PH - 0.12), new THREE.Vector2(0.012, 0.03), new THREE.Vector2(0, 0), new THREE.Vector2(-0.012, 0.03), new THREE.Vector2(-0.03, PH - 0.12)]);
   const pg = new THREE.ExtrudeGeometry(punchShape, { depth: 1, bevelEnabled: false }); pg.rotateY(Math.PI / 2); pg.translate(-0.5, 0, 0);
   const punch = new THREE.Mesh(pg, tool); punch.castShadow = true; ram.add(punch);
@@ -250,14 +260,17 @@ async function start() {
     const n = Math.max(1, Math.round(len / 0.2));
     for (let i = 1; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.006, PH * 0.6, 0.125), segMat); m.position.set(-len / 2 + (len * i) / n, PH * 0.62, 0); segLines.add(m); }
   };
-  setPunch(A);
+  setPunch(PL + 0.03);
   box(PBW, 0.7, 0.34, dark, 0, PH + 0.35, 0, ram);
   box(PBW - 0.1, 0.04, 0.02, blueM, 0, PH + 0.26, 0.18, ram);
   cyl(0.07, 0.07, 0.6, chrome, 1.55, PH + 0.7 + 0.3, 0, ram); cyl(0.07, 0.07, 0.6, chrome, -1.55, PH + 0.7 + 0.3, 0, ram);   // piston rods up into the cylinders
   const RAM_OPEN = YD + T + 0.32, RAM_SHUT = YD + T - 0.004;
   ram.position.y = RAM_OPEN;
-  box(3.0, 0.05, 0.05, chrome, 0, YD + 0.06, -1.05, pb);                 // back gauge bar
-  [-0.95, 0.95].forEach(x => box(0.05, 0.1, 0.12, dark, x, YD + 0.08, -0.98, pb));
+  const gauge = new THREE.Group(); pb.add(gauge);                          // back gauge: bar and two fingers, moved to X for each bend
+  box(3.0, 0.05, 0.05, chrome, 0, YD + 0.06, -0.09, gauge);
+  [-0.3, 0.3].forEach(x => box(0.05, 0.1, 0.1, dark, x, YD + 0.06, -0.05, gauge));
+  const setGauge = xmm => { gauge.position.z = -u(xmm); };
+  setGauge(220);
   box(0.05, 1.0, 0.05, black, PBW / 2 + 0.55, 1.6, 0.55, pb);            // pendant arm
   box(0.5, 0.36, 0.06, black, PBW / 2 + 0.55, 2.0, 0.6, pb);
   const pend = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.3), new THREE.MeshBasicMaterial({ color: 0x0f2a5c, toneMapped: false }));
@@ -268,94 +281,96 @@ async function start() {
   const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.6, 0.05, 1.2), V(0.9, 0.02, 0.8), V(1.4, 0.02, 0.5), V(1.9, 0.3, 0.3)]), 24, 0.015, 6, false), black);
   pb.add(cable);
   [-1, 1].forEach(sx => box(0.05, 1.5, 0.05, M({ color: 0x2a3342, metalness: 0.4, roughness: 0.5 }), sx * (PBW / 2 + 0.35), 0.75, 0.55, pb));   // light-guard posts
-  const CART = V(XP + 3.7, 0.9, 0.35);                                     // parts table: the part waiting, or the part done
+  const CART = V(XP + 3.6, 0.9, 0.35);                                     // parts table: the bent channels
+  const TAB = V(XP - 3.25, 0.9, 0.55);                                    // parts table: the cut blanks waiting
   box(2.0, 0.05, 1.5, dark, 0, 0.875, 0, (() => { const g = new THREE.Group(); g.position.set(CART.x, 0, CART.z); scene.add(g); [[-0.9, -0.65], [0.9, -0.65], [-0.9, 0.65], [0.9, 0.65]].forEach(([x, z]) => box(0.05, 0.85, 0.05, paint, x, 0.425, z, g)); return g; })());
+  box(1.5, 0.05, 1.2, dark, 0, 0.875, 0, (() => { const g = new THREE.Group(); g.position.set(TAB.x, 0, TAB.z); scene.add(g); [[-0.65, -0.5], [0.65, -0.5], [-0.65, 0.5], [0.65, 0.5]].forEach(([x, z]) => box(0.05, 0.85, 0.05, paint, x, 0.425, z, g)); return g; })());
 
-  // ---- parts: the box blank and the lid, each a base plate with four flanges on hinges
-  const withEdges = mesh => { mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), edgeMat)); return mesh; };
-  const plate = (w, d) => { const m = withEdges(new THREE.Mesh(new THREE.BoxGeometry(w, T, d), steel)); m.castShadow = m.receiveShadow = true; return m; };
-  function foldPart(w, d, h, sign) {
-    const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.add(plate(w, d));
-    const hinge = (pos, axis, dir, cw, cd, off) => { const p = new THREE.Group(); p.position.set(...pos); g.add(p); const f = plate(cw, cd); f.position.set(...off); p.add(f); return { p, axis, dir, h: V(...pos) }; };
-    const fl = [
-      hinge([0, 0, d / 2], 'x', -1, w, h, [0, 0, h / 2]), hinge([0, 0, -d / 2], 'x', 1, w, h, [0, 0, -h / 2]),
-      hinge([w / 2, 0, 0], 'z', 1, h, d, [h / 2, 0, 0]), hinge([-w / 2, 0, 0], 'z', -1, h, d, [-h / 2, 0, 0]),
-    ];
-    g.userData.fl = fl;
-    g.userData.fold = ks => fl.forEach((f, i) => { f.p.rotation[f.axis] = f.dir * sign * ks[i] * Math.PI / 2; });
+  // ---- the part: MB-450, a web with 4 holes and 2 slots, and two flanges on hinges along the long sides
+  const edgeOf = new Map();
+  const withEdges = mesh => { let e = edgeOf.get(mesh.geometry); if (!e) { e = new THREE.EdgesGeometry(mesh.geometry, 30); edgeOf.set(mesh.geometry, e); } mesh.add(new THREE.LineSegments(e, edgeMat)); return mesh; };
+  const HOLES = [[-180, -45], [180, -45], [-180, 45], [180, 45]].map(([x, z]) => [u(x), u(z)]), HR = u(5.5);
+  const SLOTS = [-60, 60].map(x => u(x)), SLH = u(14.5);                  // 40 x 11 slots: centres 29 mm apart, radius 5.5
+  const slotPts = (cx, n = 8) => { const p = []; for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + Math.PI * i / n; p.push([cx - SLH + HR * Math.cos(a), -HR * Math.sin(a)]); }
+    for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; p.push([cx + SLH + HR * Math.cos(a), -HR * Math.sin(a)]); } return p; };
+  const circPts = (cx, cz, n = 16) => Array.from({ length: n }, (_, i) => [cx + HR * Math.cos(2 * Math.PI * i / n), cz + HR * Math.sin(2 * Math.PI * i / n)]);
+  const webGeo = (() => {
+    const sh = new THREE.Shape([[-PL / 2, -WW / 2], [PL / 2, -WW / 2], [PL / 2, WW / 2], [-PL / 2, WW / 2]].map(([x, z]) => new THREE.Vector2(x, -z)));
+    HOLES.forEach(([x, z]) => { const h = new THREE.Path(); h.absarc(x, -z, HR, 0, Math.PI * 2, true); sh.holes.push(h); });
+    SLOTS.forEach(cx => sh.holes.push(new THREE.Path(slotPts(cx).map(([x, z]) => new THREE.Vector2(x, -z)))));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false, curveSegments: 20 }); g.rotateX(-Math.PI / 2); g.translate(0, -T / 2, 0); return g;
+  })();
+  const flGeo = new THREE.BoxGeometry(PL, T, FW);
+  const slugHole = new THREE.CylinderGeometry(HR * 0.96, HR * 0.96, T * 0.98, 16);
+  const slugSlot = (() => { const sh = new THREE.Shape(slotPts(0).map(([x, z]) => new THREE.Vector2(x * 0.97, -z * 0.94))); const g = new THREE.ExtrudeGeometry(sh, { depth: T * 0.98, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, -T / 2, 0); return g; })();
+  const slugMat = M({ color: 0x9aa3ae, metalness: 0.9, roughness: 0.45, roughnessMap: brush });
+  function channel() {
+    const g = new THREE.Group(); g.rotation.order = 'YXZ';
+    const web = withEdges(new THREE.Mesh(webGeo, steel)); web.castShadow = web.receiveShadow = true; g.add(web);
+    const fl = [1, -1].map(side => { const p = new THREE.Group(); p.position.z = side * WW / 2; g.add(p);
+      const f = withEdges(new THREE.Mesh(flGeo, steel)); f.position.z = side * FW / 2; f.castShadow = f.receiveShadow = true; p.add(f); return p; });
+    g.userData.fold = (ka, kb) => { fl[0].rotation.x = -ka * Math.PI / 2; fl[1].rotation.x = kb * Math.PI / 2; };   // both fold up (the drawn side up)
+    g.userData.slugs = [...HOLES.map(([x, z]) => { const m = new THREE.Mesh(slugHole, slugMat); m.position.set(x, 0, z); g.add(m); return m; }),
+      ...SLOTS.map(cx => { const m = new THREE.Mesh(slugSlot, slugMat); m.position.set(cx, 0, 0); g.add(m); return m; })];
     return g;
   }
-  const bx = foldPart(A, B, Hh, 1); scene.add(bx);
-  const ld = foldPart(LA, LB, LH, -1); scene.add(ld);
+  // the 33 channels, flat, where the real nest put them (nest y up = away from the operator)
+  const sheetPos = ([x, y, r]) => ({ x: u(x) - SW / 2, z: SD / 2 - u(y), ry: r ? Math.PI / 2 : 0 });
+  const parts = NEST.parts.map(p => { const c = channel(); const q = sheetPos(p); c.userData.home = q; scene.add(c); return c; });
+  const toSheet = (q, x, z) => { const c = Math.cos(q.ry), sn = Math.sin(q.ry); return [q.x + x * c + z * sn, q.z - x * sn + z * c]; };
 
-  // outlines on the sheet (x, z, in laser coordinates) and the skeleton with both blanks cut out
-  const cross = (cx, cz, w, d, h) => [
-    [-w / 2, -d / 2 - h], [w / 2, -d / 2 - h], [w / 2, -d / 2], [w / 2 + h, -d / 2], [w / 2 + h, d / 2], [w / 2, d / 2],
-    [w / 2, d / 2 + h], [-w / 2, d / 2 + h], [-w / 2, d / 2], [-w / 2 - h, d / 2], [-w / 2 - h, -d / 2], [-w / 2, -d / 2],
-  ].map(([x, z]) => [x + cx, z + cz]);
-  const outBox = cross(BC[0], BC[1], A, B, Hh), outLid = cross(LC[0], LC[1], LA, LB, LH);
+  // the skeleton: the sheet with every part's outline cut out
   const shape = new THREE.Shape([[-SW / 2, -SD / 2], [SW / 2, -SD / 2], [SW / 2, SD / 2], [-SW / 2, SD / 2]].map(([x, z]) => new THREE.Vector2(x, -z)));
-  [outBox, outLid].forEach(o => shape.holes.push(new THREE.Path(o.map(([x, z]) => new THREE.Vector2(x, -z)))));
+  const outline = q => [[-PL / 2, -PW / 2], [PL / 2, -PW / 2], [PL / 2, PW / 2], [-PL / 2, PW / 2]].map(([x, z]) => toSheet(q, x, z));
+  parts.forEach(p => shape.holes.push(new THREE.Path(outline(p.userData.home).map(([x, z]) => new THREE.Vector2(x, -z)))));
   const sgeo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false }); sgeo.rotateX(-Math.PI / 2);
   const sheet = withEdges(new THREE.Mesh(sgeo, skel)); sheet.castShadow = sheet.receiveShadow = true; sheet.position.y = Y0; laser.add(sheet);
-  // nested parts as the nest screen draws them: a blue fill with a bright edge, built around each part's centre so they can
-  // glide and turn into their places on the sheet
+  // the nest screen's colours on the sheet as the job arrives: a blue fill with a bright edge on every part
   const nestFill = new THREE.MeshBasicMaterial({ color: 0x2f6fd6, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
   const nestEdge = new THREE.MeshBasicMaterial({ color: 0x8cc0ff, transparent: true, opacity: 0, toneMapped: false });
-  const nest = [[outBox, BC, V(-1.3, 0, -1.0), 0.9], [outLid, LC, V(1.2, 0, 0.9), -1.2]].map(([o, c, off, rot]) => {
-    const g = new THREE.Group(); g.position.set(c[0], Y0 + T + 0.006, c[1]); laser.add(g);
-    const sh = new THREE.Shape(o.map(([x, z]) => new THREE.Vector2(x - c[0], -(z - c[1]))));
-    const f = new THREE.Mesh(new THREE.ShapeGeometry(sh), nestFill); f.rotation.x = -Math.PI / 2; g.add(f);
-    o.forEach((pt, i) => {
-      const q = o[(i + 1) % o.length], len = Math.hypot(q[0] - pt[0], q[1] - pt[1]);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(len + 0.02, 0.006, 0.02), nestEdge);
-      b.position.set((pt[0] + q[0]) / 2 - c[0], 0.003, (pt[1] + q[1]) / 2 - c[1]); b.rotation.y = -Math.atan2(q[1] - pt[1], q[0] - pt[0]); g.add(b);
-    });
-    return { g, c, off, rot };
+  const nfGeo = new THREE.PlaneGeometry(PL, PW); nfGeo.rotateX(-Math.PI / 2);
+  const nest = parts.map(p => {
+    const q = p.userData.home, g = new THREE.Group(); g.position.set(q.x, Y0 + T + 0.006, q.z); g.rotation.y = q.ry; laser.add(g);
+    g.add(new THREE.Mesh(nfGeo, nestFill));
+    [[0, -PW / 2, PL], [0, PW / 2, PL], [-PL / 2, 0, PW], [PL / 2, 0, PW]].forEach(([x, z, len], i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(i < 2 ? len : 0.012, 0.004, i < 2 ? 0.012 : len), nestEdge); b.position.set(x, 0.002, z); g.add(b); });
+    return g;
   });
 
-  // the cut path: box outline, a rapid move (no cut), lid outline; kerf bars only where it cuts
-  const path = []; let L = 0;
-  const addSeg = (p, q, cut) => { const len = Math.hypot(q[0] - p[0], q[1] - p[1]); const s = { p, q, len, at: L, cut }; L += len; path.push(s); return s; };
-  outBox.forEach((p, i) => addSeg(p, outBox[(i + 1) % outBox.length], true));
-  addSeg(outBox[0], outLid[0], false);
-  outLid.forEach((p, i) => addSeg(p, outLid[(i + 1) % outLid.length], true));
-  const cutLen = path.filter(s => s.cut).reduce((a, s) => a + s.len, 0), boxEnd = path[outBox.length].at;
-  path.forEach(s => {
-    if (!s.cut) return;
-    s.m = new THREE.Mesh(new THREE.BoxGeometry(1, 0.012, 0.016), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
-    s.m.rotation.y = -Math.atan2(s.q[1] - s.p[1], s.q[0] - s.p[0]); s.m.visible = false; laser.add(s.m);
+  // the cut path in the app's cut order: for each part its 4 holes and 2 slots, then its outline; rapid moves between
+  const path = []; let L = 0, contours = 0;
+  const addSeg = (p, q, cut, part, slug) => { const len = Math.hypot(q[0] - p[0], q[1] - p[1]); const tl = cut ? len : len * 0.3; const g = { p, q, len, tl, at: L, cut, part, slug }; L += tl; path.push(g); return g; };
+  let pen = [-SW / 2 - 0.3, 0];
+  const contour = (pts, part, slug) => { addSeg(pen, pts[0], false, part, -1); contours++; const c0 = path.length; pts.forEach((pt, i) => addSeg(pt, pts[(i + 1) % pts.length], true, part, slug)); path[c0].pierce = true; pen = pts[0]; };
+  NEST.order.forEach(i => {
+    const q = parts[i].userData.home;
+    HOLES.forEach(([x, z], k) => contour(circPts(x, z).map(([a, b]) => toSheet(q, a, b)), i, k));
+    SLOTS.forEach((cx, k) => contour(slotPts(cx).map(([a, b]) => toSheet(q, a, b)), i, 4 + k));
+    contour(outline(q), i, -1);
   });
+  const cutSegs = path.filter(g => g.cut), cutLen = cutSegs.reduce((a, g) => a + g.len, 0);
+  const kerf = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.008, 0.011), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cutSegs.length);
+  kerf.instanceMatrix.setUsage(THREE.DynamicDrawUsage); kerf.frustumCulled = false; laser.add(kerf);
+  const kM = new THREE.Matrix4(), kQt = new THREE.Quaternion(), kS = new THREE.Vector3(), kP = new THREE.Vector3(), kC = new THREE.Color(), YAX = V(0, 1, 0);
+  cutSegs.forEach((g, i) => { g.k = i; g.yaw = -Math.atan2(g.q[1] - g.p[1], g.q[0] - g.p[0]); kerf.setColorAt(i, kC.set(0x1a2233)); });
   const HOT = new THREE.Color(0xfff1c2), WARM = new THREE.Color(0xff7a1a), COLD = new THREE.Color(0x1a2233);
   const PARK = [-SW / 2 - 0.3, 0];
+  const lastCut = path[path.length - 1].q;
+  // when each hole's contour closes (story progress), so its slug can drop
+  parts.forEach(c => { c.userData.slugAt = new Array(6).fill(2); });
+  path.forEach(g => { if (g.cut && g.slug >= 0) parts[g.part].userData.slugAt[g.slug] = 0.25 + 0.2 * (g.at + g.tl) / L; });
 
-  // ---- press brake poses: one part at a time, centred on the die, the bend edge on the die line, flange towards the operator.
-  // Order for a box: the two long sides first (full-length punch), then the two short sides with the punch cut down to fit
-  // between the walls already bent. The lid lies upside down (its lips fold "down", which is up on the brake).
-  const BEND_ORDER = [0, 1, 2, 3];
-  const AX = V(1, 0, 0), qAx = new THREE.Quaternion();
-  const qTmp = new THREE.Quaternion(), eTmp = new THREE.Euler(0, 0, 0, 'YXZ');
-  function brakePose(part, flip, j, xOff) {
-    const h = part.userData.fl[j].h.clone(); if (flip) { h.y = -h.y; h.z = -h.z; }
-    const yaw = Math.atan2(-h.x, h.z);                     // turn so this hinge faces +z (the operator side)
-    eTmp.set(flip ? Math.PI : 0, yaw, 0, 'YXZ'); qTmp.setFromEuler(eTmp);
-    const v = part.userData.fl[j].h.clone().applyQuaternion(qTmp);
-    return { pos: V(XP + xOff, YD + T / 2, 0).sub(v), rx: flip ? Math.PI : 0, ry: yaw };
-  }
-  const unwrap = (prev, a) => { while (a - prev > Math.PI) a -= 2 * Math.PI; while (a - prev < -Math.PI) a += 2 * Math.PI; return a; };
-  const posesB = [], posesL = [];
-  BEND_ORDER.forEach((j, i) => {
-    const pB = brakePose(bx, false, j, 0), pL = brakePose(ld, true, j, 0);
-    if (i) { pB.ry = unwrap(posesB[i - 1].ry, pB.ry); pL.ry = unwrap(posesL[i - 1].ry, pL.ry); }
-    posesB.push(pB); posesL.push(pL);
-  });
-  const LASER_B = { pos: V(BC[0], Y0 + T / 2, BC[1]), rx: 0, ry: 0 }, LASER_L = { pos: V(LC[0], Y0 + T / 2, LC[1]), rx: 0, ry: 0 };
-  const CART_B = { pos: V(CART.x, CART.y + 0.025 + T / 2, CART.z), rx: 0, ry: 0 }, CART_L = { pos: V(CART.x, CART.y + 0.025 + T / 2, CART.z), rx: 0, ry: 0 };
-  // punch length for each bend: long sides = the full edge; short sides = the inside width between the bent walls, less clearance
-  const punchFor = (w, d, i) => (i < 2 ? w + 0.04 : d - 2 * T - 0.05);
-  const FINAL = V(XP + 0.2, 1.2, 2.6);             // in front of the brake, below the big words
+  // ---- after the cut: the channels are stacked on the table by the brake, then bent one at a time
+  const stackPose = i => ({ pos: V(TAB.x + (i % 2 ? 0.012 : -0.012), TAB.y + 0.025 + T / 2 + i * T * 1.15, TAB.z), rx: 0, ry: Math.PI });
+  // bent channels go onto the pallet flanges up, 10 to a layer (2 along, 5 across), layers resting on the flanges below
+  const donePose = i => { const ly = Math.floor(i / 10), r = i % 10, col = r % 2, row = Math.floor(r / 2);
+    return { pos: V(CART.x + (col - 0.5) * (PL + 0.05), CART.y + T / 2 + ly * (FW + T + 0.004), CART.z + (row - 2) * (WW + 2 * T + 0.035)), rx: 0, ry: 0 }; };
+  // on the brake: the bend line on the die line (z = 0). Bend 2 (flange A) first with the flange towards the operator and the
+  // back gauge at X 220 (the far edge); then bend 1 (flange B) with that flange behind the die, gauged on its edge at X 60
+  const BRK1 = { pos: V(XP, YD + T / 2, -WW / 2), rx: 0, ry: 0 }, BRK2 = { pos: V(XP, YD + T / 2, WW / 2), rx: 0, ry: 0 };
   const setPose = (o, P) => { o.position.copy(P.pos); o.rotation.set(P.rx, P.ry, 0, 'YXZ'); };
   const lerpPose = (a, b, t, arc = 0) => ({ pos: a.pos.clone().lerp(b.pos, t).add(V(0, Math.sin(Math.PI * t) * arc, 0)), rx: a.rx + (b.rx - a.rx) * t, ry: a.ry + (b.ry - a.ry) * t });
+  const AX = V(1, 0, 0), qAx = new THREE.Quaternion();
+  const FINAL = V(CART.x, CART.y + 0.5, CART.z + 0.15);
 
   // ---- camera keyframes (story progress -> position, target)
   const KEYS = [
@@ -369,11 +384,13 @@ async function start() {
     [0.225, [-6.5, 6.5, 11.5], [-4.0, 1.2, 0]],
     [0.26, [4.4, 6.6, 9.6], [0, 0.6, 0]],
     [0.45, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
-    [0.53, [5.0, 6.8, 11.5], [5.5, 1.0, 0]],
-    [0.58, [XP + 6.2, 2.9, 5.0], [XP + 0.6, 1.55, 0]],               // low three-quarter view through the open C-frame: the V and both rising legs read clearly
-    [0.84, [XP + 4.4, 2.6, 6.6], [XP + 0.6, 1.55, 0]],
-    [0.93, [XP + 2.8, 2.3, 6.9], [XP + 0.2, 1.3, 2.6]],         // product shot: the box large, the brake behind it
-    [1.00, [XP - 2.0, 2.1, 7.1], [XP + 0.2, 1.3, 2.6]],
+    [0.53, [4.6, 5.2, 9.0], [6.2, 1.0, 0.3]],                       // the channels go onto the table by the brake
+    [0.553, [5.6, 4.4, 8.2], [7.6, 1.6, 0.3]],                      // hold wide while the bend check screen is up
+    [0.59, [XP + 1.9, 1.5, 2.3], [XP - 0.15, 1.1, -0.05]],           // low, in front and to the right: the part on the V, the punch above, both legs rising
+    [0.70, [XP + 1.6, 1.45, 2.5], [XP - 0.15, 1.1, -0.05]],
+    [0.84, [XP + 1.9, 2.9, 5.6], [XP + 1.4, 1.0, 0.3]],              // wider: blanks in from the left, channels out to the pallet on the right
+    [0.93, [CART.x - 1.5, 1.85, CART.z + 2.2], [CART.x, 1.05, CART.z]],   // product shot: the pallet of 33 channels
+    [1.00, [CART.x + 1.4, 1.75, CART.z + 2.2], [CART.x, 1.05, CART.z]],
   ].map(([s, p, t]) => ({ s, p: V(...p), t: V(...t) }));
   const camAt = (s) => {
     let i = 0; while (i < KEYS.length - 2 && s > KEYS[i + 1].s) i++;
@@ -384,7 +401,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.02, 0.04, 0.08, 0.12, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, drawings, Xero Draw, quote, approved, nest, cut, x-ray, offcut, brake, finished
+  const STOPS = [0, 0.02, 0.04, 0.08, 0.12, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, part read, Xero Draw, quote, approved, nest, cut, x-ray, stacked, brake, finished
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1, lastLabels = [];
@@ -428,31 +445,34 @@ async function start() {
     ocard.position.set(phone ? 0.6 : 2.9, (phone ? 3.1 : 2.2) + 0.3 * kO, phone ? -0.5 : 0.4); ocard.scale.setScalar(0.85 + 0.15 * kO);
     { const cp = camAt(s).p; ocard.lookAt(cp.x, ocard.position.y + 0.6, cp.z); }   // faces the camera's planned spot, not last frame's
 
-    // nest outlines appear as the job reaches the laser, fade once cutting is under way
-    // the screen lies down on the sheet; the job's parts glide and turn into their nested places
+    // the nest screen lies down on the sheet; the parts' blue outlines line up with it, then fade once cutting is under way
     const kNest = clamp01((s - 0.222) / 0.008) * (1 - clamp01((s - 0.262) / 0.03));
     nestFill.opacity = 0.42 * kNest; nestEdge.opacity = 0.95 * kNest;
     const kG = easeIO(clamp01((s - 0.224) / 0.022));
-    nest.forEach(n => { n.g.visible = kNest > 0.005; n.g.position.set(n.c[0] + n.off.x * (1 - kG), Y0 + T + 0.006 + 0.25 * (1 - kG), n.c[1] + n.off.z * (1 - kG)); n.g.rotation.y = n.rot * (1 - kG); });
+    nest.forEach((g, i) => { g.visible = kNest > 0.005; g.position.y = Y0 + T + 0.006 + 0.25 * (1 - kG) * (0.6 + 0.4 * ((i * 37) % 11) / 11); });
 
-    // 3 cut (0.25..0.47)
-    const kC = clamp01((s - 0.25) / 0.2), d = kC * L, cutting = kC > 0 && kC < 1;
-    let headAt = PARK, onCut = false, cutDone = 0;
-    if (kC <= 0) headAt = [lerp(PARK[0], outBox[0][0], easeIO(clamp01((s - 0.242) / 0.008))), lerp(PARK[1], outBox[0][1], easeIO(clamp01((s - 0.242) / 0.008)))];
-    path.forEach(g => {
-      const f = clamp01((d - g.at) / g.len);
-      const x = g.p[0] + (g.q[0] - g.p[0]) * f, z = g.p[1] + (g.q[1] - g.p[1]) * f;
-      if (f > 0 && f < 1) { headAt = [x, z]; onCut = g.cut; }
-      if (!g.cut) return;
+    // 3 cut (0.25..0.45) in the nest's cut order; slugs drop out of the holes as they are cut
+    const kCut = clamp01((s - 0.25) / 0.2), d = kCut * L, cutting = kCut > 0 && kCut < 1;
+    let headAt = PARK, onCut = false, cutDone = 0, pierces = 0;
+    if (kCut <= 0) { const k0 = easeIO(clamp01((s - 0.242) / 0.008)); headAt = [lerp(PARK[0], path[1].p[0], k0), lerp(PARK[1], path[1].p[1], k0)]; }
+    const showKerf = s < 0.5;
+    kerf.visible = showKerf && kCut > 0;
+    for (const g of path) {
+      const f = clamp01((d - g.at) / g.tl);
+      if (f > 0 && f < 1) { headAt = [g.p[0] + (g.q[0] - g.p[0]) * f, g.p[1] + (g.q[1] - g.p[1]) * f]; onCut = g.cut; }
+      if (g.pierce && f > 0) pierces++;
+      if (!g.cut) continue;
       cutDone += g.len * f;
-      g.m.visible = f > 0 && s < 0.5;
-      if (!g.m.visible) return;
-      g.m.scale.x = Math.max(0.001, g.len * f);
-      g.m.position.set((g.p[0] + x) / 2, Y0 + T + 0.003, (g.p[1] + z) / 2);
-      const age = (d - (g.at + g.len * f)) / L;
-      g.m.material.color.copy(age < 0.02 ? HOT.clone().lerp(WARM, age / 0.02) : WARM.clone().lerp(COLD, clamp01((age - 0.02) / 0.12)));
-    });
-    if (kC >= 1) headAt = [lerp(outLid[0][0], PARK[0], easeIO(clamp01((s - 0.45) / 0.03))), 0];
+      if (!kerf.visible) continue;
+      if (f <= 0) { kM.makeScale(0, 0, 0); kerf.setMatrixAt(g.k, kM); continue; }
+      const x = g.p[0] + (g.q[0] - g.p[0]) * f, z = g.p[1] + (g.q[1] - g.p[1]) * f;
+      kP.set((g.p[0] + x) / 2, Y0 + T + 0.003, (g.p[1] + z) / 2); kQt.setFromAxisAngle(YAX, g.yaw); kS.set(Math.max(0.001, g.len * f), 1, 1);
+      kerf.setMatrixAt(g.k, kM.compose(kP, kQt, kS));
+      const age = (d - (g.at + g.tl * f)) / L;
+      kerf.setColorAt(g.k, age < 0.004 ? kC.copy(HOT).lerp(WARM, age / 0.004) : kC.copy(WARM).lerp(COLD, clamp01((age - 0.004) / 0.03)));
+    }
+    if (kerf.visible) { kerf.instanceMatrix.needsUpdate = true; if (kerf.instanceColor) kerf.instanceColor.needsUpdate = true; }
+    if (kCut >= 1) headAt = [lerp(lastCut[0], PARK[0], easeIO(clamp01((s - 0.45) / 0.03))), lerp(lastCut[1], PARK[1], easeIO(clamp01((s - 0.45) / 0.03)))];
     bridge.position.x = headAt[0] - 0.2; carriage.position.z = headAt[1]; updChain(bridge.position.x);     // the gantry runs on its rails; it never leaves the machine
     const burning = cutting && onCut;
     halo.visible = burning; hotLight.intensity = burning ? 2.6 : 0; sparks.visible = burning;
@@ -465,64 +485,56 @@ async function start() {
       }
       sparkGeo.attributes.position.needsUpdate = true;
     }
-
-    // 4 lift and fly (0.46..0.55): the skeleton drops away; the box flies to the press brake, the lid to the parts table
-    const kL = ease(clamp01((s - 0.46) / 0.03)), kFly = easeIO(clamp01((s - 0.49) / 0.06));
+    // 4 lift and stack (0.46..0.55): the skeleton drops away; the channels go to the table by the brake, one after another
+    const kL = ease(clamp01((s - 0.46) / 0.03));
     sheet.position.y = Y0 - 0.25 * kL; skel.opacity = 1 - kL; sheet.visible = kL < 0.999;
-    const upB = { pos: LASER_B.pos.clone().add(V(0, 0.45 * kL, 0)), rx: 0, ry: 0 }, upL = { pos: LASER_L.pos.clone().add(V(0, 0.45 * kL, 0)), rx: 0, ry: 0 };
+    // stacking order: the last cut part goes on the bottom; the first to bend comes off the top
+    const flat = q => ({ pos: V(q.x, Y0 + T / 2 + 0.45 * kL, q.z), rx: 0, ry: q.ry });
 
-    // 5 bend one part at a time: box 0.55..0.72 (4 strokes), swap 0.72..0.75, lid 0.75..0.88 (4 strokes); 6 finish 0.88..1
-    const foldsB = [0, 0, 0, 0], foldsL = [0, 0, 0, 0];
-    let ramDown = 0, bends = 0, active = null;
-    const strokes = (k0, k1) => { const kk = clamp01((s - k0) / (k1 - k0)), st = Math.min(3, Math.floor(kk * 4)); return { kk, st, u: kk * 4 - st }; };
-    const runPart = (part, poses, folds, w, d, S) => {
-      for (let i = 0; i < 4; i++) folds[BEND_ORDER[i]] = i < S.st ? 1 : i === S.st ? ease(clamp01((S.u - 0.3) / 0.4)) : 0;
-      if (S.kk >= 1) folds.fill(1);
-      const rep2 = easeIO(clamp01(S.u / 0.3)), from = Math.max(0, S.st - 1);
-      setPose(part, S.st === 0 || S.kk >= 1 ? poses[S.kk >= 1 ? 3 : S.st] : lerpPose(poses[from], poses[S.st], rep2));
-      // re-tool between bend 2 and bend 3: the punch is cut down to fit between the bent walls
-      setPunch(S.st === 2 && S.kk < 1 ? lerp(punchFor(w, d, 1), punchFor(w, d, 2), rep2) : punchFor(w, d, S.kk >= 1 ? 3 : S.st));
-      ramDown = S.kk >= 1 ? 0 : S.u < 0.3 ? 0 : S.u < 0.7 ? ease((S.u - 0.3) / 0.4) : 1 - ease((S.u - 0.7) / 0.3);
-      active = part;
-      return S.kk >= 1 ? 4 : S.st + (S.u > 0.55 ? 1 : 0);
-    };
-    if (s < 0.55) {
-      setPose(bx, kFly > 0 ? lerpPose(upB, posesB[0], kFly, 1.6) : upB);
-      setPose(ld, kFly > 0 ? lerpPose(upL, CART_L, kFly, 1.9) : upL);
-      setPunch(punchFor(A, B, 0));
-    } else if (s < 0.72) {
-      setPose(ld, CART_L);
-      bends = runPart(bx, posesB, foldsB, A, B, strokes(0.55, 0.72));
-    } else if (s < 0.75) {
-      foldsB.fill(1); bends = 4;
-      const kS = easeIO(clamp01((s - 0.72) / 0.03));
-      setPose(bx, lerpPose(posesB[3], CART_B, clamp01(kS * 1.6 - 0.6), 0.9));       // box to the table once the lid has left it
-      setPose(ld, lerpPose(CART_L, posesL[0], clamp01(kS * 1.6), 0.9));
-      setPunch(lerp(punchFor(A, B, 3), punchFor(LA, LB, 0), kS));
-    } else {
-      foldsB.fill(1);
-      bends = 4 + runPart(ld, posesL, foldsL, LA, LB, strokes(0.75, 0.88));
-      if (s < 0.88) setPose(bx, CART_B);
-    }
-    bx.userData.fold(foldsB); ld.userData.fold(foldsL);
-    // air bending: as the punch goes into the V both legs rise (the part tilts up behind the die line by half the bend);
-    // when the ram opens the operator lays the part flat again for the next bend
+    // 5 bend (0.55..0.86): channel 1 slowly, channels 2..4 faster, then the rest in a time-lapse; 6 the stack (0.88..1)
+    const cyc = (i) => i === 0 ? [0.55, 0.70] : i < 4 ? [0.70 + (i - 1) * 0.0333, 0.70 + i * 0.0333] : [0.80 + (i - 4) * (0.06 / (N - 4)), 0.80 + (i - 3) * (0.06 / (N - 4))];
+    let ramDown = 0, bendsDone = 0, active = null, tilt = 0, gaugeX = 220, bentParts = 0;
+    parts.forEach((c, k) => {
+      const i = N - 1 - k;                         // position in the bending queue (top of the stack first)
+      const home = c.userData.home, [c0, c1] = cyc(i);
+      let ka = 0, kb = 0;
+      if (s < 0.555 || s < c0) {
+        const t0 = 0.49 + 0.05 * (k / N), kf = easeIO(clamp01((s - t0) / 0.012));
+        setPose(c, kf > 0 ? lerpPose(flat(home), stackPose(k), kf, 0.9) : flat(home));
+      } else if (s < c1 && i >= 4) {
+        // time-lapse: the rest go through the brake too quickly to follow one by one
+        const t = (s - c0) / (c1 - c0); ka = kb = ease(t);
+        setPose(c, lerpPose(stackPose(k), donePose(i), easeIO(t), 0.3)); bendsDone += Math.round(2 * t);
+        ramDown = 0.5 - 0.5 * Math.cos(2 * Math.PI * (s - 0.80) / 0.006);
+      } else if (s < c1) {
+        const t = (s - c0) / (c1 - c0);
+        // phases: to the brake, stroke 1 (bend 2), slide back to the second bend line, stroke 2 (bend 1), off to the stack
+        const ph = [0.16, 0.44, 0.54, 0.84];
+        const st = (a, b) => clamp01((t - a) / (b - a));
+        if (t < ph[0]) { setPose(c, lerpPose(stackPose(k), BRK1, easeIO(st(0, ph[0])), 0.35)); gaugeX = 220; }
+        else if (t < ph[1]) { const v = st(ph[0], ph[1]); setPose(c, BRK1); ramDown = v < 0.25 ? 0 : v < 0.65 ? ease((v - 0.25) / 0.4) : 1 - ease((v - 0.65) / 0.35); ka = ease(clamp01((v - 0.25) / 0.4)); tilt = 1; gaugeX = 220; active = c; }
+        else if (t < ph[2]) { const v = easeIO(st(ph[1], ph[2])); setPose(c, lerpPose(BRK1, BRK2, v)); ka = 1; gaugeX = lerp(220, 60, v); }
+        else if (t < ph[3]) { const v = st(ph[2], ph[3]); setPose(c, BRK2); ka = 1; ramDown = v < 0.25 ? 0 : v < 0.65 ? ease((v - 0.25) / 0.4) : 1 - ease((v - 0.65) / 0.35); kb = ease(clamp01((v - 0.25) / 0.4)); tilt = -1; gaugeX = 60; active = c; }
+        else { ka = kb = 1; setPose(c, lerpPose(BRK2, donePose(i), easeIO(st(ph[3], 1)), 0.4)); gaugeX = 220; }
+        bendsDone += t < ph[1] ? (ka > 0.5 ? 1 : 0) : t < ph[3] ? 1 + (kb > 0.5 ? 1 : 0) : 2;
+      } else { ka = kb = 1; setPose(c, donePose(i)); bendsDone += 2; bentParts++; }
+      c.userData.fold(ka, kb);
+      // slugs drop out as the hole is cut (before the lift)
+      c.userData.slugs.forEach((m, j) => { const at = c.userData.slugAt ? c.userData.slugAt[j] : 2; const kd = clamp01((s - at) / 0.01); m.visible = kd < 1 && s < 0.47; m.position.y = -0.4 * kd * kd; });
+    });
+    setGauge(gaugeX);
+    // air bending: as the punch goes into the V both legs rise; behind the die line for bend 2, in front of it for bend 1
     if (active && ramDown > 0) {
-      const a = ramDown * Math.PI / 4, piv = V(XP, YD + T / 2, 0);
+      const a = tilt * ramDown * Math.PI / 4, piv = V(XP, YD + T / 2, 0);
       active.position.sub(piv).applyAxisAngle(AX, a).add(piv);
       active.quaternion.premultiply(qAx.setFromAxisAngle(AX, a));
     }
     ram.position.y = lerp(RAM_OPEN, RAM_SHUT, ramDown);
-    if (s >= 0.88) {
-      const kO = easeIO(clamp01((s - 0.88) / 0.06)), kLid = easeIO(clamp01((s - 0.93) / 0.06));
-      const boxFinal = { pos: FINAL.clone(), rx: 0, ry: 0.45 };
-      setPose(bx, lerpPose(CART_B, boxFinal, kO, 0.5));
-      // the lid lines up with the box: long side over long side (the box yaw, or the box yaw plus a half turn, whichever is nearer)
-      const lidAbove = { pos: FINAL.clone().add(V(0, Hh + 0.9, 0)), rx: 2 * Math.PI, ry: boxFinal.ry + Math.round((posesL[3].ry - boxFinal.ry) / Math.PI) * Math.PI };
-      const lidOn = { pos: FINAL.clone().add(V(0, Hh + T, 0)), rx: 2 * Math.PI, ry: lidAbove.ry };
-      setPose(ld, kLid > 0 ? lerpPose(lidAbove, lidOn, kLid) : lerpPose(posesL[3], lidAbove, kO, 0.6));
-      bends = 8;
-    }
+    // the bend check screen rises over the brake as the stack arrives, then the camera moves in for channel 1
+    const kB = easeIO(clamp01((s - 0.53) / 0.012)) * (1 - easeIO(clamp01((s - 0.556) / 0.01)));   // shown in the wide shot, before the camera moves in
+    bcard.visible = kB > 0.01; bcardMat.opacity = kB; bcardFrame.visible = kB > 0.4;
+    bcard.position.set(phone ? XP - 0.6 : XP - 0.9, (phone ? 3.2 : 2.75) + 0.2 * kB, phone ? 0.2 : 0.6); bcard.scale.setScalar((0.85 + 0.15 * kB) * (phone ? 0.7 : 0.85));
+    { const cp = camAt(s).p; bcard.lookAt(cp.x, bcard.position.y + 0.4, cp.z); }
 
     // camera: keyframes, with the PC to the right of the headline on the hero screen
     const c = camAt(s), dm = phone ? 1.38 : 1;
@@ -543,7 +555,7 @@ async function start() {
     // label anchors on screen (fractions of the frame), for the page's text labels during the X-ray
     cam.updateMatrixWorld(true);
     lastLabels = LABELS.map(([n, pt]) => { const q = head.localToWorld(pt.clone()).project(cam); return [n, +((q.x + 1) / 2).toFixed(4), +((1 - q.y) / 2).toFixed(4), +clamp01((kXray - 0.55) / 0.3).toFixed(3)]; });
-    // product shot: the machine sinks into the dark so the finished box is the one thing to look at
+    // product shot: the machine sinks into the dark so the stack of channels is the one thing to look at
     const kFin = easeIO(clamp01((s - 0.88) / 0.08));
     scene.fog.near = lerp(phone ? 16 : 12, phone ? 6.5 : 4.8, kFin); scene.fog.far = lerp(phone ? 34 : 28, phone ? 12 : 9, kFin);
 
@@ -552,10 +564,10 @@ async function start() {
     steps.forEach((el, i) => { el.classList.toggle('on', i === on); const a = el.querySelector('a'); if (a) a.tabIndex = i === on && k > 0.5 ? 0 : -1; });
     bigs.forEach((el, i) => el.classList.toggle('on', i === on));
     if (bar) bar.style.transform = `scaleX(${s})`;
-    setRo('parts', s >= 0.2 ? '2' : '0');
-    setRo('cut', (cutDone * MM / 1000).toFixed(1) + ' m');
-    setRo('pierce', String(kC <= 0 ? 0 : d < boxEnd ? 1 : 2));
-    setRo('bends', String(bends));
+    setRo('parts', s >= 0.15 ? String(N) : '0');            // parts on sheet 1, from the nest chapter on
+    setRo('cut', (cutDone / cutLen * N * 1.7833).toFixed(1) + ' m');       // the app's cut length: 1,783 mm a part
+    setRo('pierce', String(pierces));
+    setRo('bends', String(bendsDone));
   }
 
   // big words: each one shrinks to fit the width, so nothing is ever cut off
