@@ -85,6 +85,7 @@ async function start() {
   const MM = 3000 / SW;                               // 1 unit = 577 mm: a 3000 x 1500 mm sheet
   const u = mm => mm / MM;
   const PL = u(450), PW = u(280), FW = u(60), WW = u(160);   // MB-450: 450 x 280 flat, 60 mm flanges on a 160 mm web
+  const NV = u(9);                                     // V notch at each bend line end (2 mm in the app; drawn 9 mm deep so it can be seen)
   // the real nest from the demo shop (Xero Nest, sheet 1 of 1): part centre x, y in mm and rotation; and the cut order
   const NEST = {"parts":[[145.0,684.0,90],[145.0,230.0,90],[429.0,230.0,90],[429.0,684.0,90],[713.0,684.0,90],[713.0,230.0,90],[997.1,230.0,90],[997.1,684.0,90],[1281.1,230.0,90],[1281.1,684.0,90],[1565.1,230.0,90],[1565.1,684.0,90],[2316.0,145.0,0],[2770.0,145.0,0],[230.0,1355.0,0],[230.0,1071.0,0],[684.0,1355.0,0],[684.0,1071.0,0],[1138.0,1071.0,0],[1138.0,1355.0,0],[1592.1,1071.0,0],[1592.1,1355.0,0],[2002.9,1270.0,90],[2002.9,816.0,90],[2286.9,816.0,90],[2286.9,1270.0,90],[2571.0,1270.0,90],[2571.0,816.0,90],[2855.0,816.0,90],[2855.0,1270.0,90],[2316.0,429.0,0],[2770.0,429.0,0],[1946.9,230.0,90]],"order":[1,2,5,6,8,10,32,12,30,24,23,22,25,26,29,28,27,31,13,11,9,7,4,3,0,15,14,16,17,18,19,21,20]};
   const N = NEST.parts.length;
@@ -295,12 +296,15 @@ async function start() {
     for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; p.push([cx + SLH + HR * Math.cos(a), -HR * Math.sin(a)]); } return p; };
   const circPts = (cx, cz, n = 16) => Array.from({ length: n }, (_, i) => [cx + HR * Math.cos(2 * Math.PI * i / n), cz + HR * Math.sin(2 * Math.PI * i / n)]);
   const webGeo = (() => {
-    const sh = new THREE.Shape([[-PL / 2, -WW / 2], [PL / 2, -WW / 2], [PL / 2, WW / 2], [-PL / 2, WW / 2]].map(([x, z]) => new THREE.Vector2(x, -z)));
+    const sh = new THREE.Shape([[-PL / 2 + NV, -WW / 2], [PL / 2 - NV, -WW / 2], [PL / 2, -WW / 2 + NV], [PL / 2, WW / 2 - NV], [PL / 2 - NV, WW / 2],
+      [-PL / 2 + NV, WW / 2], [-PL / 2, WW / 2 - NV], [-PL / 2, -WW / 2 + NV]].map(([x, z]) => new THREE.Vector2(x, -z)));
     HOLES.forEach(([x, z]) => { const h = new THREE.Path(); h.absarc(x, -z, HR, 0, Math.PI * 2, true); sh.holes.push(h); });
     SLOTS.forEach(cx => sh.holes.push(new THREE.Path(slotPts(cx).map(([x, z]) => new THREE.Vector2(x, -z)))));
     const g = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false, curveSegments: 20 }); g.rotateX(-Math.PI / 2); g.translate(0, -T / 2, 0); return g;
   })();
-  const flGeo = new THREE.BoxGeometry(PL, T, FW);
+  // flange: hinge along z = 0, outer edge at z = FW; the other half of each V notch at the hinge corners
+  const flGeo = (() => { const sh = new THREE.Shape([[-PL / 2 + NV, 0], [PL / 2 - NV, 0], [PL / 2, NV], [PL / 2, FW], [-PL / 2, FW], [-PL / 2, NV]].map(([x, z]) => new THREE.Vector2(x, -z)));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, -T / 2, 0); return g; })();
   const slugHole = new THREE.CylinderGeometry(HR * 0.96, HR * 0.96, T * 0.98, 16);
   const slugSlot = (() => { const sh = new THREE.Shape(slotPts(0).map(([x, z]) => new THREE.Vector2(x * 0.97, -z * 0.94))); const g = new THREE.ExtrudeGeometry(sh, { depth: T * 0.98, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, -T / 2, 0); return g; })();
   const slugMat = M({ color: 0x9aa3ae, metalness: 0.9, roughness: 0.45, roughnessMap: brush });
@@ -308,7 +312,7 @@ async function start() {
     const g = new THREE.Group(); g.rotation.order = 'YXZ';
     const web = withEdges(new THREE.Mesh(webGeo, steel)); web.castShadow = web.receiveShadow = true; g.add(web);
     const fl = [1, -1].map(side => { const p = new THREE.Group(); p.position.z = side * WW / 2; g.add(p);
-      const f = withEdges(new THREE.Mesh(flGeo, steel)); f.position.z = side * FW / 2; f.castShadow = f.receiveShadow = true; p.add(f); return p; });
+      const f = withEdges(new THREE.Mesh(flGeo, steel)); if (side < 0) f.rotation.y = Math.PI; f.castShadow = f.receiveShadow = true; p.add(f); return p; });
     g.userData.fold = (ka, kb) => { fl[0].rotation.x = -ka * Math.PI / 2; fl[1].rotation.x = kb * Math.PI / 2; };   // both fold up (the drawn side up)
     g.userData.slugs = [...HOLES.map(([x, z]) => { const m = new THREE.Mesh(slugHole, slugMat); m.position.set(x, 0, z); g.add(m); return m; }),
       ...SLOTS.map(cx => { const m = new THREE.Mesh(slugSlot, slugMat); m.position.set(cx, 0, 0); g.add(m); return m; })];
@@ -321,8 +325,11 @@ async function start() {
 
   // the skeleton: the sheet with every part's outline cut out
   const shape = new THREE.Shape([[-SW / 2, -SD / 2], [SW / 2, -SD / 2], [SW / 2, SD / 2], [-SW / 2, SD / 2]].map(([x, z]) => new THREE.Vector2(x, -z)));
-  const outline = q => [[-PL / 2, -PW / 2], [PL / 2, -PW / 2], [PL / 2, PW / 2], [-PL / 2, PW / 2]].map(([x, z]) => toSheet(q, x, z));
-  parts.forEach(p => shape.holes.push(new THREE.Path(outline(p.userData.home).map(([x, z]) => new THREE.Vector2(x, -z)))));
+  const rect = q => [[-PL / 2, -PW / 2], [PL / 2, -PW / 2], [PL / 2, PW / 2], [-PL / 2, PW / 2]].map(([x, z]) => toSheet(q, x, z));
+  const B = WW / 2;   // bend lines at z = -B and +B; a V notch on both short edges at each one
+  const outline = q => [[-PL / 2, -PW / 2], [PL / 2, -PW / 2], [PL / 2, -B - NV], [PL / 2 - NV, -B], [PL / 2, -B + NV], [PL / 2, B - NV], [PL / 2 - NV, B], [PL / 2, B + NV],
+    [PL / 2, PW / 2], [-PL / 2, PW / 2], [-PL / 2, B + NV], [-PL / 2 + NV, B], [-PL / 2, B - NV], [-PL / 2, -B + NV], [-PL / 2 + NV, -B], [-PL / 2, -B - NV]].map(([x, z]) => toSheet(q, x, z));
+  parts.forEach(p => shape.holes.push(new THREE.Path(rect(p.userData.home).map(([x, z]) => new THREE.Vector2(x, -z)))));
   const sgeo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false }); sgeo.rotateX(-Math.PI / 2);
   const sheet = withEdges(new THREE.Mesh(sgeo, skel)); sheet.castShadow = sheet.receiveShadow = true; sheet.position.y = Y0; laser.add(sheet);
   // the nest screen's colours on the sheet as the job arrives: a blue fill with a bright edge on every part
@@ -386,7 +393,10 @@ async function start() {
     [0.45, [-3.4, 6.2, 9.4], [0, 0.6, 0]],
     [0.53, [4.6, 5.2, 9.0], [6.2, 1.0, 0.3]],                       // the channels go onto the table by the brake
     [0.553, [5.6, 4.4, 8.2], [7.6, 1.6, 0.3]],                      // hold wide while the bend check screen is up
-    [0.59, [XP + 1.9, 1.5, 2.3], [XP - 0.15, 1.1, -0.05]],           // low, in front and to the right: the part on the V, the punch above, both legs rising
+    [0.578, [XP + 1.9, 1.5, 2.3], [XP - 0.15, 1.1, -0.05]],          // low, in front and to the right: the part on the V, the punch above, both legs rising
+    [0.588, [XP + PL / 2 + 0.42, YD + 0.3, 0.5], [XP + PL / 2 - 0.06, YD + 0.09, 0]],   // close on the end: the bend notch sits right under the punch tip
+    [0.598, [XP + PL / 2 + 0.36, YD + 0.26, 0.44], [XP + PL / 2 - 0.06, YD + 0.09, 0]],
+    [0.62, [XP + 1.9, 1.5, 2.3], [XP - 0.15, 1.1, -0.05]],
     [0.70, [XP + 1.6, 1.45, 2.5], [XP - 0.15, 1.1, -0.05]],
     [0.84, [XP + 1.9, 2.9, 5.6], [XP + 1.4, 1.0, 0.3]],              // wider: blanks in from the left, channels out to the pallet on the right
     [0.93, [CART.x - 1.5, 1.85, CART.z + 2.2], [CART.x, 1.05, CART.z]],   // product shot: the pallet of 33 channels
@@ -509,10 +519,10 @@ async function start() {
       } else if (s < c1) {
         const t = (s - c0) / (c1 - c0);
         // phases: to the brake, stroke 1 (bend 2), slide back to the second bend line, stroke 2 (bend 1), off to the stack
-        const ph = [0.16, 0.44, 0.54, 0.84];
+        const ph = i === 0 ? [0.22, 0.48, 0.56, 0.86] : [0.16, 0.44, 0.54, 0.84];   // channel 1 waits on the gauge while the camera looks at the notch
         const st = (a, b) => clamp01((t - a) / (b - a));
         if (t < ph[0]) { setPose(c, lerpPose(stackPose(k), BRK1, easeIO(st(0, ph[0])), 0.35)); gaugeX = 220; }
-        else if (t < ph[1]) { const v = st(ph[0], ph[1]); setPose(c, BRK1); ramDown = v < 0.25 ? 0 : v < 0.65 ? ease((v - 0.25) / 0.4) : 1 - ease((v - 0.65) / 0.35); ka = ease(clamp01((v - 0.25) / 0.4)); tilt = 1; gaugeX = 220; active = c; }
+        else if (t < ph[1]) { const v = st(ph[0], ph[1]); setPose(c, BRK1); const r0 = i === 0 ? 0.42 : 0.25; ramDown = v < r0 ? 0 : v < 0.75 ? ease((v - r0) / (0.75 - r0)) : 1 - ease((v - 0.75) / 0.25); ka = ease(clamp01((v - r0) / (0.75 - r0))); tilt = 1; gaugeX = 220; active = c; }
         else if (t < ph[2]) { const v = easeIO(st(ph[1], ph[2])); setPose(c, lerpPose(BRK1, BRK2, v)); ka = 1; gaugeX = lerp(220, 60, v); }
         else if (t < ph[3]) { const v = st(ph[2], ph[3]); setPose(c, BRK2); ka = 1; ramDown = v < 0.25 ? 0 : v < 0.65 ? ease((v - 0.25) / 0.4) : 1 - ease((v - 0.65) / 0.35); kb = ease(clamp01((v - 0.25) / 0.4)); tilt = -1; gaugeX = 60; active = c; }
         else { ka = kb = 1; setPose(c, lerpPose(BRK2, donePose(i), easeIO(st(ph[3], 1)), 0.4)); gaugeX = 220; }
@@ -565,7 +575,7 @@ async function start() {
     bigs.forEach((el, i) => el.classList.toggle('on', i === on));
     if (bar) bar.style.transform = `scaleX(${s})`;
     setRo('parts', s >= 0.15 ? String(N) : '0');            // parts on sheet 1, from the nest chapter on
-    setRo('cut', (cutDone / cutLen * N * 1.7833).toFixed(1) + ' m');       // the app's cut length: 1,783 mm a part
+    setRo('cut', (cutDone / cutLen * N * 1.7932).toFixed(1) + ' m');       // the app's cut length with the 4 bend notches: 1,793 mm a part
     setRo('pierce', String(pierces));
     setRo('bends', String(bendsDone));
   }
