@@ -596,6 +596,8 @@ html.xi-lock{overflow:hidden}
   #assemble .as-side{align-items:flex-start;width:100%}
   #assemble .as-ro{grid-template-columns:repeat(4,1fr);gap:0 12px;width:100%}#assemble .as-ro dd{font-size:18px}#assemble .as-ro dt{font-size:11px}
   #assemble .as-step b{font-size:19px}#assemble .as-step span{font-size:14.5px}
+  /* phones: the caption sits over the film, so give it a solid dark scrim (white app screens behind it made it unreadable) */
+  #assemble .as-pin::after{height:62%;background:linear-gradient(rgba(6,12,24,0),rgba(6,12,24,.9) 22%,rgba(6,12,24,.97))}
 }
 </style>
 <section id="assemble" aria-labelledby="as-h1">
