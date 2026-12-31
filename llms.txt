@@ -1,6 +1,6 @@
 # Xeronest
 
-> Xeronest is cloud-based quoting, nesting and production software for laser cutting and sheet metal shops. It reads a customer's RFQ email and drawings, nests the parts on the shop's own stock sheets and offcuts, costs the job on the shop's own machines and rates, and prepares a quote for a person to check and approve. Accepted quotes become job cards, delivery notes and invoices.
+> Xeronest is cloud-based quoting, nesting and production software for laser cutting and sheet metal shops. It reads a customer's RFQ email and drawings, nests the parts on the shop's own stock sheets and offcuts, costs the job on the shop's own machines and rates, and prepares a quote for a person to check and approve. Accepted quotes become job cards and delivery notes. Xeronest does not make invoices: the shop makes them in its own accounting system and keeps the invoice number on the order.
 
 Xeronest (one word, also written XeroNest) is an independent product. It is not affiliated with Xero Limited or its accounting software.
 

@@ -225,7 +225,7 @@ d.head.appendChild(css);
 // ---------- 3. factory map (drawn, job order) ----------
 // The modules drawn in the order a job really moves through a shop: an RFQ arrives, it is quoted, the order becomes a
 // job card, material is checked (and bought only if short), it is cut, bent and welded as needed, enclosures are
-// then it is dispatched and invoiced. Panel quotes enclosures and boards, so it sits beside Quote. Readable without hovering. Phones keep the original card carousel.
+// then it is dispatched and ready to invoice. Panel quotes enclosures and boards, so it sits beside Quote. Readable without hovering. Phones keep the original card carousel.
 (function factory() {
   const sec = d.getElementById('modules'), cards = sec ? [...sec.querySelectorAll('.mcard')] : [];
   if (cards.length !== 9 || !wide(980)) return;
@@ -265,7 +265,7 @@ d.head.appendChild(css);
         ${box({ n: 'Laser', tag: 'EVERY PLAN', core: true, i: 'laser', p: 'Cut time and cost from your real nests.', arw: true })}
         ${box({ n: 'Bend', mod: 'Bend', i: 'bend', p: 'When a part has bends: read from the drawing and costed.', arw: true })}
         ${box({ n: 'Weld', mod: 'Weld', i: 'weld', p: 'When a job needs it: welding and assembly time.' })}</div>
-      ${box({ n: 'Dispatch & invoice', mod: 'Production', i: 'ship', p: 'Delivered, invoiced, job closed.' })}
+      ${box({ n: 'Dispatch', mod: 'Production', i: 'ship', p: 'Delivered, signed off, ready to invoice.' })}
     </div>
     <svg class="fm-turn" aria-hidden="true"><path/></svg>
     <div class="fm-key"><span><i class="n"></i>In every plan</span><span><i></i>Available now</span><span><i class="p"></i>In development or planned</span></div>`;
