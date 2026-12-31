@@ -7,6 +7,9 @@
 // out of view and has a pause button. The headline, captions, big words, readout and X-ray labels are real page text,
 // driven from a table recorded while the film was rendered, so they always match the frame on screen.
 // Before the film can play (or if it can't), and with reduce motion, the section is a still hero with the first frame.
+// 31 Dec (Bryan 14:12 "takes too long to start"): an inline script right after the <video> tag starts the film and its
+// table downloading while the page is still being read; this file reuses them. On a first visit it starts the moment the
+// laser-X logo is done and sets window.__xnFilm.playing once frames really move, so the intro fades into motion, not a still.
 (function () {
   'use strict';
   var sec = document.getElementById('assemble'); if (!sec) return;
@@ -17,9 +20,10 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f10';   // bump with every re-render so no browser keeps the old film
-  vid.poster = base + '-poster.jpg' + FV;
-  if (reduce) { sec.classList.add('as-still'); return; }
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f10';   // bump with every re-render (and in the inline starter after the <video> tag)
+  var F = window.__xnFilm = window.__xnFilm || {};   // shared with the intro: buf (0..1 of the first second), playing, failed
+  if (!vid.getAttribute('poster')) vid.poster = base + '-poster.jpg' + FV;
+  if (reduce) { F.failed = true; sec.classList.add('as-still'); return; }
 
   var pin = sec.querySelector('.as-pin');
   var steps = [].slice.call(sec.querySelectorAll('.as-step')), bigs = [].slice.call(sec.querySelectorAll('.as-big span'));
@@ -37,13 +41,16 @@
     bigs.forEach(function (el) { el.style.fontSize = ''; var w = el.scrollWidth; if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px'; });
   }
 
-  fetch(base + '.json' + FV).then(function (r) { if (!r.ok) throw new Error('table'); return r.json(); }).then(function (T) {
-    vid.muted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
-    vid.src = base + '.mp4' + FV;
-    vid.addEventListener('loadeddata', function () { ready(T); }, { once: true });
-    vid.addEventListener('error', function () { console.warn('film off'); }, { once: true });
-    vid.load();
-  }).catch(function (e) { console.warn('film off:', e); });
+  // the film and its table load side by side; the inline starter has usually begun both already
+  vid.muted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
+  if (!vid.getAttribute('src')) { vid.src = base + '.mp4' + FV; vid.load(); }
+  var off = function (e) { F.failed = true; console.warn('film off:', e); };
+  vid.addEventListener('error', function () { off('video'); }, { once: true });
+  var buf = function () { try { if (vid.buffered.length) F.buf = Math.min(1, vid.buffered.end(0) / 1); } catch (e) {} };
+  vid.addEventListener('progress', buf); vid.addEventListener('loadeddata', buf);
+  var gotFrame = new Promise(function (res) { if (vid.readyState >= 2) res(); else vid.addEventListener('loadeddata', res, { once: true }); });
+  var table = window.__xnFilmTable || fetch(base + '.json' + FV).then(function (r) { if (!r.ok) throw new Error('table'); return r.json(); });
+  Promise.all([table, gotFrame]).then(function (a) { ready(a[0]); }).catch(off);
 
   function ready(T) {
     var N = T.rows.length, fps = T.fps, ended = false, autoPaused = false, wantPlay = true, visible = true, shown = -1;
@@ -103,6 +110,12 @@
     var rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
     function tick() { draw(); if (!vid.paused && !vid.ended) { if (rvfc) vid.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); } }
     vid.addEventListener('play', function () { tick(); setBtn(); });
+    // tell the intro the film is really moving (a frame after the first one has been shown), so it can fade into motion
+    vid.addEventListener('playing', function () {
+      if (F.playing) return;
+      var t0 = vid.currentTime, mark = function () { if (vid.currentTime > t0 || vid.currentTime > 0.05) F.playing = true; else if (rvfc) vid.requestVideoFrameCallback(mark); else requestAnimationFrame(mark); };
+      if (rvfc) vid.requestVideoFrameCallback(mark); else requestAnimationFrame(mark);
+    });
     vid.addEventListener('pause', setBtn);
     vid.addEventListener('seeked', draw);
 
@@ -115,7 +128,7 @@
     function play() {
       ended = false; wantPlay = true;
       var p = vid.play();
-      if (p && p.catch) p.catch(function () { wantPlay = false; setBtn(); });   // autoplay refused (e.g. low-power mode): wait for the button
+      if (p && p.catch) p.catch(function () { wantPlay = false; F.failed = true; setBtn(); });   // autoplay refused (e.g. low-power mode): wait for the button
       setBtn();
     }
     // at the end: stay on the offer with Replay (Bryan 18:28: "the end big")
@@ -134,8 +147,9 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden && !vid.paused) { autoPaused = true; vid.pause(); } });
 
     draw(); setBtn();
-    // start once the laser-X intro has finished (it only shows on the first visit)
-    (function waitIntro() { if (document.getElementById('xi')) return setTimeout(waitIntro, 200); setTimeout(function () { if (visible && wantPlay) play(); }, 600); })();
-    window.__xnFilm = { frames: N, state: function () { return { t: vid.currentTime, paused: vid.paused, ended: ended, frame: shown }; } };   // for the page's own tests
+    // first visit: start the moment the laser-X logo is done (the intro holds until frames move, then fades into them); else at once
+    var go = function () { if (visible && wantPlay) play(); };
+    if (document.getElementById('xi') && !F.introDone) addEventListener('xn-intro-done', go, { once: true }); else go();
+    F.frames = N; F.state = function () { return { t: vid.currentTime, paused: vid.paused, ended: ended, frame: shown }; };   // for the page's own tests
   }
 })();

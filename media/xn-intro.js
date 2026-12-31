@@ -4,6 +4,10 @@
 // Rules: once per visit (sessionStorage), about 2.6 s, skipped by any click, key, scroll or touch, never with
 // "reduce motion", and the page underneath is already there (the headline stays in the HTML). If this script fails,
 // the overlay hides itself after 4 s by CSS alone. Add ?intro to the address to see it again.
+// 31 Dec (Bryan 14:12 "the video takes too long to start, the loading screen must merge into the video seamlessly"):
+// the script is now inline in the page (starts at first paint, not after a 1 s round trip). After the word mark it holds
+// on the finished logo with a thin line showing how much film is loaded, until the film is really moving underneath
+// (xn-film.js sets window.__xnFilm.playing), then cross-fades straight into the moving film. Hold is capped at 5 s.
 (function () {
   'use strict';
   var box = document.getElementById('xi'); if (!box) return;
@@ -43,10 +47,16 @@
 
   var word = document.createElement('img'); word.src = 'media/logo-word.png'; word.alt = ''; word.className = 'xi-word';
   var note = document.createElement('p'); note.className = 'xi-skip'; note.textContent = 'Click anywhere to skip';
-  box.appendChild(word); box.appendChild(note);
+  var load = document.createElement('div'); load.className = 'xi-load'; load.appendChild(document.createElement('i'));
+  box.appendChild(word); box.appendChild(load); box.appendChild(note);
+  var HOLD_MAX = 5000, held = 0, cued = false, released = false;
+  // tell the film the logo is done: it starts now, so the fade lands on its first frames, not on the middle
+  function cue() { if (cued) return; cued = true; var f = window.__xnFilm = window.__xnFilm || {}; f.introDone = true; try { dispatchEvent(new Event('xn-intro-done')); } catch (e) {} }
+  // runs at the top of the body, so look for the film each time; no film once the page is read means no hold
+  function filmState() { var f = window.__xnFilm || {}, film = document.querySelector('#assemble .as-film'); return { go: (!film && document.readyState !== 'loading') || f.playing || f.failed, buf: f.buf || 0 }; }
 
   // timeline in ms
-  var T0 = 250, CUT = 230, N = P.length, CUT_END = T0 + CUT * N, LIFT = 380, WORD = 260, HOLD = 260, OUT = 420;
+  var T0 = 250, CUT = 230, N = P.length, CUT_END = T0 + CUT * N, LIFT = 380, WORD = 260, HOLD = 260, OUT = 650;
   var tLift = CUT_END + 60, tWord = tLift + LIFT, tOut = tWord + WORD + HOLD, tEnd = tOut + OUT;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -59,6 +69,13 @@
     if (!start) start = now;
     var t = now - start;
     if (skipAt && t < tOut) { start -= (tOut - t); t = tOut; }      // skip: jump straight to the fade-out
+    // hold on the finished logo until the film is moving underneath (or the cap), so the fade lands on motion, not a still
+    if (t >= tOut && !released) {
+      cue();
+      var fs = filmState();
+      if (!skipAt && !fs.go && held < HOLD_MAX) { held += t - tOut; start += t - tOut; t = tOut; box.style.setProperty('--xi-load', Math.min(1, fs.buf).toFixed(3)); box.classList.add('xi-wait'); }
+      else { released = true; start = now - tOut; t = tOut; box.classList.remove('xi-wait'); }   // the fade starts from its first step
+    }
     box.style.setProperty('--xi-in', ease(clamp(t / T0)).toFixed(3));
     var cutting = false;
     P.forEach(function (p, i) {
@@ -96,13 +113,13 @@
     requestAnimationFrame(frame);
   }
   function finish() {
-    if (done) return; done = true;
+    if (done) return; done = true; cue();
     box.remove(); document.documentElement.classList.remove('xi-lock');
     ['click', 'keydown', 'wheel', 'touchstart'].forEach(function (e) { removeEventListener(e, skip, true); });
   }
   function skip() { if (!skipAt) skipAt = 1; }
   ['click', 'keydown', 'wheel', 'touchstart'].forEach(function (e) { addEventListener(e, skip, true); });
   box.classList.add('xi-run'); document.documentElement.classList.add('xi-lock');
-  setTimeout(finish, tEnd + 1500);   // safety: never keep the page covered
+  setTimeout(finish, tEnd + HOLD_MAX + 1500);   // safety: never keep the page covered
   requestAnimationFrame(frame);
 })();
