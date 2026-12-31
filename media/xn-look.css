@@ -4,7 +4,7 @@
    Paper and ink: off-white paper, navy ink, thin rules, one blue accent for buttons and links only. */
 :root{
   --paper:#F7F6F2; --paper-2:#EFEDE6; --card:#FFFFFF;
-  --ink:#0B1B3F; --ink-2:#3C4A63; --ink-3:#6B7689;
+  --ink:#0B1B3F; --ink-2:#3C4A63; --ink-3:#5E697C;
   --rule:#D9D6CC; --blue:#0066E6; --blue-h:#0052BD; --amber:#9A5B00;
   --head:'Archivo',Inter,system-ui,sans-serif;
 }
