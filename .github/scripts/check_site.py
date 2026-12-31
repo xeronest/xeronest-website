@@ -37,6 +37,9 @@ for f, s in pages.items():
         bad.append(f'{f}: old offer wording')
     if re.search(r'(in development\W+Bend\b|Bend\W+in development|Bending (\(Bend\) )?is (still )?in development)', t, re.I):
         bad.append(f'{f}: says bending is still in development')
+    # 31 Dec 2026: 60 days, no card, 3 users until the card offer (XN_OFFER) goes live in the app; then turn this round
+    if re.search(r'[Cc]ard (is )?needed, nothing|[Aa]dd a (payment )?card|payment card is needed|for as many people as you choose|day before your plan starts', t):
+        bad.append(f'{f}: says the 60 days need a card, but the sign-up page says no card')
     for w in ('SigmaNEST', 'ProNest', 'Lantek', 'Hetzner', 'home team', 'shown in rand'):
         if w.lower() in t.lower():
             bad.append(f'{f}: "{w}" must not appear')
