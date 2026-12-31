@@ -411,7 +411,7 @@ async function start() {
   // ---- page parts
   const steps = [...sec.querySelectorAll('.as-step')], bar = sec.querySelector('.as-bar i'), bigs = [...sec.querySelectorAll('.as-big span')];
   const intro = sec.querySelector('.as-intro'), copy = sec.querySelector('.as-copy'), bigBox = sec.querySelector('.as-big');
-  const STOPS = [0, 0.02, 0.04, 0.08, 0.12, 0.15, 0.25, 0.32, 0.46, 0.55, 0.88];   // email, part read, Xero Draw, quote, approved, nest, cut, x-ray, stacked, brake, finished
+  const STOPS = [0, 0.02, 0.04, 0.08, 0.12, 0.15, 0.25, 0.46, 0.55, 0.88];   // 31 Dec: x-ray chapter removed; email, part read, Xero Draw, quote, approved, nest, cut, stacked, brake, finished
   const ro = { parts: sec.querySelector('[data-ro=parts]'), cut: sec.querySelector('[data-ro=cut]'), pierce: sec.querySelector('[data-ro=pierce]'), bends: sec.querySelector('[data-ro=bends]') };
   const setRo = (k, v) => { if (ro[k] && ro[k].textContent !== v) ro[k].textContent = v; };
   let VW = 1, VH = 1, lastLabels = [];
@@ -549,7 +549,7 @@ async function start() {
     // camera: keyframes, with the PC to the right of the headline on the hero screen
     const c = camAt(s), dm = phone ? 1.38 : 1;
     // X-ray (0.29..0.43): the camera moves in on the cutting head and follows it; the shell turns to glass and the optics show
-    const kx = easeIO(clamp01((s - 0.29) / 0.035)) * (1 - easeIO(clamp01((s - 0.395) / 0.035)));
+    const kx = 0;   // 31 Dec: the X-ray of the cutting head is out of the film (Bryan: nothing to do with the app)
     setXray(kx);
     if (kx > 0) {
       laser.updateMatrixWorld(true);
