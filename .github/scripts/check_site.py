@@ -35,6 +35,8 @@ for f, s in pages.items():
     t = text(s)
     if re.search(r'\b(free trial|start your trial|2 months)\b', re.sub(r'\b12 months\b', '', t), re.I):
         bad.append(f'{f}: old offer wording')
+    if re.search(r'(in development\W+Bend\b|Bend\W+in development|Bending (\(Bend\) )?is (still )?in development)', t, re.I):
+        bad.append(f'{f}: says bending is still in development')
     for w in ('SigmaNEST', 'ProNest', 'Lantek', 'Hetzner', 'home team', 'shown in rand'):
         if w.lower() in t.lower():
             bad.append(f'{f}: "{w}" must not appear')
