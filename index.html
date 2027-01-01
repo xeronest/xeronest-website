@@ -820,7 +820,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 html body .xn-hero .o1-in h1{grid-column:1/-1;max-width:none;font-size:clamp(34px,3.45vw,43px)!important}
 .o1-in h1 span{white-space:nowrap}
 .o1-in .xn-hero-lead{margin:0;max-width:600px}
-.o1-r{display:flex;flex-direction:column;gap:12px}
+.o1-r{display:flex;flex-direction:column;gap:12px;max-width:500px}
 .o1-in .xn-hero-offer{font-size:15px;color:#C3CFE2}.o1-in .xn-hero-offer a{color:#fff}
 html body #assemble,html body #assemble .as-pin,html body #assemble .as-film{background:#0A1730}
 html body #assemble .as-big{display:none!important}
@@ -831,15 +831,24 @@ html body #assemble .as-stage{-webkit-mask-image:linear-gradient(transparent 0,#
 .o1-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:36px 0 32px;border-top:1px solid #DCE3EE;padding-top:28px}
 .o1-steps h3{margin:0 0 8px;font:700 20px/1.25 Archivo,Inter,sans-serif;font-stretch:112%;color:#011E5D}.o1-steps p{margin:0;font-size:16px;line-height:1.6;color:#1B2B4B}
 .o1-yours .xn-hero-btns{margin:0}
-@media (min-width:981px){.xn-open{min-height:calc(100svh - 74px)}.xn-open #assemble{flex:1;display:grid}html body .xn-open #assemble .as-pin{height:auto;min-height:540px}
+@media (min-width:981px){.xn-open{min-height:calc(100svh - 74px)}.xn-open #assemble{flex:1;display:grid}html body .xn-open #assemble .as-pin{height:auto;min-height:470px}
 html body #assemble .as-ctl-wrap{top:20px!important;right:24px!important}}
 @media (max-width:760px){html body #assemble .as-steps{width:100%;min-height:128px}html body .xn-open #assemble .as-pin{height:640px;min-height:0}html body #assemble .as-copy{padding-bottom:20px}}
 @media (min-width:761px) and (max-width:980px){html body .xn-open #assemble .as-pin{height:600px;min-height:0}}
 @media (max-width:980px){.o1-in{grid-template-columns:1fr;gap:18px;padding-top:36px}.o1-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){html body .xn-hero .o1-in h1{font-size:33px!important}.o1-in h1 span{display:block;white-space:normal}.o1-steps{grid-template-columns:1fr;gap:24px}.o1-yours{padding-top:64px}}
+.xsw{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.xsw i{position:relative;width:46px;height:26px;border-radius:13px;background:#33476F;border:1px solid rgba(220,229,243,.45);transition:background .18s,border-color .18s;box-sizing:border-box}
+.xsw i::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s}
+.xsw[aria-checked=true] i{background:#0066E6;border-color:#0066E6}.xsw[aria-checked=true] i::after{transform:translateX(20px)}
+.xsw b{min-width:24px;font-weight:600;color:#C3CFE2}.xsw:hover i{border-color:#fff}.xsw:focus-visible{outline:3px solid #4D9BFF;outline-offset:3px;border-radius:8px}
+.xsw-row{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:-6px 0 -4px}.xsw-row[hidden]{display:none}.xsw-on .o1-in{padding-top:18px}
+.xsw-flag{position:relative;display:inline-flex;align-items:center;height:28px;padding:0 14px 0 20px;background:#fff;color:#011E5D;font:700 14px/1 Inter,system-ui,sans-serif;clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);animation:xswNudge .7s ease-in-out 1.5s 3}
+@keyframes xswNudge{50%{transform:translateX(-7px)}}@media (prefers-reduced-motion:reduce){.xsw-flag{animation:none}}
 </style>
 <div class="xn-open">
-<section class="xn-hero" aria-labelledby="hero-h1"><div class="c o1-in"><h1 id="hero-h1">Make it yours for 60 days. <span>Not happy? Give it back.</span></h1>
+<section class="xn-hero" aria-labelledby="hero-h1"><div class="c o1-in"><div class="xsw-row" id="xswRow" hidden><a class="xsw" role="switch" aria-checked="false" aria-label="Interactive 3D shop" href="shop/index.html">Interactive<i></i><b>Off</b></a><span class="xsw-flag" aria-hidden="true">Try me</span></div>
+<script>/* the switch shows on computers that can draw the 3D shop; phones and tablets keep the normal site */(function(){var r=document.getElementById("xswRow"),a=r.querySelector("a"),b=a.querySelector("b"),t=matchMedia("(pointer: coarse)").matches&&!matchMedia("(any-pointer: fine)").matches,g=false;try{g=!!document.createElement("canvas").getContext("webgl2")}catch(e){}if(t||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!g)return;r.hidden=false;document.documentElement.classList.add("xsw-on");a.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();a.setAttribute("aria-checked","true");b.textContent="On";setTimeout(function(){location.href=a.href},200)});a.addEventListener("keydown",function(e){if(e.key===" "){e.preventDefault();a.click()}});addEventListener("pageshow",function(){a.setAttribute("aria-checked","false");b.textContent="Off"})})()</script><h1 id="hero-h1">Make it yours for 60 days. <span>Not happy? Give it back.</span></h1>
 <div class="o1-l"><p class="xn-hero-lead">Xeronest is quoting, nesting and production software for laser and sheet metal shops. Your next quote could be ready before you open the email.</p></div>
 <div class="o1-r"><div class="xn-hero-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Make it mine for 60 days</a><a class="btn s" href="demo.html">Open the demo workspace</a></div><p class="xn-hero-offer">No card needed. Give it back and you pay nothing. Plans from $125 a user a month. <a href="#yours">How it works</a></p></div></div></section>
 <section id="assemble" aria-label="Watch one job move through Xeronest">
