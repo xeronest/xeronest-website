@@ -25,6 +25,8 @@ t=t[:a]+"""    // 2027-01-01 (Bryan): the demo sells by itself. Welcome, guided 
 """+t[b:]
 r("    b.append(t, pick, book, leave);","    b.append(t, pick, tour, mine, leave);")
 r("#xn-demo-bar select{padding:5px 6px!important;max-width:120px}}'","#xn-demo-bar select{padding:5px 6px!important;max-width:74px}#xn-demo-bar b{display:none}}#xn-demo-bar a[hidden]{display:none}'")
+# live fault found 1 Jan: on a wide screen this line also removed the bar's own left and bottom, which pushed it off the screen
+r("['left', 'width', 'top', 'right', 'bottom'].forEach(k => p.removeProperty(k)); return; }","['width', 'top', 'right'].forEach(k => p.removeProperty(k)); p.setProperty('left', '50%'); p.setProperty('bottom', '16px'); return; }")
 open('new/app.js','w',encoding='utf8').write(t)
 E
 md5sum live/app.js new/app.js new/demo-tour.mjs new/media/demo/* ; diff live/app.js new/app.js | grep -c '^[<>]'
