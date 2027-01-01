@@ -813,10 +813,35 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
   #assemble .as-pin::after{height:62%;background:linear-gradient(rgba(6,12,24,0),rgba(6,12,24,.9) 22%,rgba(6,12,24,.97))}
 }
 </style>
-<section class="xn-hero" aria-labelledby="hero-h1"><div class="c xn-hero-in r5-hero"><div class="xn-hero-l"><h1 id="hero-h1">Your next customer quotation could be ready before you open the email</h1><p class="xn-hero-lead">Xeronest reads the RFQ email and drawings, nests the parts on your sheets and prices the job at your machine rates, ready for you to approve.</p>
-<div class="xn-hero-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a class="btn s" href="demo.html">Open the demo workspace</a></div>
-<p class="xn-hero-offer"><b>The 60 days are on Core</b>, for up to 3 users; Core is $200 a user a month from day 61. Not happy? Give it back and pay nothing. Quote only is <b>$125</b>: <a href="pricing.html">see the plans</a>.</p></div><figure class="r3-shot r6-hfig r7-hfig"><div class="fr plain"><img src="media/r3/h7-inbox.jpg" width="1405" height="1168" alt="Xeronest Email screen: draft quote FQ-000030 for Copperline HVAC Services with Assign to customer, Edit quote, Refresh figures and Approve and send, above Ben Russo’s email asking for 60 MB-450 mounting channels in 11 gauge mild steel" style="max-width:100%"></div><figcaption><b>REAL SCREEN</b>Ben’s email arrives as a draft quote, FQ-000030, waiting for a person to press Approve &amp; send.</figcaption></figure></div></section>
-<div class="r3-filmhead"><div class="c"><p>Watch one real job</p><span>60 MB-450 channels for Copperline HVAC, from the email to the press brake. Real screens, demo shop.</span></div></div>
+<style id="o1-home">/* 1 Jan 2027 (Bryan): one opening. The offer sits on the film's own background; no second banner, box or line. */
+.xn-open{background:#0A1730;display:flex;flex-direction:column}
+.xn-open .xn-hero{background:none;border:0}
+.o1-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 56px;align-items:start;padding-top:40px;padding-bottom:6px}
+html body .xn-hero .o1-in h1{grid-column:1/-1;max-width:none;font-size:clamp(34px,3.45vw,43px)!important}
+.o1-in h1 span{white-space:nowrap}
+.o1-in .xn-hero-lead{margin:0;max-width:600px}
+.o1-r{display:flex;flex-direction:column;gap:12px}
+.o1-in .xn-hero-offer{font-size:15px;color:#C3CFE2}.o1-in .xn-hero-offer a{color:#fff}
+html body #assemble,html body #assemble .as-pin,html body #assemble .as-film{background:#0A1730}
+html body #assemble .as-big{display:none!important}
+html body #assemble .as-copy{border-top:0;padding-top:8px;padding-bottom:24px}
+html body #assemble .as-steps{width:min(620px,56%);min-height:84px}html body #assemble .as-step{width:100%}
+html body #assemble .as-stage{-webkit-mask-image:linear-gradient(transparent 0,#000 48px,#000 calc(100% - var(--as-band,120px) - 48px),transparent calc(100% - var(--as-band,120px)));mask-image:linear-gradient(transparent 0,#000 48px,#000 calc(100% - var(--as-band,120px) - 48px),transparent calc(100% - var(--as-band,120px)))}
+.o1-yours{padding-top:88px}.o1-yours .lead{margin:12px 0 0}
+.o1-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:36px 0 32px;border-top:1px solid #DCE3EE;padding-top:28px}
+.o1-steps h3{margin:0 0 8px;font:700 20px/1.25 Archivo,Inter,sans-serif;font-stretch:112%;color:#011E5D}.o1-steps p{margin:0;font-size:16px;line-height:1.6;color:#1B2B4B}
+.o1-yours .xn-hero-btns{margin:0}
+@media (min-width:981px){.xn-open{min-height:calc(100svh - 74px)}.xn-open #assemble{flex:1;display:grid}html body .xn-open #assemble .as-pin{height:auto;min-height:540px}
+html body #assemble .as-ctl-wrap{top:20px!important;right:24px!important}}
+@media (max-width:760px){html body #assemble .as-steps{width:100%;min-height:128px}html body .xn-open #assemble .as-pin{height:640px;min-height:0}html body #assemble .as-copy{padding-bottom:20px}}
+@media (min-width:761px) and (max-width:980px){html body .xn-open #assemble .as-pin{height:600px;min-height:0}}
+@media (max-width:980px){.o1-in{grid-template-columns:1fr;gap:18px;padding-top:36px}.o1-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){html body .xn-hero .o1-in h1{font-size:33px!important}.o1-in h1 span{display:block;white-space:normal}.o1-steps{grid-template-columns:1fr;gap:24px}.o1-yours{padding-top:64px}}
+</style>
+<div class="xn-open">
+<section class="xn-hero" aria-labelledby="hero-h1"><div class="c o1-in"><h1 id="hero-h1">Make it yours for 60 days. <span>Not happy? Give it back.</span></h1>
+<div class="o1-l"><p class="xn-hero-lead">Xeronest is quoting, nesting and production software for laser and sheet metal shops. Your next quote could be ready before you open the email.</p></div>
+<div class="o1-r"><div class="xn-hero-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a class="btn s" href="demo.html">Open the demo workspace</a></div><p class="xn-hero-offer">Give it back and you pay nothing. Plans from $125 a month. <a href="#yours">How it works</a></p></div></div></section>
 <section id="assemble" aria-label="Watch one job move through Xeronest">
 <span id="top"></span>
 <div class="as-pin">
@@ -834,23 +859,28 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 <div class="as-endcard" aria-hidden="true"><h2>We give it to you for 60 days.</h2><p class="as-end-l">Not happy? Give it back and you pay nothing.</p><p class="as-end-s">Core plan, up to 3 users. No card needed.</p><div class="as-end-b"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click" tabindex="-1">Start 60 days free, no card</a><a class="btn s" href="pricing.html#build" tabindex="-1">Buy now</a></div></div>
 <div class="as-copy c">
 <ol class="as-steps">
-<li class="as-step on"><b>The RFQ email arrives</b><span>Ben at Copperline HVAC asks for 60 MB-450 mounting channels in 11 gauge mild steel, cut and bent. The DXF is attached. Real screen, demo shop.</span></li>
-<li class="as-step"><b>The drawing is read</b><span>Size, material, thickness, quantity and both bend lines are taken from the email and the DXF, and each one shows where it came from. Real screen, demo shop.</span></li>
-<li class="as-step"><b>Checked in Xero Draw</b><span>Both bends are set to 90° up, and a 2 mm V notch is cut into the DXF at each end of both bend lines, so the operator sees exactly where to bend. Seven closed contours, no open ends. Real screens, demo shop.</span></li>
-<li class="as-step"><b>The quote comes out ready</b><span>Material, laser time and 120 bends, priced at your own rates: $735.55 for the 60 channels. Real screen, demo shop.</span></li>
-<li class="as-step"><b>Approved, sent, job card made</b><span>The quote goes out as a reply in Ben's own email thread. When he accepts, the price is locked and the order and job cards are made. Real screens, demo shop.</span></li>
-<li class="as-step"><b>Sheet 1, full</b><span>The 60 channels need two 3000 x 1500 sheets. Sheet 1 holds 33 of them, 92% used, and the laser below cuts that exact layout. Real screen, demo shop.</span></li>
-<li class="as-step"><b>Cut on your laser</b><span>Holes first, then each outline, in the nest's own cut order: 231 pierces and 59.2 m of cut on sheet 1, notches included. The operator's screen shows the program and the sheet to load. Real screen, demo shop.</span></li>
+<li class="as-step on"><b>The RFQ email arrives</b><span>Ben at Copperline HVAC asks for 60 MB-450 mounting channels in 11 gauge mild steel, cut and bent. The DXF is attached.</span></li>
+<li class="as-step"><b>The drawing is read</b><span>Size, material, thickness, quantity and both bend lines are taken from the email and the DXF, and each one shows where it came from.</span></li>
+<li class="as-step"><b>Checked in Xero Draw</b><span>Both bends are set to 90° up, and a 2 mm V notch is cut into the DXF at each end of both bend lines, so the operator sees exactly where to bend. Seven closed contours, no open ends.</span></li>
+<li class="as-step"><b>The quote comes out ready</b><span>Material, laser time and 120 bends, priced at your own rates: $735.55 for the 60 channels.</span></li>
+<li class="as-step"><b>Approved, sent, job card made</b><span>The quote goes out as a reply in Ben's own email thread. When he accepts, the price is locked and the order and job cards are made.</span></li>
+<li class="as-step"><b>Sheet 1, full</b><span>The 60 channels need two 3000 x 1500 sheets. Sheet 1 holds 33 of them, 92% used, and the laser below cuts that exact layout.</span></li>
+<li class="as-step"><b>Cut on your laser</b><span>Holes first, then each outline, in the nest's own cut order: 231 pierces and 59.2 m of cut on sheet 1, notches included. The operator's screen shows the program and the sheet to load.</span></li>
 <li class="as-step"><b>Stacked for the press brake</b><span>The skeleton goes to scrap and sheet 1's 33 blanks are stacked next to the brake. Xero Bend already has the bend plan ready.</span></li>
-<li class="as-step"><b>To the press brake</b><span>One channel at a time, in the order the bend check found with no crashes: bend 2 with the back gauge at 220 mm, then bend 1 at 60 mm. Each notch sits under the punch tip, so every channel bends in the same place. Real screen, demo shop.</span></li>
+<li class="as-step"><b>To the press brake</b><span>One channel at a time, in the order the bend check found with no crashes: bend 2 with the back gauge at 220 mm, then bend 1 at 60 mm. Each notch sits under the punch tip, so every channel bends in the same place.</span></li>
 <li class="as-step"><b>Finished, as quoted</b><span>Sheet 1 done: 33 channels, 66 bends, made to the quote you approved. Sheet 2 runs the same way. Email, quote, nest, cut and bending in one system.</span></li>
 <li class="as-step as-step-end" aria-hidden="true"><b></b><span></span></li>
 </ol>
-<div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Bends</dt><dd data-ro="bends">0</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">Illustration of sheet 1 of a real demo-shop job: 33 x MB-450 on a 3000 x 1500 mm sheet. The numbers match the app; the app screens are real.</p></div>
+<div class="as-side"><dl class="as-ro"><div><dt>Parts</dt><dd data-ro="parts">0</dd></div><div><dt>Cut length</dt><dd data-ro="cut">0.0 m</dd></div><div><dt>Pierces</dt><dd data-ro="pierce">0</dd></div><div><dt>Bends</dt><dd data-ro="bends">0</dd></div></dl><div class="as-bar"><i></i></div><p class="as-note">A real demo-shop job. The app screens are real, the machines are drawn.</p></div>
 </div>
 </div>
 </section>
-<script defer src="media/xn-film.js?v=v18"></script>
+</div>
+<section id="yours" class="c o1-yours" aria-labelledby="yours-h"><h2 class="h2" id="yours-h">It’s yours from the first day</h2><p class="lead">No card, and nothing to cancel.</p>
+<div class="o1-steps"><div><h3>Today</h3><p>We give you Xeronest Core: quoting, email, nesting and drawing. Up to 3 users, with no limit on quotes.</p></div><div><h3>For 60 days</h3><p>Quote your own customers with your own machines and rates. We email you 5 days before the end.</p></div><div><h3>Happy? Keep it</h3><p>Choose a plan. Core is $200 a month for the first user and $180 for each extra user. Nothing is charged until you choose.</p></div><div class="o1-back"><h3>Not happy? Give it back</h3><p>Don’t choose a plan, or just email us. You pay nothing, and you can still open and export everything for 30 days.</p></div></div>
+<div class="xn-hero-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a class="btn s" href="pricing.html">See the four plans</a></div></section>
+
+<script defer src="media/xn-film.js?v=v19"></script>
 
 
 

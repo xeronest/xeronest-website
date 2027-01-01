@@ -63,10 +63,12 @@
     function lay() {
       var W = pin.clientWidth, H = pin.clientHeight, ar = T.aspect || (phone ? 720 / 1558 : 16 / 9);
       var band = copy ? copy.offsetHeight : 0, bot = H - band;
-      var fs = bigBox ? parseFloat(getComputedStyle(bigBox).fontSize) : 0, top = bigBox ? bigBox.offsetTop + fs * 0.95 + 10 : 0;
+      var open = !!sec.closest('.xn-open');   // home page: one opening, no chapter word, the whole film frame stays in view
+      var fs = bigBox && !open ? parseFloat(getComputedStyle(bigBox).fontSize) : 0, top = open ? (phone ? 24 : 6) : bigBox ? bigBox.offsetTop + fs * 0.95 + 10 : 0;
       var R = phone ? [0.36, 0.76] : [0.25, 0.93];
       var hv = (bot - top) / (R[1] - R[0]), wv = hv * ar;
-      if (wv < W * 0.88) { wv = W * 0.88; hv = wv / ar; }
+      var most = phone ? W : W * 1.1; if (open && wv > most) { wv = most; hv = wv / ar; }
+      if (!open && wv < W * 0.88) { wv = W * 0.88; hv = wv / ar; }
       var tv = top - R[0] * hv; if (tv + R[1] * hv > bot) tv = bot - R[1] * hv;
       var ox = (W - wv) / 2;
       vid.style.left = ox.toFixed(1) + 'px'; vid.style.top = tv.toFixed(1) + 'px'; vid.style.width = wv.toFixed(1) + 'px'; vid.style.height = hv.toFixed(1) + 'px';
