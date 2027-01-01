@@ -20,7 +20,7 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f11';   // bump with every re-render (and in the inline starter after the <video> tag)
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f12';   // bump with every re-render (and in the inline starter after the <video> tag)
   var F = window.__xnFilm = window.__xnFilm || {};   // shared with the intro: buf (0..1 of the first second), playing, failed
   if (!vid.getAttribute('poster')) vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { F.failed = true; sec.classList.add('as-still'); return; }
@@ -53,6 +53,8 @@
   Promise.all([table, gotFrame]).then(function (a) { ready(a[0]); }).catch(off);
 
   function ready(T) {
+    var START = phone ? 0 : Math.round(6.0 * T.fps);   // r7: desktop starts after the camera push-in, so the first frame is the straight, readable monitor
+    if (vid.currentTime * T.fps < START) { try { vid.currentTime = START / T.fps; } catch (e) {} }
     var N = T.rows.length, fps = T.fps, ended = false, autoPaused = false, wantPlay = true, visible = true, shown = -1;
     sec.classList.add('as-ready');
     fitBig(); if (document.fonts) document.fonts.ready.then(fitBig);
@@ -62,7 +64,7 @@
     var chaps = null, barEl = sec.querySelector('.as-bar');
     if (barEl) {
       var starts = []; T.rows.forEach(function (r, i) { if (starts[r[0]] === undefined) starts[r[0]] = i; });
-      starts[0] = 0;
+      starts[0] = START;
       barEl.classList.add('as-chaps'); barEl.textContent = ''; barEl.setAttribute('role', 'group'); barEl.setAttribute('aria-label', 'Chapters');
       chaps = [];
       for (var c = 0; c < starts.length; c++) {
@@ -80,9 +82,6 @@
     function draw() {
       var f = Math.min(N - 1, Math.max(0, Math.round(vid.currentTime * fps)));
       if (f === shown) return; shown = f;
-      // r5: during the wide opening shot the stage follows the email panel (zoom, centred), tracked from the rendered film every 5 frames; it ends on the normal 1.2 framing
-      if (!phone) { var ZT = [[1.9,106.3,35.3],[1.9,106.1,35.4],[1.9,105.9,35.5],[1.9,105.7,35.5],[1.9,105.5,35.6],[1.9,105.3,35.7],[1.9,105.1,35.8],[1.9,105.0,35.9],[1.9,104.8,36.0],[1.9,104.6,36.0],[1.9,104.4,36.1],[1.9,104.2,36.2],[1.9,104.0,36.3],[1.9,103.8,36.4],[1.9,103.7,36.4],[1.9,103.5,36.5],[1.9,103.3,36.6],[1.9,103.1,36.7],[1.9,83.2,43.0],[1.9,69.3,48.0],[1.9,60.4,50.9],[1.9,55.8,51.9],[1.9,53.5,52.8],[1.9,53.4,53.1],[1.9,53.4,53.4],[1.9,53.3,53.6],[1.9,53.3,53.9],[1.9,53.2,54.4],[1.9,53.1,54.8],[1.9,53.0,55.9],[1.761,53.1,56.7],[1.587,53.5,58.0],[1.381,54.1,60.5],[1.214,55.0,66.2],[1.2,53.8,69.7],[1.2,52.1,70.6],[1.2,50.5,70.0],[1.2,49.0,68.0],[1.2,49.8,66.1],[1.2,50.0,64.0],[1.2,50.0,64.0]], zi = Math.min(ZT.length - 1, f / 5), z0 = ZT[Math.floor(zi)], z1 = ZT[Math.min(ZT.length - 1, Math.floor(zi) + 1)], zt = zi - Math.floor(zi);
-        sec.style.setProperty('--as-z', (z0[0] + (z1[0] - z0[0]) * zt).toFixed(3)); sec.style.setProperty('--as-ox', (z0[1] + (z1[1] - z0[1]) * zt).toFixed(1) + '%'); sec.style.setProperty('--as-oy', (z0[2] + (z1[2] - z0[2]) * zt).toFixed(1) + '%'); }
       var row = T.rows[f], S = row[6];
       var k = ease(clamp01((S - 0.02) / 0.07)), kOut = clamp01(k / 0.5), kIn = clamp01((k - 0.5) / 0.5);
       if (intro) { intro.style.opacity = String(1 - kOut); intro.style.transform = 'translate3d(0,' + (-40 * kOut).toFixed(1) + 'px,0)'; intro.style.visibility = kOut > 0.995 ? 'hidden' : 'visible'; }
@@ -137,7 +136,7 @@
     // at the end: stay on the offer with Replay (Bryan 18:28: "the end big")
     vid.addEventListener('ended', function () { ended = true; wantPlay = false; shown = -1; draw(); setBtn(); });
     if (btn) btn.addEventListener('click', function () {
-      if (ended) { vid.currentTime = 0; play(); }
+      if (ended) { vid.currentTime = START / fps; play(); }
       else if (vid.paused) play();
       else { wantPlay = false; vid.pause(); }
     });
