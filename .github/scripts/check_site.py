@@ -72,5 +72,12 @@ for l in locs:
 for f, s in pages.items():
     if 'content="noindex' not in s and 'https://xeronest.com/' + ('' if f == 'index.html' else f) not in locs:
         bad.append(f'{f}: public page missing from the sitemap')
+# This repository is public: only files the website itself serves may be in it, never scripts, patches or notes.
+import os, subprocess
+SERVED = {'.html', '.css', '.js', '.jpg', '.jpeg', '.png', '.svg', '.webp', '.ico', '.mp4', '.webm', '.mp3', '.woff', '.woff2', '.txt', '.xml', '.json', '.webmanifest'}
+OWN = {'CNAME', 'README.md', '.github/scripts/check_site.py', '.github/workflows/check-site.yml'}
+for f in subprocess.run(['git', 'ls-files', '-z'], capture_output=True, text=True, check=True).stdout.split('\0'):
+    if f and f not in OWN and (os.path.splitext(f)[1].lower() not in SERVED or f.split('/')[0].endswith('-src')):
+        bad.append(f'{f}: not a website file. This repository is public, so it must not be here')
 print('\n'.join('FAIL ' + b for b in bad) or f'OK: {len(pages)} pages, plans {plans}')
 sys.exit(bool(bad))
