@@ -148,7 +148,7 @@
 
     draw(); setBtn();
     // first visit: start the moment the laser-X logo is done (the intro holds until frames move, then fades into them); else at once
-    var go = function () { if (visible && wantPlay) play(); };
+    var go = function () { if (visible && wantPlay) play(); else if (wantPlay) autoPaused = true; };   // 1 Jan 2027: below the first screen (phones, under the hero) it starts when scrolled into view
     if (document.getElementById('xi') && !F.introDone) addEventListener('xn-intro-done', go, { once: true }); else go();
     F.frames = N; F.state = function () { return { t: vid.currentTime, paused: vid.paused, ended: ended, frame: shown }; };   // for the page's own tests
   }

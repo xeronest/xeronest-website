@@ -53,7 +53,7 @@
   // tell the film the logo is done: it starts now, so the fade lands on its first frames, not on the middle
   function cue() { if (cued) return; cued = true; var f = window.__xnFilm = window.__xnFilm || {}; f.introDone = true; try { dispatchEvent(new Event('xn-intro-done')); } catch (e) {} }
   // runs at the top of the body, so look for the film each time; no film once the page is read means no hold
-  function filmState() { var f = window.__xnFilm || {}, film = document.querySelector('#assemble .as-film'); return { go: (!film && document.readyState !== 'loading') || f.playing || f.failed, buf: f.buf || 0 }; }
+  function filmState() { var f = window.__xnFilm || {}, film = document.querySelector('#assemble .as-film'); var off = film && film.getBoundingClientRect().top > innerHeight * 0.55; return { go: (!film && document.readyState !== 'loading') || off || f.playing || f.failed, buf: f.buf || 0 }; }   // off: the film starts below the first screen (phones, under the hero), so the hero is what is on screen
 
   // timeline in ms
   var T0 = 250, CUT = 230, N = P.length, CUT_END = T0 + CUT * N, LIFT = 380, WORD = 260, HOLD = 260, OUT = 650;
