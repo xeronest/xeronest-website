@@ -20,7 +20,7 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f13';   // bump with every re-render (and in the inline starter after the <video> tag)
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f14';   // bump with every re-render (and in the inline starter after the <video> tag)
   var F = window.__xnFilm = window.__xnFilm || {};   // shared with the intro: buf (0..1 of the first second), playing, failed
   if (!vid.getAttribute('poster')) vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { F.failed = true; sec.classList.add('as-still'); return; }
