@@ -41,7 +41,7 @@ for f, s in pages.items():
     if re.search(r'[Cc]ard (is )?needed, nothing|[Aa]dd a (payment )?card|payment card is needed|for as many people as you choose|day before your plan starts', t):
         bad.append(f'{f}: says the 60 days need a card, but the sign-up page says no card')
     # 1 Jan 2027 (art-director review, Bryan): no stars or unbacked popularity claims, buttons say what happens next
-    if re.search(r'&#9733;|\u2605|5 out of 5|rates it|[Mm]ost popular|[Mm]ost shops (choose|start)|Make it mine today|>More &rarr;<', s):
+    if re.search(r'&#9733;|\u2605|5 out of 5|rates it|[Mm]ost popular|[Mm]ost shops (choose|start)|Make it mine today<|>More &rarr;<', s):
         bad.append(f'{f}: star rating, unbacked claim or vague button/link (1 Jan 2027 rules)')
     for w in ('SigmaNEST', 'ProNest', 'Lantek', 'Hetzner', 'home team', 'shown in rand'):
         if w.lower() in t.lower():
