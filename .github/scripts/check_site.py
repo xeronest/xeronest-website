@@ -43,6 +43,9 @@ for f, s in pages.items():
     # 1 Jan 2027 (art-director review, Bryan): no stars or unbacked popularity claims, buttons say what happens next
     if re.search(r'&#9733;|\u2605|5 out of 5|rates it|[Mm]ost popular|[Mm]ost shops (choose|start)|Make it mine today<|>More &rarr;<', s):
         bad.append(f'{f}: star rating, unbacked claim or vague button/link (1 Jan 2027 rules)')
+    # 1 Jan 2027 (Bryan, 20:12): the 60 days are given, not free. Never call the offer free.
+    if re.search(r'60 days free|[Ss]tart free|free for 60|60-day free|free trial', t):
+        bad.append(f'{f}: calls the 60-day offer free (we give it to you for 60 days)')
     for w in ('SigmaNEST', 'ProNest', 'Lantek', 'Hetzner', 'home team', 'shown in rand'):
         if w.lower() in t.lower():
             bad.append(f'{f}: "{w}" must not appear')
