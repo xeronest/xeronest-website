@@ -143,7 +143,7 @@
     if (!box) {
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       box = document.createElement('div'); box.className = 'xn-ck'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Cookie choices');
-      box.innerHTML = '<p>We use cookies to see which pages help shop owners and to show our ads to people who have visited. Nothing loads until you choose. <a href="privacy.html#cookies">Privacy</a></p>' +
+      box.innerHTML = '<p>We use cookies to see which pages help shop owners and to show our ads to people who have visited. Nothing loads until you choose. <a href="/privacy.html#cookies">Privacy</a></p>' +
         '<div class="ch"><label><input type="checkbox" checked disabled> <span><b>Necessary</b>: remembers your cookie choice. Always on.</span></label>' +
         '<label><input type="checkbox" id="xn-ck-an"> <span><b>Analytics</b>: Google Analytics.</span></label>' +
         '<label><input type="checkbox" id="xn-ck-ad"> <span><b>Advertising</b>: Meta, LinkedIn, Google Ads.</span></label></div>' +

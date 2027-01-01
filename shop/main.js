@@ -2,6 +2,7 @@ import { THREE, clamp, ease, mix, v3, shopLight } from './kit.js';
 import { buildShop } from './shop.js';
 import { VIEWS, TALK, openView } from './views.js';
 import { STEPS, END, STATIONS, PAGES, DOCS, SLIDES, TABS } from './content.js';
+import { hit as tally } from './count.js';
 
 const $ = s => document.querySelector(s), root = document.documentElement, stage = $('#stage');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 600 || (navigator.deviceMemory || 8) <= 4;
@@ -14,7 +15,7 @@ const say = t => { $('#loadmsg').textContent = t; };
 async function grab([name]) { const r = await fetch('./img/' + name); if (!r.ok) throw new Error(name); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bar(.1 + .55 * Math.min(1, got / total)); } return createImageBitmap(new Blob(parts)); }
 const nap = () => new Promise(r => setTimeout(r, 0));
 
-boot().catch(e => { console.error(e); root.classList.add('flat'); ready(); });
+boot().catch(e => { console.error(e); root.classList.add('flat'); tally('flat'); ready(); });
 
 function ready() { root.classList.add('ready'); setTimeout(() => $('#loader').remove(), 900); }
 
@@ -158,7 +159,7 @@ async function boot() {
   const loop = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!window.__shop.hold && !(ui.busy() && drawn > 40)) { frame(dt, false); if (dt < .09) tune(dt); }
     ui.step(mode === 'tour' ? t : -1); if (mode === 'shop' && !open) ui.pins(s => { pv.set(...s.pin).project(cam); return [(pv.x * .5 + .5) * W, (-pv.y * .5 + .5) * H, pv.z < 1]; }, W, H);
     if (mode === 'shop' && !open && !ui.busy()) ui.say(dt, id => { const q = shop.talk[id]; if (!q.o.visible) return null; q.head.getWorldPosition(pv); pv.y += .26; pv.project(cam); return pv.z < 1 ? [(pv.x * .5 + .5) * W, (-pv.y * .5 + .5) * H] : null; }, W, H);
-    if (!on) { on = true; ready(); ui.live(); } requestAnimationFrame(loop); };
+    if (!on) { on = true; ready(); tally('ready'); ui.live(); } requestAnimationFrame(loop); };
   window.__shop = { hold: false, at(x, full = true) { this.hold = true; brief = !full; ui.brief(brief); mode = 'tour'; root.dataset.mode = 'tour'; open = null; t = x; ui.mode('tour'); paused = true; clock = x; for (let i = 0; i < 8; i++) frame(.03, true); ui.step(x); }, info: () => ren.info.render, dpr: () => dpr };
   requestAnimationFrame(x => { last = x; loop(x); });
 }
@@ -180,7 +181,7 @@ function makeUI() {
   const load = k => cache[k] ||= fetch(`./docs/${k}.txt`).then(r => { if (!r.ok) throw 0; return r.text(); });
   const page = (id, keep) => {
     menu(false); const was = pageBox.classList.contains('on'); if (!keep) hist = id && was && at !== id && id[0] !== '@' ? [...hist, at] : []; at = id; const my = ++token; pageBox.classList.toggle('on', !!id); pageBox.inert = !id;
-    document.querySelectorAll('nav [data-open],#tabs [data-open]').forEach(b => b.setAttribute('aria-current', b.dataset.open === id || (id && id[0] !== '@' && b.dataset.open === '@guides'))); if (!id) return;
+    document.querySelectorAll('nav [data-open],#tabs [data-open]').forEach(b => b.setAttribute('aria-current', b.dataset.open === id || (id && id[0] !== '@' && b.dataset.open === '@guides'))); if (!id) return; tally(id.startsWith('@see:') ? 'see.' + id.slice(5) : 'page.' + id.replace('@', ''));
     const box = $('#pagein'); box.onclick = null; pageBox.classList.toggle('full', id.startsWith('@see:')); if (id.startsWith('@see:')) { openView(id.slice(5), box, go); $('#pageback').hidden = !hist.length; $('#pagebody').scrollTop = 0; $('#pagex').focus({ preventScroll: true }); return; }
     box.innerHTML = id[0] === '@' ? PAGES[id.slice(1)] : `<h2>${DOCS[id]}</h2>${id === 'tablet' ? '<p class="row"><a class="btn p" href="https://app.xeronest.com/stationapp/xeronest-station.apk" target="_blank" rel="noopener">Download the app, 1.2 MB</a></p>' : ''}<div class="prose" data-doc="${id}"></div>`;
     $('#pageback').hidden = !hist.length; $('#pagebody').scrollTop = 0; $('#pagex').focus({ preventScroll: true }); $('#tabs [aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -188,6 +189,7 @@ function makeUI() {
     wire();
   };
   const go = to => { if (to === '!replay' || to === '!full') { page(null); act.replay?.(to === '!full'); } else if (to === '@home') { page(null); act.hide?.(); act.skip?.(); } else if (to[0] === '#') { page(null); act.show?.(to.slice(1)); } else page(to); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a?.href.includes('/start-trial')) tally('signup'); if (a?.matches('.xsw')) tally('off'); }, true);
   document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { menu(false); go(b.dataset.open); } });
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button type="button" data-open="${k}">${n}</button>`).join('');
   $('#pagex').onclick = () => page(null); pageBox.onclick = e => { if (e.target === pageBox) page(null); }; $('#pageback').onclick = () => { const p = hist.pop(); page(p, true); };
@@ -224,7 +226,7 @@ function makeUI() {
       setTimeout(() => { if (cur !== i) return; $('#cap h2').textContent = s.h; $('#cap p').textContent = s.p; $('#cap .nums').innerHTML = nums(s.facts); cap.classList.add('on'); if (s.img) { $('#card img').src = 'img/' + s.img; $('#card img').alt = s.cap; $('#card span').textContent = s.cap; card.classList.add('on'); } }, 180); },
     hover(s) { for (const id in pinEl) pinEl[id].classList.toggle('on', s?.id === id); },
     pins(f, W, H) { for (const s of STATIONS) { const [x, y, ok] = f(s), b = pinEl[s.id]; b.style.visibility = ok && x > -20 && x < W + 20 && y > 20 && y < H + 20 ? '' : 'hidden'; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.classList.toggle('r', x > W - 190); b.classList.toggle('l', x < 190); b.classList.toggle('d', y < 190); } },
-    panel(s) { panel.classList.toggle('on', !!s); panel.inert = !s; root.classList.toggle('open', !!s); if (!s) { back?.focus({ preventScroll: true }); return; } const i = STATIONS.indexOf(s), n = STATIONS[(i + 1) % STATIONS.length], p = STATIONS[(i + STATIONS.length - 1) % STATIONS.length];
+    panel(s) { panel.classList.toggle('on', !!s); panel.inert = !s; root.classList.toggle('open', !!s); if (s) tally('area.' + s.id); if (!s) { back?.focus({ preventScroll: true }); return; } const i = STATIONS.indexOf(s), n = STATIONS[(i + 1) % STATIONS.length], p = STATIONS[(i + STATIONS.length - 1) % STATIONS.length];
       $('#panelin').innerHTML = `<p class="where">${s.name}</p><h2>${s.h}</h2><p>${s.p}</p><div class="today"><b>Without it</b>${s.today}</div><div class="nums">${nums(s.nums)}</div><p><button type="button" class="btn p wideb" data-open="@see:${s.id}">${VIEWS[s.id].b}</button></p>${s.files ? `<div class="files"><b>${s.id === 'office' ? 'Files you can drop in' : s.id === 'outsource' ? 'Files it works with' : 'What goes in and out'}</b><dl>${s.files.map(([a, t]) => `<div><dt>${a}</dt><dd>${t}</dd></div>`).join('')}</dl></div>` : ''}${s.img ? `<figure><img src="img/${s.img}" alt="${s.cap}"><figcaption>${s.cap}</figcaption></figure>` : ''}<ul>${s.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="inplan">${s.plan}</p><p><button type="button" class="btn s" data-open="${s.link[1]}">${s.link[0]}</button></p>`;
       $('#panelnav').innerHTML = `<button type="button" data-go="${p.id}">Back: ${p.name}</button><button type="button" data-go="${n.id}">Next: ${n.name}</button>`; panel.querySelector('#panelin').scrollTop = 0; $('#panelx').focus({ preventScroll: true }); },
   };
