@@ -511,8 +511,20 @@ html body #assemble .as-ctl-wrap{right:max(24px,calc((100vw - 1200px)/2 + 24px))
 .r3-filmhead p{margin:0;font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8FB8FF}
 .r3-filmhead span{font-size:15px;line-height:1.5;color:#C3CFE2}
 </style>
-<link rel="stylesheet" href="r3.css?v=r3h">
+<link rel="stylesheet" href="r3.css?v=r3i">
+<style id="r6-film">html body #assemble .as-pin::before{display:none!important}</style>
 <style id="r4-film">@media (min-width:761px){html body #assemble .as-stage,html body #assemble .as-labels{transform:scale(var(--as-z,1.9));transform-origin:var(--as-ox,106.3%) var(--as-oy,35.3%)}}</style>
+<style id="r6-home">html body .xn-hero-in.r5-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:48px}
+@media (max-width:980px){html body .xn-hero-in.r5-hero{grid-template-columns:1fr}}
+html body .r6-hfig{margin:0;min-width:0}html body .r6-hfig .r6-fr{padding:18px}
+.r6-hfig figcaption{color:#9FB2D6}.r6-hfig figcaption b{color:#8FB8FF}.r6-hfig .r6-fr{padding:22px;border-radius:14px;border:1px solid rgba(159,178,214,.25)}
+.r6-checks{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center}
+.r6-c4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.r6-c4 h3{margin:0 0 8px;font:700 20px/1.25 Archivo,Inter,sans-serif;font-stretch:112%;color:#011E5D}
+.r6-c4 p{margin:0;font-size:16px;line-height:1.6;color:#1B2B4B}
+@media (max-width:900px){.r6-checks,.r6-c4{grid-template-columns:1fr}}
+.r5-story-links{margin:28px 0 56px!important}
+html body #assemble .as-pin::after{height:22%!important}</style>
 <style id="r5-home">.xn-hero-in.r5-hero{grid-template-columns:1fr;align-items:start;padding-top:56px;padding-bottom:52px}
 .r5-hero .xn-hero-l{max-width:820px;display:flex;flex-direction:column;gap:0}
 .r5-hero .xn-hero-btns{margin-top:26px}
@@ -602,14 +614,14 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
   var note = document.createElement('p'); note.className = 'xi-skip'; note.textContent = 'Click anywhere to skip';
   var load = document.createElement('div'); load.className = 'xi-load'; load.appendChild(document.createElement('i'));
   box.appendChild(word); box.appendChild(load); box.appendChild(note);
-  var HOLD_MAX = 5000, held = 0, cued = false, released = false;
+  var HOLD_MAX = 1200, held = 0, cued = false, released = false;
   // tell the film the logo is done: it starts now, so the fade lands on its first frames, not on the middle
   function cue() { if (cued) return; cued = true; var f = window.__xnFilm = window.__xnFilm || {}; f.introDone = true; try { dispatchEvent(new Event('xn-intro-done')); } catch (e) {} }
   // runs at the top of the body, so look for the film each time; no film once the page is read means no hold
-  function filmState() { var f = window.__xnFilm || {}, film = document.querySelector('#assemble .as-film'); var off = film && film.getBoundingClientRect().top > innerHeight * 0.55; return { go: (!film && document.readyState !== 'loading') || off || f.playing || f.failed, buf: f.buf || 0 }; }   // off: the film starts below the first screen (phones, under the hero), so the hero is what is on screen
+  function filmState() { var f = window.__xnFilm || {}, film = document.querySelector('#assemble .as-film'); var off = film && (film.closest('#assemble') || film).getBoundingClientRect().top > innerHeight * 0.55; return { go: (!film && document.readyState !== 'loading') || off || f.playing || f.failed, buf: f.buf || 0 }; }   // off: the film starts below the first screen (phones, under the hero), so the hero is what is on screen
 
   // timeline in ms
-  var T0 = 250, CUT = 230, N = P.length, CUT_END = T0 + CUT * N, LIFT = 380, WORD = 260, HOLD = 260, OUT = 650;
+  var T0 = 150, CUT = 120, N = P.length, CUT_END = T0 + CUT * N, LIFT = 280, WORD = 200, HOLD = 120, OUT = 420;
   var tLift = CUT_END + 60, tWord = tLift + LIFT, tOut = tWord + WORD + HOLD, tEnd = tOut + OUT;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -784,7 +796,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 </style>
 <section class="xn-hero" aria-labelledby="hero-h1"><div class="c xn-hero-in r5-hero"><div class="xn-hero-l"><h1 id="hero-h1">Your next customer quotation could be ready before you open the email</h1><p class="xn-hero-lead">Xeronest reads the RFQ email and drawings, nests the parts on your sheets and prices the job at your machine rates, ready for you to approve.</p>
 <div class="xn-hero-btns"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a class="btn s" href="demo.html">Open the demo workspace</a></div>
-<p class="xn-hero-offer"><b>Yours for 60 days</b> on the Core plan, for up to 3 users. Not happy? Give it back and pay nothing. Or buy now from <b>$125</b> per user a month: <a href="pricing.html">see the plans</a>.</p></div></div></section>
+<p class="xn-hero-offer"><b>The 60 days are on Core</b>, for up to 3 users; Core is $200 a user a month from day 61. Not happy? Give it back and pay nothing. Quote only is <b>$125</b>: <a href="pricing.html">see the plans</a>.</p></div><figure class="r3-shot r6-fig r6-hfig"><div class="fr plain r6-fr"><img src="media/r3/h-rfq.jpg" width="692" height="197" alt="Xeronest Email screen: draft quote FQ-000030 for Copperline HVAC Services, from purchasing@copperlinehvacserv.example.com, RFQ MB-450 mounting channel x 60 received today 10:40" style="max-width:692px"></div><figcaption><b>REAL SCREEN</b>Ben’s RFQ arrived at 10:40 and was already a numbered draft quote, FQ-000030.</figcaption></figure></div></section>
 <div class="r3-filmhead"><div class="c"><p>Watch one real job</p><span>60 MB-450 channels for Copperline HVAC, from the email to the press brake. Real screens, demo shop.</span></div></div>
 <section id="assemble" aria-label="Watch one job move through Xeronest">
 <span id="top"></span>
@@ -830,11 +842,9 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">Xeronest Core, $200 per user a month</p><h2 class="h2">Four modules take an RFQ from the inbox to a priced quote</h2><p class="lead">Plus Assets, which holds your machines and what they cost to run. Each links to its own page.</p></div>
 <ul class="r3-lst r5-mods"><li><b>Quote <span class="r4-in">every plan</span></b>RFQs, costing, margin, approval and customer PDFs.<a class="r5-more" href="laser-cutting-quoting-software.html">Quoting &rarr;</a></li><li><b>Nest <span class="r4-in">Core</span></b>Nesting on stock sheets and offcuts, with sheets to buy and offcut value.<a class="r5-more" href="sheet-metal-nesting-software.html">Nesting &rarr;</a></li><li><b>Email <span class="r4-in">Core</span></b>Your mailbox connected: RFQs picked up, drafts made, replies sent in the customer’s thread.<a class="r5-more" href="automated-rfq-software.html">RFQ email &rarr;</a></li><li><b>Draw <span class="r4-in">Core</span></b>Check, fix and split part geometry without leaving the quote.<a class="r5-more" href="product.html">Draw, on the product page &rarr;</a></li></ul>
 </section>
-<section id="checks" class="c" style="padding-top:104px;display:flex;flex-direction:column;gap:40px">
-<div style="display:flex;flex-direction:column;gap:16px;max-width:760px"><p class="eb">In the app today</p><h2 class="h2">The small things that keep a quote right</h2><p class="lead">Four things shops ask us about. Every picture is a real Xeronest screen from our demo shop.</p></div>
-<div class="r4-pair"><div class="r4-pt"><div><h3>Inches or millimeters, per company</h3><p>A US shop sees inches, square feet and dollars. A South African shop sees millimeters and rand. Set once for your company; quotes work in any currency.</p></div><div><h3>Repeat orders at last time’s price</h3><p>Every accepted quote goes into the Drawing Vault under its customer. Pick the batch, type how many sets, check the price and order. The order and job cards are made for you.</p></div></div>
-<figure class="r3-shot"><div class="fr plain"><img src="media/r3/feat-vault.jpg" width="720" height="320" alt="Drawing Vault reorder totals in Xeronest: 4 sets excluding sales tax 1,089.76 dollars, sales tax 76.28, total 1,166.04 dollars on a 30-day account" loading="lazy" decoding="async"></div><figcaption><b>REAL SCREEN</b>A Drawing Vault reorder of 4 sets at last time’s price: $1,166.04 incl sales tax, on a 30-day account.</figcaption></figure></div>
-<div class="r4-pair r4-flip"><figure class="r3-shot"><div class="fr plain"><img src="media/feat-standard-shapes.jpg" width="1200" height="652" alt="Xero Draw Standard Shapes: a round flange with six bolt holes, created with 8 entities" loading="lazy" decoding="async"></div><figcaption><b>REAL SCREEN</b>A flange from Standard Shapes in Xero Draw: the sizes typed in, the bolt holes made for you.</figcaption></figure><div class="r4-pt"><div><h3>Standard shapes in seconds</h3><p>In Xero Draw, open Standard Shapes, pick a flange or another shape and type the sizes. You get a closed, cut-ready part. Sizes that can’t be made are refused before they reach the laser.</p></div><div><h3>Nothing goes out priced at zero</h3><p>A quote with a part priced at zero, a cut part with no size, or a total above your company’s limit can’t be sent. Anything that still needs a person is listed before you send.</p></div></div></div>
+<section id="checks" class="c" style="padding-top:96px;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:760px"><p class="eb">In the app today</p><h2 class="h2">The small things that keep a quote right</h2></div>
+<div class="r6-checks"><div class="r6-c4"><div><h3>Inches or millimeters, per company</h3><p>A US shop sees inches, square feet and dollars. A South African shop sees millimeters and rand. Set once for your company; quotes work in any currency.</p></div><div><h3>Repeat orders at last time’s price</h3><p>Every accepted quote goes into the Drawing Vault under its customer. Pick the batch, type how many sets, check the price and order. The order and job cards are made for you.</p></div><div><h3>Standard shapes in seconds</h3><p>In Xero Draw, open Standard Shapes, pick a flange or another shape and type the sizes. You get a closed, cut-ready part. Sizes that can’t be made are refused before they reach the laser.</p></div><div><h3>Nothing goes out priced at zero</h3><p>A quote with a part priced at zero, a cut part with no size, or a total above your company’s limit can’t be sent. Anything that still needs a person is listed before you send.</p></div></div><figure class="r3-shot"><div class="fr plain"><img src="media/r3/feat-vault.jpg" width="720" height="320" alt="Drawing Vault reorder totals in Xeronest: 4 sets excluding sales tax 1,089.76 dollars, sales tax 76.28, total 1,166.04 dollars on a 30-day account" loading="lazy" decoding="async"></div><figcaption><b>REAL SCREEN</b>A Drawing Vault reorder of 4 sets at last time’s price: $1,166.04 incl sales tax, on a 30-day account.</figcaption></figure></div>
 </section>
 <section id="roi" class="c" style="padding-top:104px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
@@ -849,7 +859,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 <div class="rfield"><label for="rr">Minutes to review a quote in Xeronest (set your own)</label><input id="rr" class="mono" type="number" inputmode="decimal" min="0" max="240" step="1" value="8"><p>8 is our assumption: we have not published measured review times yet. Change it to yours.</p></div>
 <div class="rfield"><label for="rh">Fully loaded cost per hour (USD)</label><input id="rh" class="mono" type="number" inputmode="decimal" min="1" max="500" step="1" value="35"><p>Wages plus benefits and overheads.</p></div>
 <div class="rfield"><label for="rd">Working days per month</label><input id="rd" class="mono" type="number" inputmode="decimal" min="1" max="31" step="1" value="21"></div>
-<div class="rfield"><label for="rp">Xeronest subscription for one user (USD per month)</label><select id="rp" class="mono"><option value="125">Quote only · $125</option><option value="200" selected>Xeronest Core · $200</option><option value="400">Xeronest Manufacturing · $400</option><option value="650">Xeronest Complete · $650</option></select><p><a href="pricing.html">Price more users on the pricing page</a></p></div>
+<div class="rfield"><label for="rp">Xeronest subscription for one user (USD per month)</label><select id="rp" class="mono"><option value="125">Quote only · $125</option><option value="200" selected>Xeronest Core · $200</option><option value="400">Xeronest Manufacturing · $400</option><option value="650">Xeronest Complete · $650</option></select><p>Set to Core, because the 60 days are on Core. Quote only is $125. <a href="pricing.html">Price more users</a></p></div>
 </div>
 <aside class="rout" aria-label="Estimated results" aria-live="polite">
 <p class="eb" style="color:#9CC3FF">Estimate from your numbers</p>
@@ -877,7 +887,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 </section>
 <section id="keep" class="c" style="padding-top:104px;display:flex;flex-direction:column;gap:20px"><p class="eb">Keep your nester</p><h2 class="h2">Keep your nester and win the job first</h2><p class="lead" style="max-width:820px">Already have a nester? Keep it for cutting. Xeronest prices the job before it reaches your nester, straight from the RFQ email: it reads the quantities, materials and thicknesses, nests on your own sheets and offcuts at your machine rates, and a person approves the quote before it goes out.</p><p class="lead" style="max-width:820px">Most nesting software starts at the drawing. Xeronest starts at the email, so nobody retypes the RFQ, and every retype is a chance for a costly mistake.</p><p style="margin:0;font-size:15px;color:#52607A">On a real job at Laser Cafe, a job shop in South Africa, Xeronest nested 500 parts on 11 sheets with 82% of the material used. <a href="laser-cutting-quoting-software-comparison.html" style="font-weight:600">Nesting software compared &rarr;</a></p></section>
 <section id="pricing" class="c" style="padding-top:96px">
-<div class="r5-band"><div><p class="eb">Pricing</p><h2 class="h2">From $125 per user a month, on the website</h2><p class="lead">Four plans, each with everything in the one before. The 60 days are on Core, with no card.</p></div><div class="r5-band-b"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a href="pricing.html" style="font-weight:600">Compare the plans &rarr;</a></div></div>
+<div class="r5-band"><div><p class="eb">Pricing</p><h2 class="h2">Quote only from $125. The 60 days are on Core.</h2><p class="lead">Four plans, each with everything in the one before. Start 60 days on Core with no card; Core is $200 a user a month from day 61.</p></div><div class="r5-band-b"><a class="btn p" href="https://app.xeronest.com/start-trial.html" data-track="trial_click">Start 60 days free, no card</a><a href="pricing.html" style="font-weight:600">Compare the plans &rarr;</a></div></div>
 </section>
 
 
