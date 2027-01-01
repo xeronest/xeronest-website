@@ -487,3 +487,17 @@ html.is-android .r5-oncomp{display:none!important}
 .r5-ahero .r3-shot figcaption{color:var(--r3-mute)}
 .r7-step.r7-rev{grid-template-columns:minmax(0,1.38fr) minmax(0,.62fr)}.r7-step.r7-rev .r7-st{order:2}
 @media (max-width:900px){.r7-step.r7-rev{grid-template-columns:1fr}.r7-step.r7-rev .r7-st{order:0}}
+/* round 8: every tour step the same: number, title and text above the screen; tall screens capped so they never blow up */
+.r7-step.r7-wide .r7-shot.r8-tall{max-width:880px}
+.r7-steps{gap:72px}
+/* round 8: download hero screen in a plain tablet bezel; checksum and a link to the Security page under the file facts */
+@media (min-width:981px){.r3-hero-in.r6-dlhero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.r8-tab .fr{border:14px solid #05080F!important;border-radius:26px!important;box-shadow:0 0 0 1px rgba(159,178,214,.28),0 30px 60px -30px rgba(0,0,0,.7)}
+.r8-sha{font:500 12.5px/1.5 "JetBrains Mono",ui-monospace,monospace!important;word-break:break-all;color:#C3CFE2!important}
+.r8-sec{margin:14px 0 0;font-size:15px}.r8-sec a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+/* about hero: the laser screen, never wider than its own pixels */
+.r7-ahero .r3-shot{max-width:620px;margin-left:auto}
+/* quoting hero: the draft quote, larger */
+.r7-qhero .r3-shot{max-width:560px}
+.r7-qhero .r3-shot{max-width:640px}
+@media (min-width:981px){.r3-hero-in.r3-hero-w:has(.r7-qhero){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}

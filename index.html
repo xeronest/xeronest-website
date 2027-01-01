@@ -511,9 +511,19 @@ html body #assemble .as-ctl-wrap{right:max(24px,calc((100vw - 1200px)/2 + 24px))
 .r3-filmhead p{margin:0;font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8FB8FF}
 .r3-filmhead span{font-size:15px;line-height:1.5;color:#C3CFE2}
 </style>
-<link rel="stylesheet" href="r3.css?v=r3j">
+<link rel="stylesheet" href="r3.css?v=r3k">
 <style id="r6-film">html body #assemble .as-pin::before{display:none!important}</style>
-<style id="r4-film">@media (min-width:761px){html body #assemble .as-stage,html body #assemble .as-labels{transform:scale(1.2);transform-origin:50% 64%}}</style>
+<style id="r8-film">/* r8: flat background (no glow); the captions and counters sit on a solid band under the film, and xn-film.js places
+   the film so the monitor sits between the chapter word and that band. Counters stay hidden until the job has parts. */
+html body #assemble .as-film{inset:auto;object-fit:fill;background:transparent}
+html body #assemble .as-film.as-edge{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%)}
+html body #assemble .as-pin::after{display:none}
+html body #assemble .as-copy{background:#0A1730;box-shadow:0 0 0 100vmax #0A1730;clip-path:inset(0 -100vmax);padding-top:20px;padding-bottom:26px;border-top:1px solid rgba(159,178,214,.14)}
+html body #assemble .as-ro{transition:opacity .3s}html body #assemble .as-ro.as-zero{opacity:0;visibility:hidden}html body #assemble .as-ro div.as-z{visibility:hidden}
+@media (min-width:761px){html body #assemble .as-big{top:84px!important;font-size:clamp(40px,4.2vw,64px)!important}
+html body #assemble .as-ctl-wrap{top:96px!important}}
+@media (max-width:760px){html body #assemble .as-copy{padding-top:16px;padding-bottom:20px}html body #assemble .as-ctl-wrap{bottom:calc(var(--as-band,240px) + 12px)}html body #assemble .as-note{padding-right:0}}
+</style>
 <style id="r7-home">.r7-hfig .fr{border-radius:12px;border:1px solid rgba(159,178,214,.25);overflow:hidden}.r7-hfig img{display:block;width:100%;height:auto}
 .rin{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 28px!important;border-top:1px solid #DCE3EE}
 .rfield{background:transparent!important;border:0!important;border-bottom:1px solid #DCE3EE!important;border-radius:0!important;padding:16px 0!important}
@@ -713,7 +723,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
    nest -> cut -> fold -> closed box story; then the normal page. Before the script runs (or without WebGL) this is a
    plain dark hero with the same headline, price and buttons. */
 #assemble{position:relative;background:#060C18;color:#fff}
-#assemble .as-pin{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 30% 18%,#173061 0,#0A1730 45%,#060C18 100%)}
+#assemble .as-pin{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:#0A1730}
 #assemble .as-pin{height:calc(100vh - var(--xn-hdr,0px));height:calc(100svh - var(--xn-hdr,0px));min-height:560px}   /* plays by itself: a normal-height hero, no pinned scrolling */
 #assemble .as-stage{position:absolute;inset:0}
 #assemble .as-film{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;z-index:1;background:#060C18;transition:opacity .45s}
@@ -810,7 +820,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 <section id="assemble" aria-label="Watch one job move through Xeronest">
 <span id="top"></span>
 <div class="as-pin">
-<div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div><script>/* starts the film and its caption table downloading while the page is still being read (31 Dec); keep FV equal to media/xn-film.js */(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var v=document.querySelector('#assemble .as-film');if(!v)return;var b='media/film/'+(matchMedia('(max-width: 760px)').matches?'phone':'desk'),FV='?v=f12';v.muted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.poster=b+'-poster.jpg'+FV;v.src=b+'.mp4'+FV;if(window.fetch)window.__xnFilmTable=fetch(b+'.json'+FV).then(function(r){if(!r.ok)throw new Error('table');return r.json()});}catch(e){}})()</script>
+<div class="as-stage"><video class="as-film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video></div><script>/* starts the film and its caption table downloading while the page is still being read (31 Dec); keep FV equal to media/xn-film.js */(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var v=document.querySelector('#assemble .as-film');if(!v)return;var b='media/film/'+(matchMedia('(max-width: 760px)').matches?'phone':'desk'),FV='?v=f13';v.muted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.poster=b+'-poster.jpg'+FV;v.src=b+'.mp4'+FV;if(window.fetch)window.__xnFilmTable=fetch(b+'.json'+FV).then(function(r){if(!r.ok)throw new Error('table');return r.json()});}catch(e){}})()</script>
 <div class="as-labels" aria-hidden="true"></div>
 <p class="as-big" aria-hidden="true"><span>Email in</span><span>Part read</span><span>Xero Draw</span><span>Quote out</span><span>Approved</span><span>Nested</span><span>Laser cut</span><span>Stacked</span><span>Press brake</span><span>Finished</span><span></span></p>
 <div class="as-ctl-wrap"><button class="as-ctl" type="button" aria-label="Pause the film">Pause</button></div>
@@ -840,7 +850,7 @@ html body .r3-pstrip p:not(.pr){margin:8px 0 0!important;font:400 15px/1.5 Inter
 </div>
 </div>
 </section>
-<script defer src="media/xn-film.js?v=v16"></script>
+<script defer src="media/xn-film.js?v=v18"></script>
 
 
 

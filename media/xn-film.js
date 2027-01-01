@@ -20,7 +20,7 @@
   var hdr = document.querySelector('body > header, header.c');
   var setHdr = function () { if (hdr && sec.getBoundingClientRect().top + scrollY <= hdr.offsetHeight + 4) sec.style.setProperty('--xn-hdr', hdr.offsetHeight + 'px'); };
   setHdr(); addEventListener('resize', setHdr);
-  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f12';   // bump with every re-render (and in the inline starter after the <video> tag)
+  var base = 'media/film/' + (phone ? 'phone' : 'desk'), FV = '?v=f13';   // bump with every re-render (and in the inline starter after the <video> tag)
   var F = window.__xnFilm = window.__xnFilm || {};   // shared with the intro: buf (0..1 of the first second), playing, failed
   if (!vid.getAttribute('poster')) vid.poster = base + '-poster.jpg' + FV;
   if (reduce) { F.failed = true; sec.classList.add('as-still'); return; }
@@ -57,8 +57,25 @@
     if (vid.currentTime * T.fps < START) { try { vid.currentTime = START / T.fps; } catch (e) {} }
     var N = T.rows.length, fps = T.fps, ended = false, autoPaused = false, wantPlay = true, visible = true, shown = -1;
     sec.classList.add('as-ready');
-    fitBig(); if (document.fonts) document.fonts.ready.then(fitBig);
-    addEventListener('resize', function () { fitBig(); shown = -1; draw(); });
+    // r8: place the film so the monitor (ROI = its top and bottom as fractions of the frame) sits between the chapter word and
+    // the solid caption band; the frame background is the section colour, so any uncovered edge is seamless (soft side fade)
+    var roIs = sec.querySelector('.as-ro'), G = null;
+    function lay() {
+      var W = pin.clientWidth, H = pin.clientHeight, ar = T.aspect || (phone ? 720 / 1558 : 16 / 9);
+      var band = copy ? copy.offsetHeight : 0, bot = H - band;
+      var fs = bigBox ? parseFloat(getComputedStyle(bigBox).fontSize) : 0, top = bigBox ? bigBox.offsetTop + fs * 0.95 + 10 : 0;
+      var R = phone ? [0.36, 0.76] : [0.25, 0.93];
+      var hv = (bot - top) / (R[1] - R[0]), wv = hv * ar;
+      if (wv < W * 0.88) { wv = W * 0.88; hv = wv / ar; }
+      var tv = top - R[0] * hv; if (tv + R[1] * hv > bot) tv = bot - R[1] * hv;
+      var ox = (W - wv) / 2;
+      vid.style.left = ox.toFixed(1) + 'px'; vid.style.top = tv.toFixed(1) + 'px'; vid.style.width = wv.toFixed(1) + 'px'; vid.style.height = hv.toFixed(1) + 'px';
+      vid.classList.toggle('as-edge', wv < W + 1);
+      sec.style.setProperty('--as-band', band + 'px');
+      G = { ox: ox, oy: tv, dw: wv, dh: hv, limit: bot - 14 };
+    }
+    fitBig(); lay(); if (document.fonts) document.fonts.ready.then(function () { fitBig(); lay(); });
+    addEventListener('resize', function () { fitBig(); lay(); shown = -1; draw(); });
 
     // chapter bar: one segment per chapter, sized by its length in the film; click or tap to jump there
     var chaps = null, barEl = sec.querySelector('.as-bar');
@@ -99,12 +116,14 @@
       if (chaps) chaps.forEach(function (c) { var u = clamp01((f - c.a) / Math.max(1, c.b - c.a)); if (c.u !== u) { c.u = u; c.fill.style.transform = 'scaleX(' + u.toFixed(4) + ')'; } });
       else if (bar) bar.style.transform = 'scaleX(' + (f / (N - 1)).toFixed(4) + ')';
       setText(ro.parts, row[1]); setText(ro.cut, row[2]); setText(ro.pierce, row[3]); setText(ro.bends, row[4]);
+      if (roIs) roIs.classList.toggle('as-zero', row[1] === '0' || endOn);   // r8: no zero counters over the screen chapters
+      ['parts', 'cut', 'pierce', 'bends'].forEach(function (k) { var el = ro[k]; if (el && el.parentNode) el.parentNode.classList.toggle('as-z', /^0(\.0)?( m)?$/.test(el.textContent)); });   // and no single counter at zero
       var L = row[5];
       if (!L) labs.forEach(function (el) { el.style.opacity = '0'; });
       else {
         // label positions are fractions of the rendered frame; map them through the video's cover crop
-        var W = pin.clientWidth, H = pin.clientHeight, ar = T.aspect || (phone ? 720 / 1558 : 16 / 9);
-        var dw = Math.max(W, H * ar), dh = dw / ar, ox = (W - dw) / 2, oy = (H - dh) / 2, limit = (copy ? copy.offsetTop : H) - 14;
+        if (!G) lay();
+        var dw = G.dw, dh = G.dh, ox = G.ox, oy = G.oy, limit = G.limit;
         labs.forEach(function (el, i) { var p = L[i]; if (!p) return; var y = oy + p[1] * dh; el.style.opacity = y < limit ? String(p[2]) : '0'; if (p[2] > 0) el.style.transform = 'translate(' + (ox + p[0] * dw).toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateY(-50%)'; });
       }
     }
