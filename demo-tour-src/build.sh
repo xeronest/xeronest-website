@@ -2,7 +2,7 @@
 # Demo welcome + guided tour (1 Jan 2027). Builds new/ from live/ ; nothing live is touched.
 set -eu; cd /root/demotour; mkdir -p live new/media/demo; BIZ=/srv/vanta-forge/staging/business
 cp $BIZ/app.js live/app.js
-curl -fsS "https://raw.githubusercontent.com/xeronest/xeronest-website/demo-tour-src/demo-tour-src/demo-tour.mjs?x=$RANDOM" -o new/demo-tour.mjs
+curl -fsS "https://raw.githubusercontent.com/xeronest/xeronest-website/${SRC}/demo-tour-src/demo-tour.mjs?x=$RANDOM" -o new/demo-tour.mjs
 for f in t7-inbox part-read t8-draw p7-nesting t8-nest t7-send t7-portal q8-locked dl8-station t7-bend t8-approve; do curl -fsS "https://xeronest.com/shop/img/$f.jpg" -o new/media/demo/$f.jpg; done
 python3 - <<'E'
 t=open('live/app.js',encoding='utf8').read()
@@ -24,9 +24,9 @@ t=t[:a]+"""    // 2027-01-01 (Bryan): the demo sells by itself. Welcome, guided 
       if (!seen) T.welcome(); }).catch(() => {});   // without the tour the demo works as before
 """+t[b:]
 r("    b.append(t, pick, book, leave);","    b.append(t, pick, tour, mine, leave);")
-r("#xn-demo-bar select{padding:5px 6px!important;max-width:120px}}'","#xn-demo-bar select{padding:5px 6px!important;max-width:74px}#xn-demo-bar b{display:none}}#xn-demo-bar a[hidden]{display:none}'")
+r("#xn-demo-bar select{padding:5px 6px!important;max-width:120px}}'","#xn-demo-bar select{padding:5px 6px!important;max-width:84px}#xn-demo-bar b{display:none}}#xn-demo-bar a[hidden]{display:none}'")
 # live fault found 1 Jan: on a wide screen this line also removed the bar's own left and bottom, which pushed it off the screen
-r("['left', 'width', 'top', 'right', 'bottom'].forEach(k => p.removeProperty(k)); return; }","['width', 'top', 'right'].forEach(k => p.removeProperty(k)); p.setProperty('left', '50%'); p.setProperty('bottom', '16px'); return; }")
+r("['left', 'width', 'top', 'right', 'bottom'].forEach(k => p.removeProperty(k)); return; }","['top', 'right'].forEach(k => p.removeProperty(k)); p.setProperty('width', 'max-content'); p.setProperty('left', '50%'); p.setProperty('bottom', '16px'); return; }")
 open('new/app.js','w',encoding='utf8').write(t)
 E
 md5sum live/app.js new/app.js new/demo-tour.mjs new/media/demo/* ; diff live/app.js new/app.js | grep -c '^[<>]'
