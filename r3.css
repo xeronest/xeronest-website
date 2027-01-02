@@ -553,3 +553,4 @@ html.is-android .r5-oncomp{display:none!important}
 .r9-small{font-size:15px!important;color:var(--r3-mute)}
 .r9-small a,.r9-ans p a:not(.r3-btn){color:var(--r3-blue);text-decoration:underline;text-underline-offset:3px}
 .r9-laser{margin-bottom:0}main:has(.r9-laser)+.r3-close{margin-top:0}
+@media (min-width:941px) and (max-width:1240px){.r9-below{min-height:53px}}
